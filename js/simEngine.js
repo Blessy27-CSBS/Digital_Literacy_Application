@@ -13,6 +13,7 @@ window.GramaSim = (function () {
 
   const ICON_FILES = {
     "phone-dialer": "assets/icons/sim/phone-dialer.svg",
+    "call-end": "assets/icons/sim/call-end.svg",
     "messages-sms": "assets/icons/sim/messages-sms.svg",
     "camera": "assets/icons/sim/camera.svg",
     "settings": "assets/icons/sim/settings.svg",

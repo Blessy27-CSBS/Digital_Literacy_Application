@@ -96,7 +96,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "dial_end_call",
-            icon: "phone-dialer",
+            icon: "call-end",
             label: { en: "End Call", ta: "அழைப்பை முடி", hi: "कॉल काटें" },
             variant: "danger",
             isCorrect: true,
@@ -1017,7 +1017,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "otp_hang_up",
-            icon: "phone-dialer",
+            icon: "call-end",
             label: {
               en: "Hang Up Call Immediately",
               ta: "உடனே போனை கட் பண்ணுங்க",

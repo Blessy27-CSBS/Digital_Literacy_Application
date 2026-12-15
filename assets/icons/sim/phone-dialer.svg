@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#16A34A"/>
+  <defs>
+    <linearGradient id="dialGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#dialGrad)"/>
+  <rect x="5" y="5" width="54" height="54" rx="15" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.28"/>
   <path d="M22.5 16.5c-1.5 0-3 .9-3.6 2.3-1.4 3.4-.7 9.6 4.7 16.9 5.4 7.3 11.4 9.7 15.1 9.8 1.5 0 2.9-.8 3.6-2.1l2.2-4.2c.6-1.2.2-2.7-.9-3.4l-5.3-3.4c-1.1-.7-2.6-.4-3.4.6l-1.5 1.9c-2.6-1.4-5.4-4.5-6.9-7.2l2-1.4c1.1-.8 1.4-2.2.8-3.4l-2.9-5.6c-.6-1.1-1.7-1.8-3-1.8z" fill="#FFFFFF"/>
 </svg>

@@ -22,6 +22,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.initOfflineDetector();
   }
 
+  // 3.5 Check PWA Share Target params (?title=&text=&url=)
+  const hasSharedContent = captureShareTargetParams();
+
   // 4. Initialize Hash Router
   if (window.GramaRouter && window.GramaRouter.initRouter) {
     window.GramaRouter.initRouter();
@@ -36,12 +39,36 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateHeaderLangButtons();
   updateDOMTranslations();
 
-  // 7. Check First-Time User Onboarding
-  checkFirstTimeUser();
+  // 7. Check First-Time User Onboarding (skip modal if launched directly via Share Target)
+  if (!hasSharedContent) {
+    checkFirstTimeUser();
+  }
 
   // 8. Register Service Worker for Offline PWA
   registerServiceWorker();
 });
+
+function captureShareTargetParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const parts = [params.get("title"), params.get("text"), params.get("url")]
+      .map((v) => (v ? v.trim() : ""))
+      .filter(Boolean);
+
+    if (parts.length > 0) {
+      window.__pendingSharedText = parts.join("\n");
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", "./index.html#scam-detector");
+      } else {
+        window.location.hash = "#scam-detector";
+      }
+      return true;
+    }
+  } catch (e) {
+    console.warn("[ShareTarget] Parse error:", e);
+  }
+  return false;
+}
 
 // Update static DOM elements tagged with data-i18n
 function updateDOMTranslations() {

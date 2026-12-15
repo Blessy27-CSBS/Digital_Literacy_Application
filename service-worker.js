@@ -1,7 +1,7 @@
 // GramaGuide — Progressive Web App Service Worker
 // Offline-first caching strategy for all lessons, datasets, styles, scripts, and SVG icons
 
-const CACHE_NAME = "gramaguide-v1.5";
+const CACHE_NAME = "gramaguide-v1.8";
 
 const STATIC_ASSETS = [
   "./",
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   "./css/accessibility.css",
   "./data/lessons.js",
   "./data/simulations.js",
+  "./data/scamRules.js",
   "./data/quizzes.js",
   "./data/tips.js",
   "./js/translations.js",
@@ -28,6 +29,7 @@ const STATIC_ASSETS = [
   "./assets/icons/icon-192.svg",
   "./assets/icons/icon-512.svg",
   "./assets/icons/sim/alert-danger.svg",
+  "./assets/icons/sim/call-end.svg",
   "./assets/icons/sim/camera.svg",
   "./assets/icons/sim/check-success.svg",
   "./assets/icons/sim/contacts.svg",
@@ -83,12 +85,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch: Cache-first with network fallback
+// Fetch: Cache-first with ignoreSearch for app shell / share_target URLs
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
@@ -105,7 +107,7 @@ self.addEventListener("fetch", (event) => {
 
         return networkResponse;
       }).catch(() => {
-        if (event.request.headers.get("accept") && event.request.headers.get("accept").includes("text/html")) {
+        if (event.request.mode === "navigate" || (event.request.headers.get("accept") && event.request.headers.get("accept").includes("text/html"))) {
           return caches.match("./index.html");
         }
       });

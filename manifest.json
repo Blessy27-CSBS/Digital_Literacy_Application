@@ -9,6 +9,16 @@
   "background_color": "#FBF9F5",
   "theme_color": "#D9531E",
   "categories": ["education", "productivity", "utilities"],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "icons": [
     {
       "src": "./assets/icons/icon-192.svg",

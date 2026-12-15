@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Neutral slate/teal UPI app look-alike (not brand-affiliated) -->
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#0F766E"/>
-  <rect x="11" y="13" width="42" height="38" rx="9" fill="#1E293B" opacity="0.28"/>
-  <path d="M23 19h18M23 26h18M28 19c4.5 0 7 2.8 7 6.5S32.5 32 27 32h-3l11 13" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M44 43l5-5-5-5" fill="none" stroke="#5EEAD4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="upiGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <!-- Neutral slate/teal UPI app launcher tile (not brand-affiliated) -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#upiGrad)"/>
+  <rect x="10" y="10" width="44" height="44" rx="11" fill="#FFFFFF" opacity="0.1"/>
+  <path d="M23 19h18M23 26h18M28 19c4.5 0 7 2.8 7 6.5S32.5 32 27 32h-3l11 13" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 44l6-6-6-6" fill="none" stroke="#5EEAD4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

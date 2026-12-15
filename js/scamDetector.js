@@ -1,155 +1,175 @@
-// GramaGuide — "Is This Safe?" Offline Rule-Based Scam Detection Engine
-// Detects fraud indicators across English, Hindi/Hinglish, and Tamil
+// GramaGuide — "Is This Safe?" Offline Data-Driven Scam Shield Engine
+// Normalizes obfuscated spellings and evaluates weighted + structural rules from data/scamRules.js.
 
-window.GramaScam = (function() {
-  // 10 Realistic Preset Samples for User Exploration
+(function (global) {
+  function getRulesData() {
+    if (global && global.SCAM_RULES_DATA) return global.SCAM_RULES_DATA;
+    if (typeof require === "function") {
+      try {
+        return require("../data/scamRules.js");
+      } catch (e) {}
+    }
+    return { SCAM_HELPLINES: {}, SCAM_RULES: [], STRUCTURAL_RULES: [], SAFE_CONTEXT_SIGNALS: [] };
+  }
+
+  // Normalize obfuscated spellings (O-T-P, o.t.p, p.i.n, spaced letters, Tamil/Hindi transliterations)
+  function normalizeForScamCheck(rawText) {
+    if (!rawText || typeof rawText !== "string") return "";
+
+    let s = rawText.replace(/[\u200B-\u200D\uFEFF]/g, "");
+
+    // Collapse separator-obfuscated ASCII letters like o-t-p, o.t.p, p_i_n, u*p*i (2 to 6 single chars)
+    s = s.replace(/\b([a-zA-Z])(?:[.\-_*]+([a-zA-Z])){1,5}\b/g, (m) => m.replace(/[.\-_*]+/g, ""));
+
+    // Collapse space-separated runs of 3 to 6 single ASCII letters like "O T P", "P I N", "A P K"
+    s = s.replace(/\b([a-zA-Z])(?:\s+([a-zA-Z])){2,5}\b/g, (m) => m.replace(/\s+/g, ""));
+
+    // Collapse obfuscated ".apk" variants like ". a p k" or "dot apk"
+    s = s.replace(/\.\s*a\s*p\s*k\b/gi, ".apk");
+
+    // Normalize common Tamil and Hindi dotted/spaced English-acronym transliterations
+    const translitReplacements = [
+      [/ஓ[\s.\-]*டி[\s.\-]*பி/g, " OTP "],
+      [/ஓடிபி/g, " OTP "],
+      [/பி[\s.\-]*ஐ[\s.\-]*என்/g, " PIN "],
+      [/யு[\s.\-]*பி[\s.\-]*ஐ|யுபிஐ/g, " UPI "],
+      [/கே[\s.\-]*ஒய்[\s.\-]*சி|கேஒய்சி/g, " KYC "],
+      [/ஏ[\s.\-]*பி[\s.\-]*கே|ஏபிகே/g, " .apk "],
+      [/ओ[\s.\-]*टी[\s.\-]*पी/g, " ओटीपी "],
+      [/पी[\s.\-]*आई[\s.\-]*एन/g, " पिन "],
+      [/यू[\s.\-]*पी[\s.\-]*ई/g, " यूपीआई "],
+      [/के[\s.\-]*वाई[\s.\-]*सी/g, " केवाईसी "],
+      [/ए[\s.\-]*पी[\s.\-]*के/g, " .apk "],
+      [/सी[\s.\-]*बी[\s.\-]*आई/g, " सीबीआई "]
+    ];
+
+    translitReplacements.forEach(([rx, rep]) => {
+      s = s.replace(rx, rep);
+    });
+
+    return s.replace(/\s+/g, " ").trim();
+  }
+
   const SAMPLE_PRESETS = [
     {
       label: { en: "🎁 Lottery ₹50,000", ta: "🎁 ₹50,000 லாட்டரி", hi: "🎁 ₹50,000 लॉटरी" },
-      text: "Congratulations! Your mobile number won ₹50,000 in KBC Lucky Draw 2026. Send ₹500 file charge to claim cash immediately."
+      text: "Congratulations! Your mobile number won ₹50,000 in KBC Lucky Draw. Send ₹500 file charge to claim cash immediately."
     },
     {
-      label: { en: "⚡ Electricity Cut", ta: "⚡ மின்சாரம் துண்டிப்பு", hi: "⚡ बिजली कनेक्शन कटेगा" },
-      text: "Dear Customer, Your power will be disconnected tonight at 9:30 PM due to unpaid bill. Immediately call officer at 9812345678 or click bit.ly/power-pay"
+      label: { en: "⚡ Electricity Cut", ta: "⚡ கரண்ட் கட் மிரட்டல்", hi: "⚡ बिजली कटने की धमकी" },
+      text: "Dear Customer, Your electricity power will be disconnected tonight at 9:30 PM due to unpaid bill. Immediately call officer at 9000000003 or click bit.ly/power-pay"
     },
     {
       label: { en: "🔑 Bank KYC & OTP", ta: "🔑 வங்கி KYC & OTP", hi: "🔑 बैंक केवाईसी और ओटीपी" },
-      text: "State Bank Alert: Your YONO account is suspended! Tell the 6-digit OTP received on your mobile to reactive your ATM card now."
+      text: "Bank Alert: Your YONO account is suspended! Share the 6-digit O-T-P received on your mobile to reactive your ATM card now."
     },
     {
       label: { en: "📲 Fake APK File", ta: "📲 போலி APK கோப்பு", hi: "📲 फर्जी APK फाइल" },
-      text: "Government PM Kisan Bonus: Install PM_Kisan_Bonus_2026.apk from this link to get direct ₹5000 in your bank account."
+      text: "Bonus Alert: Install Kisan_Bonus_2026.apk from this link to get ₹5000 in your bank account."
     },
     {
-      label: { en: "🌾 Fake Fertilizer", ta: "🌾 போலி உரம் சலுகை", hi: "🌾 नकली खाद ऑफर" },
-      text: "Special Subsidy: Get 10 bags of Urea at 50% discount. Scan this QR code and enter UPI PIN to receive voucher."
+      label: { en: "👮 Digital Arrest", ta: "👮 டிஜிட்டல் கைது", hi: "👮 डिजिटल अरेस्ट धमकी" },
+      text: "CBI Cyber Police Notice: Your Aadhaar parcel contained illegal drugs. You are under Digital Arrest. Transfer ₹20,000 on UPI to avoid immediate arrest warrant."
     },
     {
-      label: { en: "💼 Online Job Scam", ta: "💼 பகுதிநேர வேலை மோசடி", hi: "💼 घर बैठे काम की ठगी" },
-      text: "Earn ₹2,500 daily by liking YouTube videos. Deposit ₹1,000 refundable security deposit to start task today!"
+      label: { en: "💼 Job Deposit Scam", ta: "💼 பகுதிநேர வேலை மோசடி", hi: "💼 घर बैठे काम ठगी" },
+      text: "Earn ₹2,500 daily work from home by liking YouTube videos. Pay ₹1,000 refundable registration deposit to join today!"
     },
     {
-      label: { en: "👮 Police Threat", ta: "👮 போலீஸ் அச்சுறுத்தல்", hi: "👮 पुलिस और कोर्ट की धमकी" },
-      text: "Urgent: Your parcel contained illegal medicines. CBI warrant issued. Transfer ₹20,000 on GPay to avoid immediate police arrest."
+      label: { en: "📦 Customs Parcel", ta: "📦 கஸ்டம்ஸ் பார்சல்", hi: "📦 कस्टम पार्सल ठगी" },
+      text: "FedEx Customs: Your parcel is seized at airport with illegal medicines. Pay ₹4,500 customs clearance fee immediately."
     },
     {
-      label: { en: "📶 Free Recharge", ta: "📶 இலவச ரீசார்ஜ்", hi: "📶 मुफ्त मोबाइल रिचार्ज" },
-      text: "Jio/Airtel 3 Months Free Recharge offer on festival! Click free-recharge-offer.xyz and forward to 10 WhatsApp groups."
+      label: { en: "💳 UPI Collect PIN", ta: "💳 UPI பின் பொறி", hi: "💳 यूपीआई पिन चाल" },
+      text: "You got ₹2,000 cashback! Open UPI app, scan QR and enter U.P.I p.i.n to receive ₹2,000 into your bank."
     },
     {
-      label: { en: "👨‍👩‍👧 Family Emergency", ta: "👨‍👩‍👧 குடும்ப அவசர அழைப்பு", hi: "👨‍👩‍👧 परिजन की फर्जी मदद" },
-      text: "Papa I had a car accident. Police is taking me. Transfer ₹15,000 to this UPI ID right now please do not tell mummy."
-    },
-    {
-      label: { en: "✅ Genuine SMS (Safe)", ta: "✅ உண்மையான வங்கி SMS", hi: "✅ असली बैंक मैसेज (सुरक्षित)" },
-      text: "Your SBI Account XX4819 credited by ₹2,000 on 12-Sep-2026 by PM-KISAN DBT. Available balance: ₹14,850. - State Bank of India"
+      label: { en: "✅ Genuine Bank SMS", ta: "✅ உண்மையான வங்கி SMS", hi: "✅ असली बैंक SMS" },
+      text: "Your SBI Account XX4819 credited by ₹2,000. Available balance: ₹14,850. Do not share OTP with anyone. - SBI"
     }
   ];
 
-  // Rule Patterns
-  const RULES = [
-    {
-      id: "otp_pin",
-      severity: "high",
-      icon: "🔐",
-      warning: {
-        en: "Asking for OTP or UPI PIN (Huge Danger!)",
-        ta: "OTP அல்லது UPI பின் கேட்கப்படுகிறது (மிகப் பெரிய ஆபத்து!)",
-        hi: "ओटीपी या यूपीआई पिन मांगा जा रहा है (अत्यधिक खतरा!)"
-      },
-      regex: /\b(otp|one time password|pin|upi pin|atm pin|cvv|password|passcode|கடவுச்சொல்|பின்|ओटीपी|पिन)\b/i
-    },
-    {
-      id: "lottery_prize",
-      severity: "high",
-      icon: "🎁",
-      warning: {
-        en: "Unearned lottery, cash prize, or car claim",
-        ta: "லாட்டரி அல்லது பணப் பரிசு கோரிக்கை",
-        hi: "लॉटरी, ईनाम या मुफ्त पैसे का झूठा लालच"
-      },
-      regex: /\b(won|winner|lottery|lucky draw|kbc|congratulations|prize|cashback|gift card|jackpot|வென்றுள்ளீர்கள்|பரிசு|லாட்டரி|जीत|लॉटरी|इनाम)\b/i
-    },
-    {
-      id: "urgency_fear",
-      severity: "medium",
-      icon: "⏳",
-      warning: {
-        en: "Urgent pressure, fear tactics, or emergency coercion",
-        ta: "அவசரப்படுத்துதல் அல்லது பயமுறுத்தும் அச்சுறுத்தல்",
-        hi: "जल्दबाजी, डर या तुरंत करने का दबाव"
-      },
-      regex: /\b(immediately|urgent|within 24 hours|tonight|blocked|suspended|disconnected|cut off|expire|arrest|warrant|police|accident|jail|துண்டிக்கப்படும்|அவசரம்|இன்றே|तुरंत|बंद हो जाएगा|काट दिया जाएगा|अरेस्ट|पुलिस|दुर्घटना)\b/i
-    },
-    {
-      id: "suspicious_links",
-      severity: "high",
-      icon: "🔗",
-      warning: {
-        en: "Contains shortened or suspicious web links (.apk, bit.ly, tinyurl)",
-        ta: "சந்தேகத்திற்கிடமான இணைய இணைப்புகள் உள்ளன (.apk, bit.ly)",
-        hi: "खतरनाक या अनजान लिंक मौजूद है (.apk, bit.ly)"
-      },
-      regex: /(bit\.ly|tinyurl\.com|\.apk|free-recharge|\.xyz|\.top|\.click|t\.me|wa\.me)/i
-    },
-    {
-      id: "fee_advance",
-      severity: "medium",
-      icon: "💸",
-      warning: {
-        en: "Demands money transfer, advance fee, or UPI payment",
-        ta: "பண பரிமாற்றம் அல்லது முன்பணம் கேட்கப்படுகிறது",
-        hi: "पैसे ट्रांसफर करने, एडवांस फीस या यूपीआई भुगतान की मांग"
-      },
-      regex: /\b(processing fee|registration fee|security deposit|transfer fee|send ₹|pay ₹|transfer ₹|upi id|कस्टम ड्यूटी|फीस|पैसे भेजो|பணம் அனுப்பு)\b/i
-    },
-    {
-      id: "enter_pin_to_receive",
-      severity: "high",
-      icon: "🛑",
-      warning: {
-        en: "Tells you to 'enter PIN to receive money' (Classic UPI Scam!)",
-        ta: "'பணம் பெற பின்னை உள்ளிடுங்கள்' என்று கூறுகிறது (மோசடி!)",
-        hi: "'पैसे प्राप्त करने के लिए पिन डालें' (पक्का फ्रॉड!)"
-      },
-      regex: /(enter pin to receive|scan qr to receive|pin போடு|பணம் பெற பின்|पिन डालकर पैसे लो)/i
-    }
-  ];
-
-  // Analysis function
   function analyzeText(inputText) {
     if (!inputText || inputText.trim().length === 0) {
       return null;
     }
 
+    const normalizedText = normalizeForScamCheck(inputText);
+    const { SCAM_HELPLINES, SCAM_RULES, STRUCTURAL_RULES, SAFE_CONTEXT_SIGNALS } = getRulesData();
     const matchedRules = [];
-    let highCount = 0;
-    let mediumCount = 0;
+    let rawScore = 0;
 
-    RULES.forEach(rule => {
-      if (rule.regex.test(inputText)) {
+    SCAM_RULES.forEach((rule) => {
+      const hit = (rule.patterns || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
+      if (hit) {
         matchedRules.push(rule);
-        if (rule.severity === "high") highCount++;
-        else mediumCount++;
+        rawScore += rule.weight || 3;
       }
     });
 
-    let verdict = "safe"; // 'safe' | 'caution' | 'dangerous'
-    if (highCount >= 1 || mediumCount >= 2) {
+    (STRUCTURAL_RULES || []).forEach((sRule) => {
+      const c = sRule.components || {};
+      const hasAuth = (c.authority || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
+      const hasThreat = (c.threat || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
+      const hasDemand = (c.demand || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
+      if (hasAuth && hasThreat && hasDemand) {
+        matchedRules.push(sRule);
+        rawScore += sRule.weight || 8;
+      }
+    });
+
+    const hasCriticalTrap = matchedRules.some(
+      (r) =>
+        r.id === "fake_apk_links" ||
+        r.id === "upi_pin_trap" ||
+        r.id === "digital_arrest" ||
+        r.id === "authority_coercion_demand"
+    );
+
+    let safeReduction = 0;
+    if (!hasCriticalTrap) {
+      (SAFE_CONTEXT_SIGNALS || []).forEach((sig) => {
+        if (sig.pattern && (sig.pattern.test(normalizedText) || sig.pattern.test(inputText))) {
+          safeReduction += sig.reduction || 0;
+        }
+      });
+    }
+
+    const score = Math.max(0, rawScore - safeReduction);
+    let verdict = "safe";
+    if (score >= 6) {
       verdict = "dangerous";
-    } else if (mediumCount === 1) {
+    } else if (score >= 3) {
       verdict = "caution";
     }
 
+    const nextSteps = matchedRules
+      .map((r) => r.nextStep)
+      .filter(Boolean);
+
     return {
       verdict,
+      score,
+      rawScore,
+      safeReduction,
+      normalizedText,
       matchedRules,
+      nextSteps,
+      helpline: SCAM_HELPLINES ? SCAM_HELPLINES.cyberFraud : null,
       inputText
     };
   }
 
-  return {
+  const api = {
     SAMPLE_PRESETS,
+    normalizeForScamCheck,
     analyzeText
   };
-})();
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  if (global) {
+    global.GramaScam = api;
+  }
+})(typeof window !== "undefined" ? window : globalThis);

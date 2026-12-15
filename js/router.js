@@ -89,13 +89,13 @@ window.GramaRouter = (function() {
     const currentTip = tips[currentTipIndex % tips.length] || { tip: { en: "Always verify receiver name before sending UPI." }, icon: "🔐" };
     const tipText = currentTip.tip[lang] || currentTip.tip.en;
 
-    // Merged 5 categories (no single-lesson categories)
+    // Merged 5 categories (no single-lesson categories) with mobile-app launcher SVG icons
     const categories = [
-      { id: "phone_internet", icon: "📱", title: window.t("cat_phone_internet"), desc: window.t("cat_phone_internet_desc") },
-      { id: "payments", icon: "💳", title: window.t("cat_payments"), desc: window.t("cat_payments_desc") },
-      { id: "safety", icon: "🛡️", title: window.t("cat_safety"), desc: window.t("cat_safety_desc") },
-      { id: "daily_life", icon: "💬", title: window.t("cat_daily_life"), desc: window.t("cat_daily_life_desc") },
-      { id: "business", icon: "🏪", title: window.t("cat_business"), desc: window.t("cat_business_desc") }
+      { id: "phone_internet", iconSvg: "assets/icons/sim/phone-dialer.svg", title: window.t("cat_phone_internet"), desc: window.t("cat_phone_internet_desc") },
+      { id: "payments", iconSvg: "assets/icons/sim/upi-app.svg", title: window.t("cat_payments"), desc: window.t("cat_payments_desc") },
+      { id: "safety", iconSvg: "assets/icons/sim/shield-safe.svg", title: window.t("cat_safety"), desc: window.t("cat_safety_desc") },
+      { id: "daily_life", iconSvg: "assets/icons/sim/whatsapp-lookalike.svg", title: window.t("cat_daily_life"), desc: window.t("cat_daily_life_desc") },
+      { id: "business", iconSvg: "assets/icons/sim/khata-lookalike.svg", title: window.t("cat_business"), desc: window.t("cat_business_desc") }
     ];
 
     // Priority ordering based on user interests from onboarding
@@ -204,7 +204,7 @@ window.GramaRouter = (function() {
                 </span>
               </div>
               <div class="cat-card-header">
-                <div class="cat-icon-box">${cat.icon}</div>
+                <div class="cat-icon-box"><img src="${cat.iconSvg}" class="app-card-svg" alt="" aria-hidden="true"></div>
                 <div class="cat-title-wrap">
                   <h3 class="cat-title">${cat.title}</h3>
                 </div>
@@ -414,7 +414,7 @@ window.GramaRouter = (function() {
             <span class="cat-difficulty-pill">🌱 ${window.t("difficultyEasy")}</span>
           </div>
           <div class="cat-card-header">
-            <div class="cat-icon-box">📞</div>
+            <div class="cat-icon-box"><img src="assets/icons/sim/phone-dialer.svg" class="app-card-svg" alt="" aria-hidden="true"></div>
             <div class="cat-title-wrap">
               <h3 class="cat-title">${window.t("practiceCallTitle")}</h3>
             </div>
@@ -432,7 +432,7 @@ window.GramaRouter = (function() {
             <span class="cat-difficulty-pill">💳 UPI ₹250</span>
           </div>
           <div class="cat-card-header">
-            <div class="cat-icon-box">💳</div>
+            <div class="cat-icon-box"><img src="assets/icons/sim/upi-app.svg" class="app-card-svg" alt="" aria-hidden="true"></div>
             <div class="cat-title-wrap">
               <h3 class="cat-title">${window.t("practicePayTitle")}</h3>
             </div>
@@ -450,7 +450,7 @@ window.GramaRouter = (function() {
             <span class="cat-difficulty-pill">🌱 ${window.t("difficultyEasy")}</span>
           </div>
           <div class="cat-card-header">
-            <div class="cat-icon-box">📷</div>
+            <div class="cat-icon-box"><img src="assets/icons/sim/camera.svg" class="app-card-svg" alt="" aria-hidden="true"></div>
             <div class="cat-title-wrap">
               <h3 class="cat-title">${window.t("practiceCamTitle")}</h3>
             </div>
@@ -468,7 +468,7 @@ window.GramaRouter = (function() {
             <span class="cat-difficulty-pill">🛡️ Safety</span>
           </div>
           <div class="cat-card-header">
-            <div class="cat-icon-box">🕵️</div>
+            <div class="cat-icon-box"><img src="assets/icons/sim/shield-safe.svg" class="app-card-svg" alt="" aria-hidden="true"></div>
             <div class="cat-title-wrap">
               <h3 class="cat-title">${window.t("practiceScamTitle")}</h3>
             </div>
@@ -494,31 +494,43 @@ window.GramaRouter = (function() {
   }
 
   // =========================================================================
-  // 4. SCAM DETECTOR SCREEN ("Is This Safe?")
+  // 4. SCAM DETECTOR SCREEN ("Is This Safe?" / Share-to-Check Scam Shield)
   // =========================================================================
+  let lastScamSpokenText = "";
+
   function renderScamDetectorScreen(viewport) {
     const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
     const presets = window.GramaScam ? window.GramaScam.SAMPLE_PRESETS : [];
+    const sharedText = window.__pendingSharedText || "";
+    if (sharedText) {
+      window.__pendingSharedText = "";
+    }
 
     viewport.innerHTML = `
       <div class="scam-box">
         <h2 class="section-title" style="margin-bottom:6px;">${window.t("scamTitle")}</h2>
-        <p style="color:var(--color-text-muted); font-size:1.15rem; margin-bottom:20px;">
+        <p style="color:var(--color-text-muted); font-size:1.08rem; margin-bottom:16px;">
           ${window.t("scamSubtitle")}
         </p>
 
-        <textarea id="scam-text-input" class="scam-textarea" placeholder="${window.t("scamInputPlaceholder")}"></textarea>
+        ${sharedText ? `
+          <div class="scam-shared-banner" role="status">
+            📲 ${window.t("scamSharedNotice")}
+          </div>
+        ` : ""}
+
+        <textarea id="scam-text-input" class="scam-textarea" aria-label="${window.t("scamInputPlaceholder")}" placeholder="${window.t("scamInputPlaceholder")}">${sharedText ? sharedText.replace(/</g, "&lt;").replace(/>/g, "&gt;") : ""}</textarea>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-          <button class="btn-primary" onclick="GramaRouter.runScamAnalysis()">
+          <button class="btn-primary" style="min-height:48px;" onclick="GramaRouter.runScamAnalysis()">
             🔍 ${window.t("scamAnalyzeBtn")}
           </button>
-          <button class="btn-secondary" onclick="document.getElementById('scam-text-input').value=''; document.getElementById('scam-result-box').style.display='none';">
+          <button class="btn-secondary" style="min-height:48px;" onclick="document.getElementById('scam-text-input').value=''; document.getElementById('scam-result-box').style.display='none';">
             ${window.t("scamClearBtn")}
           </button>
         </div>
 
-        <div style="margin-top:24px;">
+        <div style="margin-top:22px;">
           <div style="font-weight:800; font-size:0.95rem; color:var(--color-text-muted); margin-bottom:8px;">
             ${window.t("scamPresetTitle")}
           </div>
@@ -526,7 +538,7 @@ window.GramaRouter = (function() {
             ${presets.map((p, idx) => {
               const chipLabel = typeof p.label === "object" ? (p.label[lang] || p.label.en) : p.label;
               return `
-                <button class="preset-chip" onclick="GramaRouter.loadScamPreset(${idx})">
+                <button class="preset-chip" style="min-height:48px;" onclick="GramaRouter.loadScamPreset(${idx})">
                   ${chipLabel}
                 </button>
               `;
@@ -535,21 +547,41 @@ window.GramaRouter = (function() {
         </div>
 
         <!-- Result Box -->
-        <div id="scam-result-box" class="scam-result-box">
-          <div id="scam-verdict-banner" style="font-size:1.6rem; font-weight:900; margin-bottom:8px;"></div>
-          <p id="scam-verdict-summary" style="font-size:1.1rem; font-weight:700;"></p>
+        <div id="scam-result-box" class="scam-result-box" role="region" aria-live="polite">
+          <div class="scam-verdict-row">
+            <img id="scam-verdict-icon" src="assets/icons/sim/shield-safe.svg" class="scam-verdict-svg" alt="">
+            <div id="scam-verdict-banner" class="scam-verdict-title"></div>
+          </div>
+          <p id="scam-verdict-summary" style="font-size:1.05rem; font-weight:700; margin-top:8px;"></p>
+
+          <div style="margin-top:12px;">
+            <button type="button" id="scam-speak-btn" class="btn-secondary" style="min-height:48px;" onclick="GramaRouter.speakScamResult()">
+              🔊 ${window.t("scamSpeakBtn")}
+            </button>
+          </div>
 
           <div id="scam-flags-wrapper" style="margin-top:16px;">
             <div style="font-weight:800;">${window.t("scamWhy")}</div>
             <ul id="scam-flags-list" class="warning-flags-list"></ul>
           </div>
 
-          <div style="font-size:0.85rem; color:var(--color-text-muted); margin-top:20px; border-top:1px solid rgba(0,0,0,0.1); padding-top:10px;">
-            ${window.t("scamDisclaimer")}
+          <!-- What To Do Next Card -->
+          <div id="scam-next-card" class="scam-next-card">
+            <div style="font-weight:900; font-size:1.05rem; margin-bottom:6px;">🧭 ${window.t("scamNextStepHeading")}</div>
+            <ul id="scam-next-list" class="warning-flags-list" style="margin-bottom:8px;"></ul>
+            <div id="scam-helpline-box" class="scam-helpline-box" style="display:none;"></div>
+          </div>
+
+          <div class="scam-limitation-note">
+            ⚠️ ${window.t("scamDisclaimer")}
           </div>
         </div>
       </div>
     `;
+
+    if (sharedText) {
+      setTimeout(() => runScamAnalysis(true), 60);
+    }
   }
 
   function loadScamPreset(idx) {
@@ -564,19 +596,31 @@ window.GramaRouter = (function() {
     }
   }
 
-  function runScamAnalysis() {
+  function speakScamResult() {
+    if (lastScamSpokenText && window.GramaVoice && window.GramaVoice.speakText) {
+      const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+      window.GramaVoice.speakText(lastScamSpokenText, lang);
+    }
+  }
+
+  function runScamAnalysis(skipAlertIfEmpty = false) {
     const input = document.getElementById("scam-text-input");
     const resultBox = document.getElementById("scam-result-box");
+    const iconEl = document.getElementById("scam-verdict-icon");
     const banner = document.getElementById("scam-verdict-banner");
     const summary = document.getElementById("scam-verdict-summary");
     const list = document.getElementById("scam-flags-list");
+    const nextList = document.getElementById("scam-next-list");
+    const helplineBox = document.getElementById("scam-helpline-box");
     const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
 
     if (!input || !resultBox) return;
 
     const text = input.value.trim();
     if (!text) {
-      alert(lang === "ta" ? "செய்தியை உள்ளிடவும்!" : (lang === "hi" ? "कृपया पहले संदेश लिखें!" : "Please paste or type a message first!"));
+      if (!skipAlertIfEmpty) {
+        alert(lang === "ta" ? "செய்தியை உள்ளிடவும்!" : (lang === "hi" ? "कृपया पहले संदेश लिखें!" : "Please paste or type a message first!"));
+      }
       return;
     }
 
@@ -584,29 +628,63 @@ window.GramaRouter = (function() {
     resultBox.style.display = "block";
     resultBox.className = "scam-result-box";
 
+    let verdictTitle = "";
+    let summaryText = "";
+
     if (res.verdict === "dangerous") {
       resultBox.classList.add("scam-result-danger");
-      banner.innerHTML = `🔴 ${window.t("scamDangerous")}`;
-      summary.textContent = window.t("scamDangerousSummary");
+      if (iconEl) iconEl.src = "assets/icons/sim/alert-danger.svg";
+      verdictTitle = window.t("scamDangerous");
+      summaryText = window.t("scamDangerousSummary");
     } else if (res.verdict === "caution") {
       resultBox.classList.add("scam-result-caution");
-      banner.innerHTML = `🟡 ${window.t("scamCaution")}`;
-      summary.textContent = window.t("scamCautionSummary");
+      if (iconEl) iconEl.src = "assets/icons/sim/alert-danger.svg";
+      verdictTitle = window.t("scamCaution");
+      summaryText = window.t("scamCautionSummary");
     } else {
       resultBox.classList.add("scam-result-safe");
-      banner.innerHTML = `🟢 ${window.t("scamSafe")}`;
-      summary.textContent = window.t("scamSafeSummary");
+      if (iconEl) iconEl.src = "assets/icons/sim/shield-safe.svg";
+      verdictTitle = window.t("scamSafe");
+      summaryText = window.t("scamSafeSummary");
     }
+
+    banner.textContent = verdictTitle;
+    summary.textContent = summaryText;
 
     // List warning flags
     if (res.matchedRules.length > 0) {
       list.innerHTML = res.matchedRules.map(r => `
-        <li>${r.icon} ${r.warning[lang] || r.warning.en}</li>
+        <li class="scam-flag-row">
+          <img src="${r.iconSvg || "assets/icons/sim/alert-danger.svg"}" class="scam-flag-svg" alt="" aria-hidden="true">
+          <span>${r.warning[lang] || r.warning.en}</span>
+        </li>
       `).join("");
       document.getElementById("scam-flags-wrapper").style.display = "block";
     } else {
       list.innerHTML = "";
       document.getElementById("scam-flags-wrapper").style.display = "none";
+    }
+
+    // What to do next card
+    const stepsHtml = res.nextSteps.length > 0
+      ? res.nextSteps.map(ns => `<li>${ns[lang] || ns.en}</li>`).join("")
+      : `<li>${window.t("scamSafeNextDefault")}</li>`;
+    if (nextList) nextList.innerHTML = stepsHtml;
+
+    if (helplineBox) {
+      if (res.verdict === "dangerous" && res.helpline) {
+        helplineBox.style.display = "block";
+        helplineBox.innerHTML = `📞 ${window.t("scamVerifyHelplineNote")} <strong>${res.helpline.number}</strong> / <strong>${res.helpline.portal}</strong>`;
+      } else {
+        helplineBox.style.display = "none";
+      }
+    }
+
+    // Speak verdict + first next step aloud in active language
+    const firstStep = res.nextSteps.length > 0 ? (res.nextSteps[0][lang] || res.nextSteps[0].en) : window.t("scamSafeNextDefault");
+    lastScamSpokenText = `${verdictTitle}. ${summaryText} ${firstStep}`;
+    if (window.GramaVoice && window.GramaVoice.speakText) {
+      window.GramaVoice.speakText(lastScamSpokenText, lang);
     }
   }
 
@@ -1155,6 +1233,7 @@ window.GramaRouter = (function() {
     rotateDailyTip,
     handleSearch,
     runScamAnalysis,
+    speakScamResult,
     loadScamPreset,
     openDoctorIssue,
     doctorYesSolved,

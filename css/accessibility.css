@@ -177,6 +177,19 @@ body.high-contrast .sim-fb-warn {
   color: #FFFFFF;
 }
 
+body.high-contrast .scam-next-card,
+body.high-contrast .scam-shared-banner,
+body.high-contrast .scam-helpline-box {
+  background: #000000;
+  border: 2px solid #FFFF00;
+  color: #FFFFFF;
+}
+
+body.high-contrast .scam-limitation-note {
+  color: #E0E0E0;
+  border-top-color: #FFFF00;
+}
+
 /* 3. Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
