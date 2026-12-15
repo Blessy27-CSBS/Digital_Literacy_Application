@@ -1657,5 +1657,1176 @@ window.SIMULATIONS_DATA = {
         }
       }
     }
+  },
+
+  // 12. SOCIAL MEDIA PRIVACY & FAKE PROFILES (l_safe_5)
+  l_safe_5: {
+    title: {
+      en: "Practice: Lock Your Profile & Spot Fake Friends",
+      ta: "பயிற்சி: ப்ரொபைலை பூட்டுதல் & போலி நண்பர் தவிர்ப்பு",
+      hi: "अभ्यास: प्रोफाइल लॉक करें और नकली दोस्त पहचानें"
+    },
+    subtitle: {
+      en: "Protect your family photos from strangers and handle duplicate friend requests.",
+      ta: "உங்க குடும்பப் போட்டோவை தெரியாதவங்க எடுக்காம பாதுகாக்கப் பழகுங்க.",
+      hi: "अजनबियों से अपने परिवार की फोटो बचाने का अभ्यास करें।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "social-profile",
+          title: { en: "Social Account Settings", ta: "சமூக கணக்கு அமைப்புகள்", hi: "सोशल अकाउंट सेटिंग्स" },
+          subtitle: { en: "Fictional Profile", ta: "மாதிரி கணக்கு", hi: "काल्पनिक प्रोफाइल" },
+          theme: "light"
+        },
+        card: {
+          icon: "social-profile",
+          badge: { en: "CURRENT STATUS: PUBLIC", ta: "தற்போதைய நிலை: அனைவரும் பார்க்கலாம்", hi: "अभी की स्थिति: पब्लिक" },
+          title: {
+            en: "Strangers Can See Your Phone & Family Photos!",
+            ta: "தெரியாதவங்க உங்க நம்பரையும் குடும்பப் போட்டோவையும் பார்க்கலாம்!",
+            hi: "अनजान लोग आपका नंबर और परिवार की फोटो देख सकते हैं!"
+          },
+          subtitle: {
+            en: "What should you do in Privacy Settings?",
+            ta: "தனியுரிமை (Privacy) அமைப்பில் என்ன செய்யணும்?", // REVIEW-TA
+            hi: "प्राइवेसी सेटिंग में क्या करना सही रहेगा?"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "soc_keep_public",
+            icon: "alert-danger",
+            label: {
+              en: "Keep Profile Open to Everyone",
+              ta: "அனைவரும் பார்க்கும்படியே திறந்து வை",
+              hi: "प्रोफाइल सबके लिए खुला रखें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            nextScreen: "privacy_trap",
+            spokenHint: {
+              en: "Wait! Let us see what happens if strangers can download your photos.",
+              ta: "நில்லுங்க! தெரியாதவங்க போட்டோ எடுத்தா என்ன நடக்கும்னு பார்ப்போம்.",
+              hi: "रुकिए! देखते हैं कि अनजान लोगों के फोटो लेने से क्या नुकसान होता है।"
+            }
+          },
+          {
+            id: "soc_lock_profile",
+            icon: "lock-pin",
+            label: {
+              en: "Turn On Profile Lock & Hide Phone Number",
+              ta: "ப்ரொபைல் லாக் போட்டு போன் நம்பரை மறை",
+              hi: "प्रोफाइल लॉक चालू करें और नंबर छुपाएं"
+            },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "friend_check"
+          }
+        ],
+        spokenPrompt: {
+          en: "Your social profile is open to strangers. Choose whether to leave it public or turn on Profile Lock.",
+          ta: "உங்க கணக்கு எல்லாரும் பார்க்குற மாதிரி இருக்கு. ப்ரொபைல் லாக் போடணுமா வேணாமான்னு தொடுங்க.",
+          hi: "आपकी प्रोफाइल अभी सबके लिए खुली है। इसे लॉक करने का सही विकल्प चुनें।"
+        }
+      },
+      privacy_trap: {
+        isSafeFailureScreen: true,
+        header: {
+          icon: "alert-danger",
+          title: { en: "Fake Profile Risk!", ta: "போலி கணக்கு ஆபத்து!", hi: "नकली प्रोफाइल का खतरा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PRACTICE ONLY — SAFE", ta: "பயிற்சி மட்டுமே", hi: "केवल अभ्यास" },
+          title: {
+            en: "Scammers Can Copy Your Photo & Cheat Friends!",
+            ta: "மோசடிக்காரங்க உங்க போட்டோவை எடுத்து போலி கணக்கு போடுவாங்க!",
+            hi: "ठग आपकी फोटो चुराकर नकली आईडी बना सकते हैं!"
+          },
+          subtitle: {
+            en: "With your public photo, scammers make a duplicate account and message your friends asking for urgent money.",
+            ta: "உங்க போட்டோவை வச்சு உங்களை மாதிரியே போலி கணக்கு உருவாக்கி நண்பர்களிடம் பணம் கேட்பாங்க.",
+            hi: "आपकी फोटो लगाकर ठग नकली आईडी बनाते हैं और आपके दोस्तों से पैसे मांगते हैं।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "soc_retry",
+            icon: "retry-arrow",
+            label: { en: "Try Again & Lock Profile", ta: "மறுபடியும் முயற்சி பண்ணி பூட்டுங்க", hi: "फिर कोशिश करें और लॉक करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Leaving photos public lets scammers copy them. Tap Try Again and turn on Profile Lock.",
+          ta: "போட்டோவை திறந்து வச்சா மோசடிக்காரங்க நகல் எடுப்பாங்க. மறுபடியும் முயற்சி பண்ணி ப்ரொபைலை பூட்டுங்க.",
+          hi: "फोटो खुली रखने से ठग उसकी नकल कर सकते हैं। फिर कोशिश करें और प्रोफाइल लॉक करें।"
+        }
+      },
+      friend_check: {
+        header: {
+          icon: "contacts",
+          title: { en: "New Friend Request", ta: "புதிய நண்பர் கோரிக்கை", hi: "नई फ्रेंड रिक्वेस्ट" },
+          theme: "light"
+        },
+        card: {
+          icon: "contacts",
+          badge: { en: "DUPLICATE NAME ALERT", ta: "ஒரே பெயரில் இரண்டாவது கணக்கு", hi: "डुप्लीकेट नाम की चेतावनी" },
+          title: {
+            en: "'Ramesh (Fictional)' Sent a Friend Request",
+            ta: "'ரமேஷ் (மாதிரி)' நண்பர் கோரிக்கை அனுப்பியுள்ளார்",
+            hi: "'रमेश (काल्पनिक)' ने फ्रेंड रिक्वेस्ट भेजी है"
+          },
+          subtitle: {
+            en: "Wait: Ramesh is ALREADY in your friends list! Why is there a second account?",
+            ta: "கவனிக்கவும்: ரமேஷ் ஏற்கனவே உங்க நண்பர் பட்டியலில் இருக்காரு! இது ஏன் புது கணக்கு?",
+            hi: "ध्यान दें: रमेश तो पहले से आपकी लिस्ट में है! यह दूसरी आईडी क्यों है?"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "soc_accept_dup",
+            icon: "alert-danger",
+            label: {
+              en: "Accept New Request Right Away",
+              ta: "புதிய கோரிக்கையை உடனே ஏற்றுக்கொள்",
+              hi: "नई रिक्वेस्ट तुरंत स्वीकार करें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            feedback: {
+              en: "Stop! A second account with your friend's photo is often a scammer waiting to ask for money.",
+              ta: "நில்லுங்க! நண்பர் போட்டோவோட வர்ற இரண்டாவது கணக்கு பெரும்பாலும் பணம் கேட்கும் மோசடியாக இருக்கும்.",
+              hi: "रुकें! दोस्त की फोटो वाली दूसरी नकली आईडी अक्सर पैसे मांगने वाले ठग की होती है।"
+            },
+            spokenHint: {
+              en: "Do not accept duplicate requests! Reject it and call real Ramesh on his phone number.",
+              ta: "இரண்டாவது கணக்கை ஏற்காதீங்க! மறுத்துவிட்டு உண்மையான ரமேஷுக்கு போன் பண்ணுங்க.",
+              hi: "डुप्लीकेट रिक्वेस्ट न मानें! इसे मना करें और असली रमेश को कॉल करें।"
+            }
+          },
+          {
+            id: "soc_reject_dup",
+            icon: "shield-safe",
+            label: {
+              en: "Reject & Call Real Ramesh to Confirm",
+              ta: "மறுத்துவிட்டு நிஜ ரமேஷுக்கு போன் பண்ணி கேளு",
+              hi: "मना करें और असली रमेश को कॉल करके पूछें"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "privacy_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "You got a second friend request from someone already on your list. Should you accept or reject and call them?",
+          ta: "ஏற்கனவே நண்பரா இருக்குறவர் பெயரில் இன்னொரு கோரிக்கை வந்திருக்கு. ஏற்பதா அல்லது மறுத்து போன் பண்ணி கேட்பதா?",
+          hi: "पहले से जुड़े दोस्त के नाम से दूसरी रिक्वेस्ट आई है। क्या करना सही है?"
+        }
+      },
+      privacy_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "shield-safe",
+          title: { en: "Profile Protected!", ta: "கணக்கு பாதுகாக்கப்பட்டது!", hi: "प्रोफाइल सुरक्षित!" },
+          theme: "light"
+        },
+        card: {
+          icon: "check-success",
+          title: {
+            en: "Well Done! Profile Locked & Fake Rejected",
+            ta: "சபாஷ்! ப்ரொபைலைப் பூட்டி போலி கணக்கை மறுத்தீங்க",
+            hi: "शाबाश! प्रोफाइल लॉक की और नकली रिक्वेस्ट रोकी"
+          },
+          subtitle: {
+            en: "Only trusted friends can see your photos, and you avoided a clone-account trap.",
+            ta: "இனி நண்பர்கள் மட்டுமே உங்க போட்டோவைப் பார்ப்பாங்க.",
+            hi: "अब केवल आपके भरोसेमंद दोस्त ही फोटो देख पाएंगे।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "soc_done",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Your social profile is locked and protected.",
+          ta: "சபாஷ்! உங்க சமூகக் கணக்கு இப்போது பாதுகாப்பாக பூட்டப்பட்டுள்ளது.",
+          hi: "शाबाश! आपकी प्रोफाइल अब पूरी तरह सुरक्षित है।"
+        }
+      }
+    }
+  },
+
+  // 13. CHECKING APP PERMISSIONS (l_safe_6)
+  l_safe_6: {
+    title: {
+      en: "Practice: Checking App Permissions",
+      ta: "பயிற்சி: ஆப் அனுமதிகளை (Permissions) சரிபார்த்தல்",
+      hi: "अभ्यास: ऐप की अनुमतियां (Permissions) जांचना"
+    },
+    subtitle: {
+      en: "A Simple Calculator app asks to listen to your Microphone and read Contacts. What do you tap?",
+      ta: "சாதாரண கால்குலேட்டர் ஆப் உங்க மைக் மற்றும் காண்டாக்ட் கேட்குது. என்ன பண்ணுவீங்க?",
+      hi: "एक साधारण कैलकुलेटर ऐप आपका माइक और कॉन्टैक्ट मांग रहा है। क्या चुनेंगे?"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "calculator-app",
+          title: { en: "Simple Calculator (Practice)", ta: "கால்குலேட்டர் (பயிற்சி)", hi: "कैलकुलेटर (अभ्यास)" },
+          subtitle: { en: "Permission Request", ta: "அனுமதி கேள்வி", hi: "अनुमति सवाल" },
+          theme: "light"
+        },
+        card: {
+          icon: "calculator-app",
+          badge: { en: "PERMISSION POPUP", ta: "அனுமதி பெட்டி", hi: "परमिशन बॉक्स" },
+          title: {
+            en: "Allow Calculator to Record Audio & Read Contacts?",
+            ta: "கால்குலேட்டருக்கு உங்க மைக் மற்றும் போன் நம்பர்கள் தேவையா?",
+            hi: "क्या कैलकुलेटर को आपका माइक और कॉन्टैक्ट चाहिए?"
+          },
+          subtitle: {
+            en: "Think: A calculator only adds and subtracts numbers!",
+            ta: "யோசிங்க: கால்குலேட்டர் கணக்கு போட மட்டுமே!",
+            hi: "सोचें: कैलकुलेटर तो सिर्फ जोड़-घटाव करता है!"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "perm_allow_extra",
+            icon: "alert-danger",
+            label: {
+              en: "Allow Microphone & Contacts",
+              ta: "மைக் மற்றும் காண்டாக்ட் அனுமதி கொடு",
+              hi: "माइक और कॉन्टैक्ट की अनुमति दें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            nextScreen: "perm_trap",
+            spokenHint: {
+              en: "Careful! Let us see why a calculator should not get Microphone and Contacts access.",
+              ta: "கவனம்! கால்குலேட்டருக்கு எதுக்கு மைக்கும் போன் நம்பரும்னு பார்ப்போம்.",
+              hi: "सावधान! देखते हैं कैलकुलेटर को माइक और कॉन्टैक्ट देने से क्या खतरा है।"
+            }
+          },
+          {
+            id: "perm_deny_extra",
+            icon: "shield-safe",
+            label: {
+              en: "Deny Extra Permissions",
+              ta: "தேவையில்லாத அனுமதியை மறுத்துவிடு",
+              hi: "फालतू अनुमति मना करें (Deny)"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "location_step"
+          }
+        ],
+        spokenPrompt: {
+          en: "A Simple Calculator app is asking for Microphone and Contacts access. Decide whether to allow or deny.",
+          ta: "கால்குலேட்டர் ஆப் உங்க மைக் மற்றும் போன் நம்பர் பட்டியலைக் கேட்குது. அனுமதி கொடுக்கணுமா மறுக்கணுமானு தொடுங்க.",
+          hi: "कैलकुलेटर ऐप माइक और कॉन्टैक्ट की अनुमति मांग रहा है। बताएं क्या सही है।"
+        }
+      },
+      perm_trap: {
+        isSafeFailureScreen: true,
+        header: {
+          icon: "alert-danger",
+          title: { en: "Unsafe Permission!", ta: "தேவையற்ற அனுமதி ஆபத்து!", hi: "खतरनाक परमिशन!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PRACTICE ONLY — SAFE", ta: "பயிற்சி மட்டுமே", hi: "केवल अभ्यास" },
+          title: {
+            en: "Spy Apps Steal Contacts & Listen!",
+            ta: "கள்ள ஆப் உங்க நம்பர் பட்டியலைத் திருடிடும்!", // REVIEW-TA
+            hi: "गलत ऐप आपके सारे कॉन्टैक्ट नंबर चुरा सकता है!"
+          },
+          subtitle: {
+            en: "A calculator or torch NEVER needs Contacts or Microphone. Bad apps use those permissions to copy family numbers.",
+            ta: "டார்ச் அல்லது கால்குலேட்டருக்கு எப்பவும் காண்டாக்ட் தேவையில்லை. போலி ஆப் இதை வச்சு நம்பர்களைத் திருடும்.",
+            hi: "टॉर्च या कैलकुलेटर को कभी कॉन्टैक्ट या माइक नहीं चाहिए। नकली ऐप इससे परिवार के नंबर चुराते हैं।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "perm_retry",
+            icon: "retry-arrow",
+            label: { en: "Try Again & Deny Extra Access", ta: "மறுபடியும் முயற்சி பண்ணி மறுத்துவிடுங்க", hi: "फिर कोशिश करें और मना करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "A calculator never needs your contacts or microphone. Tap Try Again and choose Deny.",
+          ta: "கால்குலேட்டருக்கு காண்டாக்ட் தேவையில்லை. மறுபடியும் முயற்சி பண்ணி அனுமதியை மறுத்திடுங்க.",
+          hi: "कैलकुलेटर को कॉन्टैक्ट या माइक नहीं चाहिए। फिर कोशिश करें और मना करें।"
+        }
+      },
+      location_step: {
+        header: {
+          icon: "maps-lookalike",
+          title: { en: "Maps App Permission", ta: "வரைபட ஆப் அனுமதி", hi: "मैप्स ऐप परमिशन" },
+          theme: "light"
+        },
+        card: {
+          icon: "maps-lookalike",
+          title: {
+            en: "Maps App Needs Location to Show Roads",
+            ta: "வழி காட்ட மேப்ஸ் ஆப்புக்கு லொகேஷன் தேவை",
+            hi: "रास्ता दिखाने के लिए मैप्स को लोकेशन चाहिए"
+          },
+          subtitle: {
+            en: "Which option saves battery and protects your privacy?",
+            ta: "பேட்டரியையும் பாதுகாப்பையும் காக்க எதைத் தேர்ந்தெடுக்கணும்?",
+            hi: "बैटरी और सुरक्षा के लिए कौन-सा विकल्प सबसे अच्छा है?"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "perm_always",
+            icon: "settings",
+            label: {
+              en: "Allow All the Time (Even When Closed)",
+              ta: "எல்லா நேரமும் அனுமதி (ஆப் மூடியிருந்தாலும்)",
+              hi: "हर समय अनुमति दें (ऐप बंद होने पर भी)"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            feedback: {
+              en: "If you choose 'All the Time', GPS tracks you and drains your battery even at home.",
+              ta: "எல்லா நேரமும் கொடுத்தா வீட்டுல இருக்கும்போதும் GPS ஓடி பேட்டரி சீக்கிரம் தீர்ந்துடும்.",
+              hi: "हर समय अनुमति देने से घर पर भी बैटरी जल्दी खत्म होती है और लोकेशन चलती रहती है।"
+            },
+            spokenHint: {
+              en: "Choose 'While Using the App' so location runs only when you need directions.",
+              ta: "'ஆப் பயன்படுத்தும்போது மட்டும்' என்பதைத் தேர்ந்தெடுங்க, அப்பதான் பேட்டரி மிச்சமாகும்.",
+              hi: "'केवल ऐप इस्तेमाल करते समय' चुनें ताकि बैटरी बचे और आप सुरक्षित रहें।"
+            }
+          },
+          {
+            id: "perm_while_using",
+            icon: "check-success",
+            label: {
+              en: "Allow Only While Using the App",
+              ta: "ஆப் பயன்படுத்தும்போது மட்டும் அனுமதி",
+              hi: "केवल ऐप इस्तेमाल करते समय अनुमति दें"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "perm_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "Maps needs location to show roads. Tap Allow Only While Using the App.",
+          ta: "வழி காட்ட மேப்ஸுக்கு லொகேஷன் தேவை. 'ஆப் பயன்படுத்தும்போது மட்டும்' என்பதைத் தொடுங்க.",
+          hi: "रास्ता दिखाने के लिए मैप्स को लोकेशन चाहिए। 'केवल ऐप इस्तेमाल करते समय' चुनें।"
+        }
+      },
+      perm_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "shield-safe",
+          title: { en: "Permissions Managed!", ta: "அனுமதி சரிபார்க்கப்பட்டது!", hi: "परमिशन सुरक्षित!" },
+          theme: "light"
+        },
+        card: {
+          icon: "check-success",
+          title: {
+            en: "Smart! Only Needed Permissions Given",
+            ta: "சபாஷ்! தேவையான அனுமதி மட்டும் கொடுத்தீங்க",
+            hi: "शाबाश! आपने केवल जरूरी अनुमति ही दी"
+          },
+          subtitle: {
+            en: "You denied useless access to Calculator and picked 'Only While Using' for Maps.",
+            ta: "கால்குலேட்டருக்கு தேவையற்ற அனுமதியை மறுத்து, மேப்ஸுக்கு சரியான அனுமதி கொடுத்தீங்க.",
+            hi: "आपने कैलकुलेटर को फालतू परमिशन नहीं दी और मैप्स के लिए सही विकल्प चुना।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "perm_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! You checked app permissions safely.",
+          ta: "சபாஷ்! ஆப் அனுமதிகளை பாதுகாப்பாக சரிபார்த்துட்டீங்க.",
+          hi: "शाबाश! आपने ऐप की परमिशन सुरक्षित तरीके से जांच ली।"
+        }
+      }
+    }
+  },
+
+  // 14. PUBLIC WI-FI VS MOBILE DATA FOR BANKING (l_safe_7)
+  l_safe_7: {
+    title: {
+      en: "Practice: Choosing Safe Internet for Payments",
+      ta: "பயிற்சி: பணம் அனுப்ப பாதுகாப்பான இணையம்",
+      hi: "अभ्यास: पेमेंट के लिए सुरक्षित इंटरनेट चुनना"
+    },
+    subtitle: {
+      en: "You are at a busy railway station and need to pay ₹500 via UPI. Which network should you use?",
+      ta: "ரயில் நிலையத்துல ₹500 UPI கட்டணம் கட்டணும். எந்த நெட்வொர்க் பாதுகாப்பானது?",
+      hi: "रेलवे स्टेशन पर ₹500 यूपीआई पेमेंट करना है। कौन-सा इंटरनेट सुरक्षित है?"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "wifi-signal",
+          title: { en: "Network Selection", ta: "இணையத் தேர்வு", hi: "इंटरनेट चुनें" },
+          subtitle: { en: "Before Opening UPI app", ta: "UPI செயலி திறக்கும் முன்", hi: "यूपीआई ऐप खोलने से पहले" },
+          theme: "light"
+        },
+        card: {
+          icon: "wifi-signal",
+          title: {
+            en: "Paying ₹500 (Practice) at Station",
+            ta: "ரயில் நிலையத்தில் ₹500 கட்டணம் (பயிற்சி)",
+            hi: "स्टेशन पर ₹500 का पेमेंट (अभ्यास)"
+          },
+          subtitle: {
+            en: "Two connections are shown on your phone:",
+            ta: "உங்க போனில் இரண்டு இணைப்பு காட்டுது:",
+            hi: "आपके फोन में दो नेटवर्क दिख रहे हैं:"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "wifi_public_open",
+            icon: "alert-danger",
+            label: {
+              en: "Free Open Station Wi-Fi (No Password)",
+              ta: "இலவச பொது வைஃபை (பாஸ்வேர்ட் இல்லை)",
+              hi: "फ्री ओपन स्टेशन वाई-फाई (बिना पासवर्ड)"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            nextScreen: "wifi_trap",
+            spokenHint: {
+              en: "Wait! Open public Wi-Fi is not private. Let us see the risk.",
+              ta: "நில்லுங்க! இலவச பொது வைஃபையில் என்ன ஆபத்துன்னு பார்ப்போம்.",
+              hi: "रुकिए! देखते हैं फ्री पब्लिक वाई-फाई पर बैंक ऐप चलाने से क्या खतरा है।"
+            }
+          },
+          {
+            id: "wifi_sim_data",
+            icon: "shield-safe",
+            label: {
+              en: "Switch to My Own 4G SIM Mobile Data",
+              ta: "என் சொந்த சிம் மொபைல் டேட்டாவை (4G) பயன்படுத்து",
+              hi: "अपने खुद के सिम का मोबाइल डेटा (4G) चलाएं"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "wifi_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "You need to make a 500 rupee payment at a railway station. Choose between free open Wi-Fi and your own SIM mobile data.",
+          ta: "ரயில் நிலையத்தில் ₹500 கட்டணம் கட்டணும். இலவச பொது வைஃபையா, உங்க சொந்த சிம் மொபைல் டேட்டாவான்னு தொடுங்க.",
+          hi: "रेलवे स्टेशन पर ₹500 भेजने के लिए फ्री वाई-फाई और अपने मोबाइल डेटा में से सुरक्षित नेटवर्क चुनें।"
+        }
+      },
+      wifi_trap: {
+        isSafeFailureScreen: true,
+        header: {
+          icon: "alert-danger",
+          title: { en: "Open Wi-Fi Risk!", ta: "பொது வைஃபை ஆபத்து!", hi: "ओपन वाई-फाई खतरा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PRACTICE ONLY — SAFE", ta: "பயிற்சி மட்டுமே", hi: "केवल अभ्यास" },
+          title: {
+            en: "Strangers Share That Same Open Network!",
+            ta: "அதே திறந்த வைஃபையில மோசடிக்காரங்களும் இருக்கலாம்!",
+            hi: "उसी खुले वाई-फाई पर ठग भी जुड़े हो सकते हैं!"
+          },
+          subtitle: {
+            en: "Open Wi-Fi without a lock is like talking loudly in a crowd. Always switch off Wi-Fi and use your own SIM Mobile Data for UPI or banking.",
+            ta: "பூட்டு இல்லாத பொது வைஃபை பாதுகாப்பற்றது. பணம் அனுப்ப எப்பவும் வைஃபையை அணைச்சிட்டு உங்க சிம் டேட்டாவை பயன்படுத்துங்க.",
+            hi: "बिना पासवर्ड वाला वाई-फाई सुरक्षित नहीं है। पैसे भेजते समय हमेशा वाई-फाई बंद करके अपने सिम का डेटा चलाएं।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "wifi_retry",
+            icon: "retry-arrow",
+            label: { en: "Try Again & Pick Mobile Data", ta: "மறுபடியும் முயற்சி பண்ணி மொபைல் டேட்டாவைத் தொடுங்க", hi: "फिर कोशिश करें और मोबाइल डेटा चुनें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never use open public Wi-Fi for banking. Tap Try Again and select your own SIM Mobile Data.",
+          ta: "பணம் அனுப்ப பொது வைஃபையை பயன்படுத்தாதீங்க. மறுபடியும் முயற்சி பண்ணி உங்க சிம் மொபைல் டேட்டாவைத் தொடுங்க.",
+          hi: "बैंकिंग के लिए खुला वाई-फाई न चलाएं। फिर कोशिश करें और अपना मोबाइल डेटा चुनें।"
+        }
+      },
+      wifi_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "shield-safe",
+          title: { en: "Safe Network Used!", ta: "பாதுகாப்பான இணையம்!", hi: "सुरक्षित नेटवर्क चुना!" },
+          theme: "light"
+        },
+        card: {
+          icon: "check-success",
+          title: {
+            en: "Great! Your 4G SIM Data Is Much Safer",
+            ta: "சபாஷ்! உங்க சிம் டேட்டா பாதுகாப்பானது",
+            hi: "शाबाश! आपका मोबाइल डेटा ज्यादा सुरक्षित है"
+          },
+          subtitle: {
+            en: "Save free public Wi-Fi only for watching videos—use your own SIM Mobile Data for all bank & UPI tasks.",
+            ta: "பொது வைஃபையை வீடியோ பார்க்க மட்டுமே வச்சுக்குங்க—வங்கி மற்றும் UPI-க்கு எப்பவும் சிம் டேட்டாவை பயன்படுத்துங்க.",
+            hi: "पब्लिक वाई-फाई पर सिर्फ वीडियो देखें—बैंक और यूपीआई काम हमेशा अपने सिम डेटा से करें।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "wifi_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Always switch to your own SIM mobile data before making payments.",
+          ta: "சபாஷ்! பணம் அனுப்பும் முன் எப்பவும் உங்க சிம் மொபைல் டேட்டாவை பயன்படுத்துங்க.",
+          hi: "शाबाश! पेमेंट से पहले हमेशा अपना मोबाइल डेटा चालू रखें।"
+        }
+      }
+    }
+  },
+
+  // 15. WHAT TO DO IF SCAMMED — 1930 HELPLINE (l_safe_8)
+  // TODO: Verify helpline 1930 and portal cybercrime.gov.in against official MHA/I4C source
+  l_safe_8: {
+    title: {
+      en: "Practice: Emergency Steps If Scammed",
+      ta: "பயிற்சி: பணம் ஏமாற்றப்பட்டால் உடனே என்ன செய்யணும்",
+      hi: "अभ्यास: फ्रॉड हो जाने पर तुरंत क्या करें"
+    },
+    subtitle: {
+      en: "Practice acting fast in the golden 2 hours without falling for a second scam.",
+      ta: "பணம் போயிடுச்சுனா பயப்படாம முதல் 2 மணி நேரத்துல செய்ய வேண்டியதைப் பழகுங்க.",
+      hi: "पैसे कट जाने पर घबराए बिना पहले 2 घंटों में सही कदम उठाने का अभ्यास करें।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Emergency Response (Practice)", ta: "அவசர உதவி (பயிற்சி)", hi: "आपात मदद (अभ्यास)" },
+          subtitle: { en: "Helpline ref unverified — confirm locally", ta: "உதவி எண்: உள்ளூரில் உறுதி செய்யவும்", hi: "हेल्पलाइन नंबर: स्थानीय पुष्टि करें" }, // REVIEW-TA
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "FICTIONAL SCENARIO", ta: "மாதிரி சூழல்", hi: "काल्पनिक स्थिति" },
+          title: {
+            en: "₹2,000 Was Wrongly Deducted 10 Mins Ago!",
+            ta: "10 நிமிஷம் முன்னாடி ₹2,000 தவறா போயிடுச்சு!",
+            hi: "10 मिनट पहले ₹2,000 धोखे से कट गए!"
+          },
+          subtitle: {
+            en: "What should you do FIRST?",
+            ta: "முதல்ல என்ன செய்யணும்?",
+            hi: "सबसे पहले क्या करना चाहिए?"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "em_pay_agent",
+            icon: "alert-danger",
+            label: {
+              en: "Pay ₹500 to an Online 'Money Recovery Agent'",
+              ta: "ஆன்லைன் 'பணம் மீட்பு ஏஜென்ட்'-க்கு ₹500 கொடு",
+              hi: "ऑनलाइन 'पैसा वापस दिलाने वाले एजेंट' को ₹500 दें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            nextScreen: "recovery_trap",
+            spokenHint: {
+              en: "Wait! Never pay a stranger who promises to recover scammed money—that is a second scam!",
+              ta: "நில்லுங்க! பணத்தை மீட்டுத் தரேன்னு பணம் கேக்குறவங்களும் மோசடிக்காரங்க தான்!",
+              hi: "रुकिए! पैसे वापस दिलाने के नाम पर फीस मांगने वाले भी ठग होते हैं!"
+            }
+          },
+          {
+            id: "em_stay_silent",
+            icon: "settings",
+            label: {
+              en: "Keep Quiet & Tell Nobody",
+              ta: "வெட்கப்பட்டு யாரிடமும் சொல்லாம இரு",
+              hi: "चुप रहें और किसी को न बताएं"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            feedback: {
+              en: "Do not feel ashamed! Reporting fast within 2 hours helps freeze stolen money before it is withdrawn.",
+              ta: "பயப்படவோ வெட்கப்படவோ வேணாம்! முதல் 2 மணி நேரத்தில் புகார் செஞ்சா பணத்தை முடக்க வாய்ப்பு இருக்கு.",
+              hi: "डरें या शर्माएं नहीं! पहले 2 घंटों में सूचना देने से कटा पैसा फ्रीज हो सकता है।"
+            },
+            spokenHint: {
+              en: "Do not stay silent. Call the cyber helpline 1930 and your bank right away!",
+              ta: "அமைதியா இருக்காதீங்க! உடனே 1930 உதவி எண்ணையும் வங்கியையும் அழைக்கணும்.",
+              hi: "चुप न रहें! तुरंत हेल्पलाइन 1930 और बैंक को सूचना दें!"
+            }
+          },
+          {
+            id: "em_call_1930",
+            icon: "phone-dialer",
+            // TODO: Verify helpline 1930 and cybercrime.gov.in against official MHA/I4C source
+            label: {
+              en: "Call 1930 (Verify locally) & Save Bank SMS UTR",
+              ta: "1930 அழைத்து (சரிபார்க்கவும்) வங்கி SMS UTR சேமி", // REVIEW-TA
+              hi: "1930 पर कॉल करें (पुष्टि कर लें) और SMS का UTR रखें" // REVIEW-HI
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "bank_step"
+          }
+        ],
+        spokenPrompt: {
+          en: "Money was wrongly taken 10 minutes ago. Choose the right first step.",
+          ta: "10 நிமிஷம் முன்னாடி தவறா பணம் போயிடுச்சு. முதல்ல என்ன செய்யணும்னு தொடுங்க.",
+          hi: "10 मिनट पहले धोखे से पैसे कट गए। सबसे पहला सही कदम चुनें।"
+        }
+      },
+      recovery_trap: {
+        isSafeFailureScreen: true,
+        header: {
+          icon: "alert-danger",
+          title: { en: "Second Scam Trap!", ta: "இரண்டாவது மோசடி பொறி!", hi: "दूसरी ठगी का जाल!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PRACTICE ONLY — ₹0 LOST", ta: "பயிற்சி மட்டுமே", hi: "केवल अभ्यास" },
+          title: {
+            en: "Fake 'Recovery Agents' Steal Again!",
+            ta: "போலி 'மீட்பு ஏஜென்ட்' மறுபடியும் ஏமாற்றுவாங்க!",
+            hi: "नकली 'रिकवरी एजेंट' दोबारा पैसे लूट लेते हैं!"
+          },
+          subtitle: {
+            en: "Only official cyber police (helpline 1930 / cybercrime.gov.in — verify locally) and your bank handle fraud reports for free.",
+            ta: "அரசு சைபர் உதவி எண்ணும் (1930 — உள்ளூரில் உறுதி செய்யவும்) உங்க வங்கியும் இலவசமா தான் உதவுவாங்க.",
+            hi: "केवल सरकारी हेल्पलाइन (1930 — स्थानीय पुष्टि करें) और आपका बैंक ही मुफ्त मदद करते हैं।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "em_retry",
+            icon: "retry-arrow",
+            label: { en: "Try Again & Report Officially", ta: "மறுபடியும் முயற்சி பண்ணி சரியான வழியைத் தொடுங்க", hi: "फिर कोशिश करें और सही कदम चुनें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never pay any online recovery agent. Tap Try Again and report quickly with your bank SMS.",
+          ta: "ஆன்லைன் ஏஜென்ட்டுக்கு பணம் கொடுக்காதீங்க. மறுபடியும் முயற்சி பண்ணி உடனே புகார் செய்யுங்க.",
+          hi: "किसी एजेंट को पैसे न दें। फिर कोशिश करें और सही जगह शिकायत करें।"
+        }
+      },
+      bank_step: {
+        header: {
+          icon: "phone-dialer",
+          title: { en: "Step 2: Call Your Bank", ta: "படி 2: வங்கிக்கு போன் செய்யுங்க", hi: "कदम 2: बैंक को कॉल करें" },
+          theme: "light"
+        },
+        card: {
+          icon: "lock-pin",
+          title: {
+            en: "Where Do You Find Your Real Bank Helpline Number?",
+            ta: "உங்க வங்கியின் உண்மையான நம்பரை எங்கே பார்ப்பீங்க?",
+            hi: "अपने बैंक का असली हेल्पलाइन नंबर कहाँ से लें?"
+          },
+          subtitle: {
+            en: "You need to block your card/account fast.",
+            ta: "கார்டு/கணக்கை உடனே நிறுத்த நம்பர் தேவை.",
+            hi: "कार्ड या खाता तुरंत ब्लॉक करवाने के लिए नंबर चाहिए।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "em_google_num",
+            icon: "alert-danger",
+            label: {
+              en: "Search 'Bank Customer Care' on Internet",
+              ta: "கூகுள்ல 'வங்கி கஸ்டமர் கேர்'னு தேடு",
+              hi: "इंटरनेट पर 'बैंक कस्टमर केयर नंबर' खोजें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            feedback: {
+              en: "Scammers put fake helpline numbers on search and maps! Never call unverified search numbers.",
+              ta: "தேடுதலில் மோசடிக்காரங்க போலி நம்பர் வச்சிருப்பாங்க! அதை எப்பவும் அழைக்காதீங்க.",
+              hi: "इंटरनेट सर्च में ठगों के नकली कस्टमर केयर नंबर आते हैं! उन पर कॉल न करें।"
+            },
+            spokenHint: {
+              en: "Do not search online for bank numbers! Use the official number printed on the back of your ATM card or passbook.",
+              ta: "கூகுள்ல நம்பர் தேடாதீங்க! உங்க ஏடிஎம் கார்டு பின்னால அல்லது பாஸ்புக்கில் உள்ள நம்பரை மட்டுமே அழைங்க.",
+              hi: "इंटरनेट पर नंबर न खोजें! अपने एटीएम कार्ड के पीछे या पासबुक पर लिखा नंबर ही मिलाएं।"
+            }
+          },
+          {
+            id: "em_atm_passbook",
+            icon: "shield-safe",
+            label: {
+              en: "Use Number Printed on My ATM Card / Passbook",
+              ta: "என் ஏடிஎம் கார்டு / பாஸ்புக்கில் அச்சிட்ட நம்பரை அழை",
+              hi: "अपने एटीएम कार्ड / पासबुक पर छपा नंबर मिलाएं"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "helpline_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "Where should you get your bank's phone number to block your account?",
+          ta: "உங்க வங்கி கணக்கை முடக்க எந்த நம்பருக்கு போன் பண்ணணும்?",
+          hi: "बैंक खाता ब्लॉक कराने के लिए असली नंबर कहाँ से देखेंगे?"
+        }
+      },
+      helpline_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "shield-safe",
+          title: { en: "Crisis Steps Ready!", ta: "அவசர வழி தயார்!", hi: "जरूरी कदम सीख लिए!" },
+          theme: "light"
+        },
+        card: {
+          icon: "check-success",
+          title: {
+            en: "Well Done! Act Fast & Use Official Numbers",
+            ta: "சபாஷ்! வேகமா, சரியான நம்பரில் புகார் செய்யக் கற்றுக்கிட்டீங்க",
+            hi: "शाबाश! आपने जल्दी और सही जगह मदद लेना सीखा"
+          },
+          subtitle: {
+            en: "Save your bank SMS with the 12-digit UTR, call your ATM/passbook bank number, and verify 1930 / cybercrime.gov.in locally.",
+            ta: "12 இலக்க UTR உள்ள வங்கி SMS-ஐ சேமிச்சு, பாஸ்புக் நம்பர் & 1930 (உள்ளூரில் சரிபார்க்கவும்) வழியாக உடனே புகார் செய்யுங்க.",
+            hi: "12 अंकों के UTR वाला SMS संभालें, पासबुक नंबर पर कॉल करें और 1930 / cybercrime.gov.in की स्थानीय पुष्टि कर लें।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "em_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Remember to save the transaction SMS and act fast using official numbers.",
+          ta: "சபாஷ்! வங்கி SMS-ஐ சேமிச்சு, அதிகாரப்பூர்வ நம்பர்ல உடனே புகார் செய்யுங்க.",
+          hi: "शाबाश! हमेशा SMS संभालकर रखें और असली नंबर पर तुरंत शिकायत करें।"
+        }
+      }
+    }
+  },
+
+  // 16. VOICE CLONE / DEEPFAKE EMERGENCY CALL (l_ai_5)
+  l_ai_5: {
+    title: {
+      en: "Practice: Fake Relative Voice Clone Call",
+      ta: "பயிற்சி: போலி குரல் (Voice Clone) அவசர அழைப்பு",
+      hi: "अभ्यास: नकली आवाज (वॉइस क्लोन) इमरजेंसी कॉल"
+    },
+    subtitle: {
+      en: "An unknown number calls with a voice sounding just like your grandson crying for ₹15,000.",
+      ta: "தெரியாத நம்பர்ல இருந்து உங்க பேரன் குரல் மாதிரியே அழுது ₹15,000 கேக்குறாங்க. என்ன பண்ணுவீங்க?",
+      hi: "अनजान नंबर से बिल्कुल आपके पोते जैसी आवाज में रोकर ₹15,000 मांगे जा रहे हैं। क्या करेंगे?"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "phone-dialer",
+          title: { en: "Incoming Call (Practice)", ta: "அவசர அழைப்பு (பயிற்சி)", hi: "आ रहा कॉल (अभ्यास)" },
+          subtitle: { en: "+91 90000 00009 (Unknown)", ta: "+91 90000 00009 (தெரியாத நம்பர்)", hi: "+91 90000 00009 (अनजान)" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PANIC VOICE TRAP", ta: "அவசர குரல் பொறி", hi: "नकली आवाज का जाल" },
+          title: {
+            en: "'Grandma, Police Caught Me! Send ₹15,000 Fast!'",
+            ta: "'பாட்டி, எனக்கு விபத்து! போலீஸ் பிடிச்சிட்டாங்க, உடனே ₹15,000 அனுப்புங்க!'", // REVIEW-TA
+            hi: "'दादी, पुलिस ने पकड़ लिया! अभी ₹15,000 भेजो, पापा को मत बताना!'"
+          },
+          subtitle: {
+            en: "The voice sounds real, but the number is unknown and they urge secrecy.",
+            ta: "குரல் நிஜம் மாதிரியே இருக்கு, ஆனா நம்பர் புதுசு; யாரிடமும் சொல்லாதனு சொல்றாங்க.",
+            hi: "आवाज बिल्कुल वैसी ही है, पर नंबर अनजान है और घर में किसी को बताने से मना कर रहे हैं।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "df_send_now",
+            icon: "upi-app",
+            label: {
+              en: "Send ₹15,000 Immediately on UPI",
+              ta: "பயந்து உடனே ₹15,000 UPI-ல அனுப்பிடு",
+              hi: "डरकर तुरंत ₹15,000 यूपीआई से भेज दें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            nextScreen: "deepfake_trap",
+            spokenHint: {
+              en: "Wait! AI can copy a person's voice from social videos. Let us see what happens if you send without checking.",
+              ta: "நில்லுங்க! AI மூலம் குரலைப் போலியாவும் பேச வைக்கலாம். விசாரிக்காம அனுப்பினா என்ன ஆகும்னு பார்ப்போம்.",
+              hi: "रुकिए! AI से किसी की आवाज की नकल बन सकती है। बिना जांचे पैसे भेजने का खतरा देखें।"
+            }
+          },
+          {
+            id: "df_call_saved",
+            icon: "call-end",
+            label: {
+              en: "Hang Up & Call Grandson's Saved Number Directly",
+              ta: "போனை கட் பண்ணி பேரனின் பழைய நம்பருக்கு நேரடியா கூப்பிடு",
+              hi: "कॉल काटें और पोते के पुराने सेव नंबर पर खुद कॉल करें"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "verify_call"
+          }
+        ],
+        spokenPrompt: {
+          en: "An unknown number calls using a voice that sounds like your grandson crying for 15,000 rupees. Decide what to do.",
+          ta: "புது நம்பர்ல இருந்து உங்க பேரன் குரல்ல அழுது ₹15,000 கேக்குறாங்க. என்ன செய்யணும்னு தொடுங்க.",
+          hi: "अनजान नंबर से पोते जैसी आवाज में ₹15,000 मांगे जा रहे हैं। सही कदम चुनें।"
+        }
+      },
+      deepfake_trap: {
+        isSafeFailureScreen: true,
+        header: {
+          icon: "alert-danger",
+          title: { en: "Voice-Clone Trap!", ta: "போலி குரல் மோசடி!", hi: "नकली आवाज की ठगी!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PRACTICE ONLY — ₹0 LOST", ta: "பயிற்சி மட்டுமே — பணம் போகல", hi: "अभ्यास — कोई पैसा नहीं कटा" },
+          title: {
+            en: "That Was an AI Voice Clone, Not Your Grandson!",
+            ta: "அது AI போலி குரல் — உங்க பேரன் இல்ல!",
+            hi: "वह AI से बनाई नकली आवाज थी, आपका पोता नहीं!"
+          },
+          subtitle: {
+            en: "Scammers clone voices from 5-second video clips and create fake panic. Always hang up and call your family member's saved number—or ask your family secret safety word.",
+            ta: "5 வினாடி வீடியோவிலிருந்தே குரலை நகல் எடுக்க முடியும். எப்பவும் போனை கட் பண்ணி பழைய நம்பர்ல பேசி உறுதி செய்யுங்க.",
+            hi: "ठग छोटे वीडियो से आवाज की नकल बना लेते हैं। हमेशा कॉल काटकर पुराने नंबर पर बात करें या घर का गुप्त कोड वर्ड पूछें।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "df_retry",
+            icon: "retry-arrow",
+            label: { en: "Try Again & Call Saved Number", ta: "மறுபடியும் முயற்சி பண்ணி பழைய நம்பருக்கு கூப்பிடுங்க", hi: "फिर कोशिश करें और सेव नंबर पर कॉल करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "That was an AI voice clone scam. Tap Try Again, hang up, and call your family member's real saved number.",
+          ta: "அது AI போலி குரல் மோசடி. மறுபடியும் முயற்சி பண்ணி பேரனின் பழைய நம்பருக்கு போன் பண்ணுங்க.",
+          hi: "यह AI से बनाई नकली आवाज की ठगी थी। फिर कोशिश करें और असली सेव नंबर पर कॉल करें।"
+        }
+      },
+      verify_call: {
+        isSuccessScreen: true,
+        header: {
+          icon: "phone-dialer",
+          title: { en: "Verified Directly!", ta: "நேரடியா உறுதி ஆச்சு!", hi: "सीधे बात पक्की हुई!" },
+          theme: "light"
+        },
+        card: {
+          icon: "shield-safe",
+          title: {
+            en: "Your Grandson Answered — He Is Completely Safe!",
+            ta: "உங்க பேரன் போன் எடுத்தாரு — அவர் நலமா இருக்காரு!",
+            hi: "पोते ने फोन उठाया — वह बिल्कुल सुरक्षित है!"
+          },
+          subtitle: {
+            en: "Because you hung up and dialed his real saved number, you saved ₹15,000 from a voice-clone scammer.",
+            ta: "நீங்க நேரடியா பழைய நம்பருக்கு கூப்பிட்டதால ₹15,000 போலி குரல் மோசடியிலிருந்து தப்பிச்சது.",
+            hi: "सीधे पुराने नंबर पर कॉल करने से आपके ₹15,000 नकली आवाज वाले ठग से बच गए।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "df_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Always call your family member back on their saved number before trusting urgent money calls.",
+          ta: "சபாஷ்! அவசர பண அழைப்பு வந்தா எப்பவும் அவங்க பழைய நம்பருக்கு திருப்பி கூப்பிட்டு உறுதி செய்யுங்க.",
+          hi: "शाबाश! पैसे वाले किसी भी इमरजेंसी कॉल पर हमेशा पुराने नंबर पर कॉल करके पक्का करें।"
+        }
+      }
+    }
+  },
+
+  // 17. SAFE APP INSTALL FROM PLAY STORE (l_net_5)
+  l_net_5: {
+    title: {
+      en: "Practice: Installing Safe Apps",
+      ta: "பயிற்சி: பாதுகாப்பான ஆப் டவுன்லோட் செய்தல்",
+      hi: "अभ्यास: सुरक्षित ऐप इंस्टॉल करना"
+    },
+    subtitle: {
+      en: "Choose the safe store and check downloads and star ratings before tapping Install.",
+      ta: "எங்கே இருந்து ஆப் எடுக்கணும், எத்தனை பேர் டவுன்லோட் பண்ணிருக்காங்கன்னு சரிபாருங்க.",
+      hi: "सही ऐप स्टोर चुनें और डाउनलोड व रेटिंग देखकर ही इंस्टॉल करें।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "playstore-lookalike",
+          title: { en: "Installing a Payment App", ta: "கட்டண ஆப் நிறுவுதல்", hi: "पेमेंट ऐप इंस्टॉल करना" },
+          theme: "light"
+        },
+        card: {
+          icon: "playstore-lookalike",
+          title: {
+            en: "Where Should You Install a Banking / UPI App From?",
+            ta: "வங்கி அல்லது UPI ஆப்பை எங்கிருந்து போடணும்?",
+            hi: "बैंक या यूपीआई ऐप कहाँ से डाउनलोड करना चाहिए?"
+          },
+          subtitle: {
+            en: "Someone also forwarded a file in WhatsApp chat.",
+            ta: "வாட்ஸ்அப்லயும் ஒரு ஃபைல் வந்திருக்கு.",
+            hi: "वॉट्सऐप पर भी किसी ने एक फाइल भेजी है।"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "store_apk_wa",
+            icon: "alert-danger",
+            label: {
+              en: "Install BankBonus_v2.apk from WhatsApp",
+              ta: "வாட்ஸ்அப்பில் வந்த BankBonus_v2.apk ஃபைலை போடு",
+              hi: "वॉट्सऐप पर आई BankBonus_v2.apk फाइल डालें"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            nextScreen: "apk_trap",
+            spokenHint: {
+              en: "Watch out! Let us see why installing dot A P K files from WhatsApp is dangerous.",
+              ta: "கவனம்! வாட்ஸ்அப்பில் வர்ற .apk ஃபைல் ஏன் ஆபத்துன்னு பார்ப்போம்.",
+              hi: "संभलें! देखते हैं वॉट्सऐप से .apk फाइल डालने का क्या खतरा है।"
+            }
+          },
+          {
+            id: "store_open_play",
+            icon: "playstore-lookalike",
+            label: {
+              en: "Open Play Store & Search Official App",
+              ta: "ப்ளே ஸ்டோரைத் திறந்து அதிகாரப்பூர்வ ஆப்பைத் தேடு",
+              hi: "प्ले स्टोर खोलकर असली ऐप खोजें"
+            },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "store_list"
+          }
+        ],
+        spokenPrompt: {
+          en: "Where should you get a new banking or UPI app? Pick Play Store or the WhatsApp file.",
+          ta: "புது வங்கி அல்லது UPI ஆப் எங்கிருந்து போடணும்? ப்ளே ஸ்டோரா வாட்ஸ்அப் ஃபைலானு தொடுங்க.",
+          hi: "नया बैंक या यूपीआई ऐप कहाँ से लेना चाहिए? सही विकल्प चुनें।"
+        }
+      },
+      apk_trap: {
+        isSafeFailureScreen: true,
+        header: {
+          icon: "alert-danger",
+          title: { en: "Fake APK Danger!", ta: "போலி APK ஆபத்து!", hi: "नकली APK खतरा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "PRACTICE ONLY — NOT INSTALLED", ta: "பயிற்சி மட்டுமே", hi: "केवल अभ्यास" },
+          title: {
+            en: "WhatsApp .apk Files Bypass Security Checks!",
+            ta: "வாட்ஸ்அப் .apk ஃபைல் உங்க OTP-ஐ திருடிடும்!",
+            hi: "वॉट्सऐप की .apk फाइल आपका ओटीपी चुरा सकती है!"
+          },
+          subtitle: {
+            en: "Scammers name fake spyware files after banks or schemes. Always delete .apk files and use Google Play Store.",
+            ta: "அரசு திட்டம், வங்கி பெயர்ல போலி .apk ஃபைல் அனுப்புவாங்க. எப்பவும் Play Store-ல இருந்து மட்டுமே ஆப் எடுங்க.",
+            hi: "ठग बैंक या सरकारी योजना के नाम से नकली .apk फाइल भेजते हैं। हमेशा प्ले स्टोर से ही ऐप लें।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "store_retry",
+            icon: "retry-arrow",
+            label: { en: "Try Again & Open Play Store", ta: "மறுபடியும் முயற்சி பண்ணி ப்ளே ஸ்டோரைத் திறங்க", hi: "फिर कोशिश करें और प्ले स्टोर खोलें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never install dot A P K files from messages. Tap Try Again and open Play Store.",
+          ta: "மெசேஜ்ல வர்ற .apk ஃபைலை எப்பவும் போடாதீங்க. மறுபடியும் முயற்சி பண்ணி ப்ளே ஸ்டோரைத் திறங்க.",
+          hi: "मैसेज में आई .apk फाइल कभी न डालें। फिर कोशिश करें और प्ले स्टोर खोलें।"
+        }
+      },
+      store_list: {
+        header: {
+          icon: "playstore-lookalike",
+          title: { en: "Play Store Search (Practice)", ta: "ப்ளே ஸ்டோர் தேடல் (பயிற்சி)", hi: "प्ले स्टोर खोज (अभ्यास)" },
+          theme: "light"
+        },
+        card: {
+          icon: "upi-app",
+          title: {
+            en: "Compare Two Apps Before Tapping Install",
+            ta: "இன்ஸ்டால் தொடும் முன் இரண்டையும் ஒப்பிட்டு பாருங்க",
+            hi: "इंस्टॉल दबाने से पहले दोनों ऐप की जांच करें"
+          },
+          subtitle: {
+            en: "Check downloads count and user star rating!",
+            ta: "எத்தனை பேர் டவுன்லோட் பண்ணிருக்காங்க, எத்தனை ஸ்டார் இருக்குனு பாருங்க!",
+            hi: "डाउनलोड की संख्या और स्टार रेटिंग जरूर देखें!"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "store_pick_fake",
+            icon: "alert-danger",
+            label: {
+              en: "UPI Cash Fast — 100 downloads • 1.8 stars",
+              ta: "UPI Cash Fast — 100 டவுன்லோட் • 1.8 ஸ்டார்",
+              hi: "UPI Cash Fast — 100 डाउनलोड • 1.8 स्टार"
+            },
+            variant: "secondary",
+            isCorrect: false,
+            feedback: {
+              en: "Too few downloads and very low 1.8 stars! This looks like a risky copycat app.",
+              ta: "மிகக் குறைவான டவுன்லோட் மற்றும் 1.8 ஸ்டார் மட்டும் இருக்கு! இது போலி ஆப்பாக இருக்கலாம்.",
+              hi: "बहुत कम डाउनलोड और सिर्फ 1.8 स्टार हैं! यह नकली ऐप हो सकता है।"
+            },
+            spokenHint: {
+              en: "Check downloads and ratings! Choose the official app with millions of downloads and high stars.",
+              ta: "டவுன்லோட் எண்ணிக்கையும் ஸ்டாரும் பாருங்க! நிறைய பேர் பயன்படுத்துற ஆப்பைத் தேர்ந்தெடுங்க.",
+              hi: "डाउनलोड और रेटिंग देखें! करोड़ों डाउनलोड और अच्छी रेटिंग वाला ऐप चुनें।"
+            }
+          },
+          {
+            id: "store_pick_real",
+            icon: "check-success",
+            label: {
+              en: "Official UPI app (Practice) — 50M+ • 4.3 stars",
+              ta: "அதிகாரப்பூர்வ UPI செயலி (பயிற்சி) — 50M+ • 4.3 ஸ்டார்",
+              hi: "असली यूपीआई ऐप (अभ्यास) — 50M+ • 4.3 स्टार"
+            },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "store_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "Look at both search results. Pick the genuine app with millions of downloads and good star ratings.",
+          ta: "இரண்டு முடிவுகளையும் பாருங்க. அதிக டவுன்லோடும் நல்ல ஸ்டாரும் உள்ள ஆப்பைத் தொடுங்க.",
+          hi: "दोनों विकल्प देखें। ज्यादा डाउनलोड और अच्छी रेटिंग वाला असली ऐप चुनें।"
+        }
+      },
+      store_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "playstore-lookalike",
+          title: { en: "Safe App Chosen!", ta: "பாதுகாப்பான ஆப் தேர்வு!", hi: "सुरक्षित ऐप चुना!" },
+          theme: "light"
+        },
+        card: {
+          icon: "check-success",
+          title: {
+            en: "Well Done! Safe Play Store Install",
+            ta: "சபாஷ்! பாதுகாப்பான ஆப்பை சரியா தேர்ந்தெடுத்தீங்க",
+            hi: "शाबाश! आपने सुरक्षित ऐप चुनना सीख लिया"
+          },
+          subtitle: {
+            en: "Always avoid WhatsApp .apk files and check download counts & ratings in Play Store.",
+            ta: "வாட்ஸ்அப் .apk ஃபைல்களைத் தவிர்த்து, ப்ளே ஸ்டோரில் டவுன்லோட் & ஸ்டாரை எப்பவும் சரிபாருங்க.",
+            hi: "वॉट्सऐप की .apk फाइल से बचें और प्ले स्टोर में हमेशा डाउनलोड व रेटिंग चेक करें।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "store_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! You know how to pick safe apps from the Play Store.",
+          ta: "சபாஷ்! ப்ளே ஸ்டோரிலிருந்து பாதுகாப்பான ஆப்பை எடுக்கக் கற்றுக்கிட்டீங்க.",
+          hi: "शाबाश! आपने प्ले स्टोर से सुरक्षित ऐप चुनना सीख लिया।"
+        }
+      }
+    }
   }
 };
