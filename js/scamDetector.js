@@ -108,11 +108,12 @@
     });
 
     (STRUCTURAL_RULES || []).forEach((sRule) => {
-      const c = sRule.components || {};
-      const hasAuth = (c.authority || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
-      const hasThreat = (c.threat || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
-      const hasDemand = (c.demand || []).some((rx) => rx.test(normalizedText) || rx.test(inputText));
-      if (hasAuth && hasThreat && hasDemand) {
+      const componentGroups = Object.values(sRule.components || {});
+      if (componentGroups.length === 0) return;
+      const allMatched = componentGroups.every((regexList) =>
+        (regexList || []).some((rx) => rx.test(normalizedText) || rx.test(inputText))
+      );
+      if (allMatched) {
         matchedRules.push(sRule);
         rawScore += sRule.weight || 8;
       }
@@ -123,7 +124,9 @@
         r.id === "fake_apk_links" ||
         r.id === "upi_pin_trap" ||
         r.id === "digital_arrest" ||
-        r.id === "authority_coercion_demand"
+        r.id === "authority_coercion_demand" ||
+        r.id === "reverse_collect_pin_scam" ||
+        r.id === "investment_double_scam"
     );
 
     let safeReduction = 0;

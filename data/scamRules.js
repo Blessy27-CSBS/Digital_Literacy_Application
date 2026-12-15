@@ -29,13 +29,13 @@
         hi: "पैसे लेने में कभी पिन या ओटीपी नहीं लगता। यह बात किसी को न बताएं और नंबर ब्लॉक करें।"
       },
       patterns: [
-        /(enter|type|put|give).{0,25}(upi\s*pin|pin).{0,30}(receive|get|claim|refund|cashback|bonus|accept)/i,
-        /(scan|open).{0,25}qr.{0,30}(receive|get|claim|cash)/i,
+        /(enter|type|put|give).{0,25}(upi\s*pin|pin(\s*(number|no|code))?).{0,30}(receive|get|claim|refund|cashback|bonus|accept|return)/i,
+        /(scan|open).{0,25}qr.{0,30}(receive|get|claim|cash|return)/i,
         /(?<!not\s)(?<!never\s)(?<!don't\s)\b(share|tell|send|give|read|forward|confirm|verify|type|enter)\b.{0,20}\b(otp|one\s*time\s*password|upi\s*pin|atm\s*pin|cvv|passcode)\b/i,
-        /(otp|pin)\s*(batao|bataye|bataiye|bhejo|do|dena|share|send|sollu|sollunga|anuppu|anuppunga|podu|podunga)/i,
-        /(pin\s*podu|panam\s*pera\s*pin|otp\s*sollu|otp\s*anuppu)/i,
-        /(பணம்\s*(பெற|வாங்க).{0,20}பின்|பின்\s*(போடு|போடுங்க)|OTP\s*(சொல்லு|சொல்லுங்க|அனுப்பு|பகிர்))/i,
-        /(पैसे\s*(पाने|लेने).{0,20}पिन|पिन\s*(डालकर|डालो|डालें|बताओ)|ओटीपी\s*(बताएं|बताओ|भेजें|दो))/i
+        /(otp|pin(\s*(number|no|code))?)\s*(batao|bataye|bataiye|bhejo|do|dena|share|send|sollu|sollunga|anuppu|anuppunga|podu|podunga)/i,
+        /(pin(\s*number)?\s*podu|panam\s*pera\s*pin|otp\s*sollu|otp\s*anuppu)/i,
+        /(பணம்\s*(பெற|வாங்க|திருப்பி\s*அனுப்ப).{0,25}பின்(\s*நம்பர்|\s*எண்)?|பின்(\s*நம்பர்|\s*எண்)?\s*(போடு|போடுங்க)|OTP\s*(சொல்லு|சொல்லுங்க|அனுப்பு|பகிர்))/i,
+        /(पैसे\s*(पाने|लेने|वापस\s*भेजने).{0,25}पिन(\s*नंबर)?|पिन(\s*नंबर)?\s*(डालकर|डालो|डालें|बताओ)|ओटीपी\s*(बताएं|बताओ|भेजें|दो))/i
       ]
     },
     {
@@ -217,6 +217,29 @@
       ]
     },
     {
+      id: "investment_double_scam",
+      weight: 6,
+      severity: "high",
+      iconSvg: "assets/icons/sim/lottery-gift.svg",
+      warning: {
+        en: "Promises double money, guaranteed profit, or quick returns by investing in a chat group.",
+        ta: "குறுகிய நாளில் இரட்டிப்பு பணம் அல்லது உறுதி லாபம் தருவதாக முதலீடு கேட்கிறது.", // REVIEW-TA
+        hi: "जल्दी पैसा डबल करने या पक्के मुनाफे का झांसा देकर निवेश करने को कह रहा है।" // REVIEW-HI
+      },
+      nextStep: {
+        en: "No genuine bank or scheme doubles money in days. Do not send money to WhatsApp/Telegram investment groups.",
+        ta: "சில நாட்களில் பணத்தை இரட்டிப்பாக்கும் உண்மையான திட்டம் எதுவும் இல்லை. வாட்ஸ்அப் குரூப்பில் பணம் அனுப்பாதீங்க.",
+        hi: "कोई भी असली बैंक या योजना कुछ दिनों में पैसा डबल नहीं करती। वॉट्सऐप/टेलीग्राम ग्रुप में पैसे न भेजें।"
+      },
+      patterns: [
+        /(double\s*(return|money|cash|profit|income)|2x\s*(return|money)|guaranteed\s*(profit|return|income))/i,
+        /(invest|investment).{0,45}(double|guaranteed|profit|return|whatsapp|telegram|group|daily)/i,
+        /(double\s*(panam|laabam|return)|invest\s*panna.{0,30}(laabam|double|group)|kudutha\s*double)/i,
+        /(இரட்டிப்பு\s*(பணம்|லாபம்)|உறுதி\s*லாபம்|மடங்கு\s*லாபம்|முதலீடு.{0,35}(இரட்டிப்பு|குரூப்|வாட்ஸ்அப்))/i,
+        /(डबल\s*(पैसा|पैसे|रिटर्न|मुनाफा)|दोगुना\s*(पैसा|रिटर्न|मुनाफा)|गारंटी\s*मुनाफा|निवेश.{0,35}(डबल|दोगुना|ग्रुप|वॉट्सऐप|टेलीग्राम))/i
+      ]
+    },
+    {
       id: "urgency_advance_fee",
       weight: 3,
       severity: "medium",
@@ -235,7 +258,7 @@
         /(processing\s*fee|registration\s*fee|security\s*deposit|file\s*charge|transfer\s*(₹|rs)|send\s*(₹|rs)|pay\s*(₹|rs)\s*\d+\s*to\s*(claim|unlock|avoid))/i,
         /\b(urgent|immediately|within\s*\d+\s*hours?|tonight|last\s*warning|do\s*not\s*tell)\b/i,
         /(உடனே|அவசரம்|இன்று\s*இரவு|முன்பணம்|யாரிடமும்\s*சொல்லாதே|அம்மாட்ட\s*சொல்லாம)/i,
-        /(तुरंत|जल्दी\s*करें|आज\s*रात|फाइल\s*चार्ज|एडवांस\s*फीस|किसी\s*को\s*मत\s*बताना|अभी\s*पैसे)/i
+        /(तुरंत|जल्दी\s*करें|आज\s*रात|फाइल\s*चार्ज|प्रोसेसिंग\s*फीस|रजिस्ट्रेशन\s*फीस|सिक्योरिटी\s*फीस|एडवांस\s*फीस|किसी\s*को\s*मत\s*बताना|अभी\s*पैसे)/i
       ]
     }
   ];
@@ -272,6 +295,36 @@
           /(pay|transfer|send\s*(money|cash|₹|rs)|deposit|fine|fee|settle|upi|gpay|phonepe|\botp\b|\bpin\b)/i,
           /(பணம்|அனுப்பு|கட்டு|அபராதம்|கட்டணம்|UPI|OTP|பின்)/i,
           /(पैसे|रुपये|भेज|जमा|जुर्माना|फीस|ट्रांसफर|ओटीपी|पिन)/i
+        ]
+      }
+    },
+    {
+      id: "reverse_collect_pin_scam",
+      weight: 7,
+      severity: "high",
+      iconSvg: "assets/icons/sim/upi-app.svg",
+      warning: {
+        en: "Claims money was sent by mistake or offers a refund/cashback, then asks you to enter PIN or tap a link.",
+        ta: "தவறாக பணம் அனுப்பியதாகவோ ரீஃபண்ட் தருவதாகவோ சொல்லி பின் நம்பர் போடச் சொல்கிறது (மோசடி!).", // REVIEW-TA
+        hi: "गलती से पैसे भेजने या रिफंड के नाम पर लिंक दबाने या पिन डालने को कह रहा है (ठगी!)." // REVIEW-HI
+      },
+      nextStep: {
+        en: "Never enter your UPI PIN to return or receive money. Check your own bank balance directly instead.",
+        ta: "பணத்தைத் திருப்பி அனுப்பவோ பெறவோ ஒருபோதும் பின் போடாதீங்க. முதலில் உங்க வங்கி பேலன்ஸை நீங்களே பாருங்க.",
+        hi: "पैसे लौटाने या पाने के लिए किसी अनजान के कहने पर पिन न डालें। पहले खुद अपना बैंक बैलेंस चेक करें।"
+      },
+      components: {
+        returnOrReceiveIntent: [
+          /(sent\s*by\s*mistake|wrongly\s*sent|return\s*(it|money|₹|rs)|send\s*back|refund|cashback)/i,
+          /(galti\s*se|wapas\s*bhej|return\s*pannu|thappa\s*anuppi|thiruppi\s*anuppa)/i,
+          /(தவறா|தவறுதலா|திருப்பி\s*அனுப்ப|திரும்ப\s*அனுப்ப|பணம்\s*வர)/i,
+          /(गलती\s*से|वापस\s*भेज|लौटा\s*दें|रिफंड|कैशबैक)/i
+        ],
+        pinOrLinkAction: [
+          /(?<!not\s)(?<!never\s)(?<!don't\s)(?:\b(?:upi\s*pin|pin|otp|qr|link)\b.{0,25}\b(?:enter|type|put|scan|click|tap|open)\b|\b(?:enter|type|put|scan|click|tap|open)\b.{0,25}\b(?:upi\s*pin|pin|otp|qr|link)\b)/i,
+          /(pin|otp|link).{0,18}(podu|podunga|poda|click|tap|scan)/i,
+          /(பின்|OTP|லிங்க்).{0,22}(போடு|போடுங்க|அழுத்து|தொடு|ஸ்கேன்)/i,
+          /(पिन|ओटीपी|लिंक).{0,22}(डाल|लगा|दबा|खोल|स्कैन)/i
         ]
       }
     }

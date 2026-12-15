@@ -108,6 +108,16 @@ All progress is stored 100% locally on the device (no backend server):
 
 ---
 
+## How Reliable Is This Checker?
+
+* The offline Scam Shield (`data/scamRules.js` + `js/scamDetector.js`) uses weighted keyword/pattern rules and structural co-occurrence checks across English, Tamil, Tanglish, and Hindi.
+* **Measured on small synthetic/curated test sets:**
+  * Development set (`tests/scamTestSet.js`, `60` messages: `30` scams, `30` genuine): **100% precision**, **100% recall**, `0` genuine messages flagged Dangerous.
+  * Unseen held-out set (`tests/scamHeldOutSet.js`, `20` messages: `10` scams, `10` genuine, no tuning afterward): **100% precision**, **100% recall**, `0` genuine messages flagged Dangerous.
+* **Limitations:** These are small author-curated sets, not a large real-world corpus. Rule-based checks can miss brand-new scam phrasing, regional dialect variations, voice calls, or images/screenshots, and may occasionally flag safe messages. The UI always states *"looks like a scam"* or *"looks safe, but verify"* rather than claiming certainty.
+
+---
+
 ## Icon Notice & Cyber Safety Guarantee
 
 * **Icons are illustrative, not affiliated with any brand.** Simulator app icons in `assets/icons/sim/` are original self-bundled SVGs with neutral/generic styling (e.g., neutral `"UPI app"` icon) and no official trademarked logos.
