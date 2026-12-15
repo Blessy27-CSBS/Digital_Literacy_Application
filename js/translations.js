@@ -315,6 +315,9 @@ window.TRANSLATIONS = {
     importSuccessMsg: "Progress imported safely! Learners on phone:",
     importErrorMsg: "Could not import — check that this is a valid GramaGuide JSON export (under 512 KB).",
     copiedSuccessMsg: "Progress code copied! You can paste it into Notes or another phone.",
+    swUpdateAvailableMsg: "A newer version of GramaGuide is ready!",
+    swUpdateRefreshBtn: "Update Ready — Tap to Refresh 🔄",
+    swUpdateDismissBtn: "Later",
 
     // Onboarding
     welcomeTitle: "Welcome to GramaGuide 👋",
@@ -638,6 +641,9 @@ window.TRANSLATIONS = {
     importSuccessMsg: "முன்னேற்றம் பாதுகாப்பாக ஏற்றப்பட்டது! போனில் பயனர்கள்:",
     importErrorMsg: "ஏற்ற முடியவில்லை — சரியான GramaGuide JSON கோப்பா (512 KB-க்குள்) எனச் சரிபார்க்கவும்.", // REVIEW-TA
     copiedSuccessMsg: "கோடு நகலெடுக்கப்பட்டது! மற்றொரு போனில் ஒட்டலாம்.",
+    swUpdateAvailableMsg: "கிராம கைடு புதிய பதிப்பு தயாராக உள்ளது!", // REVIEW-TA
+    swUpdateRefreshBtn: "புதுப்பிப்பு தயார் — தொடவும் 🔄", // REVIEW-TA
+    swUpdateDismissBtn: "பிறகு",
 
     // Onboarding
     welcomeTitle: "கிராம கைடு செயலிற்கு நல்வரவு 👋",
@@ -961,6 +967,9 @@ window.TRANSLATIONS = {
     importSuccessMsg: "प्रगति सुरक्षित इम्पोर्ट हो गई! कुल शिक्षार्थी:",
     importErrorMsg: "इम्पोर्ट नहीं हो सका — कृपया जांचें कि यह सही ग्रामगाइड JSON फाइल (512 KB से कम) है।", // REVIEW-HI
     copiedSuccessMsg: "कोड कॉपी हो गया! अब इसे दूसरे फोन में पेस्ट कर सकते हैं।",
+    swUpdateAvailableMsg: "ग्रामगाइड का नया अपडेट तैयार है!", // REVIEW-HI
+    swUpdateRefreshBtn: "अपडेट तैयार — दबाएं 🔄", // REVIEW-HI
+    swUpdateDismissBtn: "बाद में",
 
     // Onboarding
     welcomeTitle: "ग्रामगाइड में आपका स्वागत है 👋",

@@ -223,7 +223,7 @@ window.GramaRouter = (function() {
       <!-- Offline Search Bar -->
       <div class="search-container">
         <span class="search-icon-inside">🔍</span>
-        <input type="text" id="search-input" class="search-input" placeholder="${window.t("searchPlaceholder")}" oninput="GramaRouter.handleSearch(this.value)">
+        <input type="text" id="search-input" class="search-input" aria-label="${window.t("searchPlaceholder")}" placeholder="${window.t("searchPlaceholder")}" oninput="GramaRouter.handleSearch(this.value)">
       </div>
 
       <div id="search-results-area" style="display:none; margin-bottom:30px;">
@@ -1359,7 +1359,7 @@ window.GramaRouter = (function() {
           <div style="font-weight:800; font-size:1.1rem;">${window.t("demoBoxTitle")}</div>
           <div style="font-size:0.9rem; color:var(--color-text-muted);">${window.t("demoBoxDesc")}</div>
         </div>
-        <div style="display:flex; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
           <button class="btn-primary" onclick="GramaProgress.activateDemoMode()">${window.t("tryDemoBtn")}</button>
           <button class="btn-danger" onclick="GramaProgress.resetAllProgress()">${window.t("resetProgressBtn")}</button>
         </div>
@@ -1400,7 +1400,7 @@ window.GramaRouter = (function() {
             <div style="font-size:0.9rem; color:var(--color-text-muted);">${window.t("largeTextSub")}</div>
           </div>
           <label class="switch-toggle">
-            <input type="checkbox" ${isLargeText ? "checked" : ""} onchange="GramaRouter.toggleAccessibility('large-text', this.checked)">
+            <input type="checkbox" aria-label="${window.t("largeTextToggle")}" ${isLargeText ? "checked" : ""} onchange="GramaRouter.toggleAccessibility('large-text', this.checked)">
             <span class="slider-round"></span>
           </label>
         </div>
@@ -1412,7 +1412,7 @@ window.GramaRouter = (function() {
             <div style="font-size:0.9rem; color:var(--color-text-muted);">${window.t("highContrastSub")}</div>
           </div>
           <label class="switch-toggle">
-            <input type="checkbox" ${isHighContrast ? "checked" : ""} onchange="GramaRouter.toggleAccessibility('high-contrast', this.checked)">
+            <input type="checkbox" aria-label="${window.t("highContrastToggle")}" ${isHighContrast ? "checked" : ""} onchange="GramaRouter.toggleAccessibility('high-contrast', this.checked)">
             <span class="slider-round"></span>
           </label>
         </div>
@@ -1424,7 +1424,7 @@ window.GramaRouter = (function() {
             <div style="font-size:0.9rem; color:var(--color-text-muted);">${window.t("reduceMotionSub")}</div>
           </div>
           <label class="switch-toggle">
-            <input type="checkbox" ${isReduceMotion ? "checked" : ""} onchange="GramaRouter.toggleAccessibility('reduce-motion', this.checked)">
+            <input type="checkbox" aria-label="${window.t("reduceMotionToggle")}" ${isReduceMotion ? "checked" : ""} onchange="GramaRouter.toggleAccessibility('reduce-motion', this.checked)">
             <span class="slider-round"></span>
           </label>
         </div>
@@ -1436,7 +1436,7 @@ window.GramaRouter = (function() {
             <div style="font-size:0.9rem; color:var(--color-text-muted);">${window.t("voiceGuidanceSub")}</div>
           </div>
           <label class="switch-toggle">
-            <input type="checkbox" ${isVoiceAuto ? "checked" : ""} onchange="GramaRouter.toggleVoiceGuidance(this.checked)">
+            <input type="checkbox" aria-label="${window.t("voiceGuidanceToggle")}" ${isVoiceAuto ? "checked" : ""} onchange="GramaRouter.toggleVoiceGuidance(this.checked)">
             <span class="slider-round"></span>
           </label>
         </div>

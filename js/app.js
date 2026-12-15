@@ -201,18 +201,99 @@ window.finishOnboarding = function(activateDemo) {
   }
 };
 
-// PWA Service Worker Registration
+// PWA Service Worker Registration with Non-Aggressive Update Flow
+let pendingUpdateWorker = null;
+let userRequestedSwRefresh = false;
+
+function showSwUpdateBanner(waitingWorker) {
+  if (!waitingWorker) return;
+  pendingUpdateWorker = waitingWorker;
+  let banner = document.getElementById("sw-update-banner");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "sw-update-banner";
+    banner.className = "sw-update-banner";
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-live", "polite");
+    document.body.appendChild(banner);
+  }
+  const msg = window.t ? window.t("swUpdateAvailableMsg") : "A newer version is ready!";
+  const refreshLbl = window.t ? window.t("swUpdateRefreshBtn") : "Update available — tap to refresh";
+  const laterLbl = window.t ? window.t("swUpdateDismissBtn") : "Later";
+  banner.innerHTML = `
+    <div class="sw-update-text">✨ ${msg}</div>
+    <div class="sw-update-actions">
+      <button type="button" id="sw-update-refresh-btn" class="btn-primary sw-update-btn" onclick="applySwUpdate()">
+        ${refreshLbl}
+      </button>
+      <button type="button" id="sw-update-dismiss-btn" class="btn-secondary sw-update-btn" onclick="dismissSwUpdateBanner()">
+        ${laterLbl}
+      </button>
+    </div>
+  `;
+}
+
+window.applySwUpdate = function() {
+  userRequestedSwRefresh = true;
+  if (pendingUpdateWorker) {
+    try {
+      pendingUpdateWorker.postMessage({ type: "SKIP_WAITING" });
+    } catch (_) {
+      window.location.reload();
+    }
+    // Fallback in case an older cached SW ignores SKIP_WAITING
+    setTimeout(() => {
+      if (userRequestedSwRefresh) window.location.reload();
+    }, 1500);
+  } else {
+    window.location.reload();
+  }
+};
+
+window.dismissSwUpdateBanner = function() {
+  const banner = document.getElementById("sw-update-banner");
+  if (banner) banner.remove();
+};
+
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (userRequestedSwRefresh) {
+        userRequestedSwRefresh = false;
+        window.location.reload();
+      }
+    });
+
+    const doRegister = () => {
       navigator.serviceWorker.register("./service-worker.js")
         .then(reg => {
           console.log("[PWA] Service Worker registered with scope:", reg.scope);
+
+          // If a new SW is already waiting (e.g. from previous visit or old cache), prompt gently
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showSwUpdateBanner(reg.waiting);
+          }
+
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showSwUpdateBanner(newWorker);
+              }
+            });
+          });
         })
         .catch(err => {
           console.warn("[PWA] Service Worker registration failed:", err);
         });
-    });
+    };
+
+    if (document.readyState === "complete") {
+      doRegister();
+    } else {
+      window.addEventListener("load", doRegister, { once: true });
+    }
   }
 }
 

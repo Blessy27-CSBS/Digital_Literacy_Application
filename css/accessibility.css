@@ -440,7 +440,8 @@ body.high-contrast .facilitator-card,
 body.high-contrast .facilitator-privacy-note,
 body.high-contrast .facilitator-profile-row,
 body.high-contrast .class-summary-row,
-body.high-contrast .facilitator-active-banner {
+body.high-contrast .facilitator-active-banner,
+body.high-contrast .sw-update-banner {
   background: #0D0D0D;
   border: 2px solid #FFFF00;
   color: #FFFFFF;
