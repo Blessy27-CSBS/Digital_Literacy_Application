@@ -148,6 +148,35 @@ body.high-contrast .floating-voice-bar {
   border: 2px solid #FFFF00;
 }
 
+body.high-contrast .sim-coming-soon-card,
+body.high-contrast .simulation-box {
+  background: #111111;
+  border-color: #FFFF00;
+  color: #FFFFFF;
+}
+
+body.high-contrast .sim-coming-soon-lesson {
+  color: #FFFF00;
+}
+
+body.high-contrast .sim-coming-soon-badge {
+  background: #2A2400;
+  color: #FFFF00;
+  border: 1px solid #FFFF00;
+}
+
+body.high-contrast .sim-quickfill-btn {
+  background: #2A2400;
+  color: #FFFF00;
+  border-color: #FFFF00;
+}
+
+body.high-contrast .sim-fb-warn {
+  background: #2A1D00;
+  border-color: #FFFF00;
+  color: #FFFFFF;
+}
+
 /* 3. Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

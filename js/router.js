@@ -42,6 +42,8 @@ window.GramaRouter = (function() {
       renderProgressScreen(viewport);
     } else if (hash === "#settings") {
       renderSettingsScreen(viewport);
+    } else if (hash === "#more") {
+      renderMoreScreen(viewport);
     } else {
       renderHomeScreen(viewport);
     }
@@ -54,9 +56,21 @@ window.GramaRouter = (function() {
 
   function updateNavSelection(hash) {
     const routeKey = hash.split("/")[0].replace("#", "") || "home";
-    document.querySelectorAll(".nav-item, .mobile-nav-link").forEach(el => {
+    const moreRoutes = ["more", "phone-doctor", "doctor", "family", "progress", "settings"];
+
+    document.querySelectorAll(".nav-item").forEach(el => {
       const href = el.getAttribute("href");
       if (href && href.startsWith(`#${routeKey}`)) {
+        el.classList.add("active");
+      } else {
+        el.classList.remove("active");
+      }
+    });
+
+    document.querySelectorAll(".mobile-nav-link").forEach(el => {
+      const href = el.getAttribute("href");
+      const isMoreMatch = href === "#more" && moreRoutes.includes(routeKey);
+      if ((href && href.startsWith(`#${routeKey}`)) || isMoreMatch) {
         el.classList.add("active");
       } else {
         el.classList.remove("active");
@@ -979,6 +993,42 @@ window.GramaRouter = (function() {
             ${window.t("installInstructions")}
           </p>
         </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 9. MOBILE MORE HUB SCREEN (Phone Doctor, Family, Progress, Settings)
+  // =========================================================================
+  function renderMoreScreen(viewport) {
+    const items = [
+      { href: "#phone-doctor", icon: "📱", title: window.t("navDoctor"), desc: window.t("doctorSubtitle") },
+      { href: "#family", icon: "👨‍👩‍👧", title: window.t("navFamily"), desc: window.t("familySubtitle") },
+      { href: "#progress", icon: "📊", title: window.t("navProgress"), desc: window.t("digitalConfidence") },
+      { href: "#settings", icon: "⚙️", title: window.t("navSettings"), desc: window.t("languageSettingSub") }
+    ];
+
+    viewport.innerHTML = `
+      <h2 class="section-title">☰ ${window.t("moreTitle")}</h2>
+      <p style="color:var(--color-text-muted); font-size:1.05rem; margin-bottom:20px;">
+        ${window.t("moreSubtitle")}
+      </p>
+      <div class="categories-grid">
+        ${items.map(it => `
+          <a href="${it.href}" class="cat-card" aria-label="${it.title}">
+            <div class="cat-card-header">
+              <div class="cat-icon-box">${it.icon}</div>
+              <div class="cat-title-wrap">
+                <h3 class="cat-title">${it.title}</h3>
+              </div>
+            </div>
+            <p class="cat-desc">${it.desc}</p>
+            <div class="cat-card-footer">
+              <span class="cat-action-text">${it.title}</span>
+              <span class="cat-arrow-circle">➔</span>
+            </div>
+          </a>
+        `).join("")}
       </div>
     `;
   }

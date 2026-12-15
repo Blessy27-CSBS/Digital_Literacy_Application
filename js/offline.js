@@ -15,18 +15,13 @@ function initOfflineDetector() {
       statusText.textContent = window.t ? window.t("onlineStatus") : "Online";
 
       if (offlineBanner && bannerText) {
-        bannerText.textContent = window.t ? window.t("onlineBannerText") : "Internet connection restored. Syncing...";
+        bannerText.textContent = window.t ? window.t("onlineBannerText") : "Internet connection restored.";
         offlineBanner.style.background = "var(--color-secondary)";
         offlineBanner.classList.add("visible");
         setTimeout(() => {
           offlineBanner.classList.remove("visible");
           offlineBanner.style.background = "var(--color-warning)";
         }, 4000);
-      }
-
-      // Process any queued offline actions
-      if (window.GramaSync) {
-        window.GramaSync.processQueue();
       }
     } else {
       statusBadge.classList.add("offline");

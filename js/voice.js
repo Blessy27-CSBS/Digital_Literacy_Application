@@ -52,6 +52,11 @@ window.GramaVoice = (function() {
       ta: "அமைப்புகள் மற்றும் அணுகல்தன்மை. தமிழ் மொழி, பெரிய எழுத்துக்கள், அதிக மாறுபட்ட வண்ணங்கள், மற்றும் தானியங்கி குரல் வழிகாட்டியை இயக்கலாம்.",
       hi: "सेटिंग्स और सुगमता। भाषा, बड़े अक्षर, उच्च कंट्रास्ट और स्वचालित वॉइस गाइडेंस समायोजित करें।",
       en: "Settings and accessibility. Adjust language, large text mode, high contrast, and automatic voice narration."
+    },
+    more: {
+      ta: "போன் டாக்டர், குடும்பத்திற்கு கற்பி, முன்னேற்றம் மற்றும் அமைப்புகள் ஆகியவற்றை இங்கிருந்து திறக்கலாம்.",
+      hi: "यहाँ से फोन डॉक्टर, परिवार को सिखाएं, प्रगति और सेटिंग्स खोल सकते हैं।",
+      en: "Open Phone Doctor, Teach Family, Progress and Badges, or Settings from here."
     }
   };
 
@@ -330,6 +335,7 @@ window.GramaVoice = (function() {
     else if (hash.startsWith("#family")) routeKey = "family";
     else if (hash.startsWith("#progress")) routeKey = "progress";
     else if (hash.startsWith("#settings")) routeKey = "settings";
+    else if (hash.startsWith("#more")) routeKey = "more";
 
     const narrativeObj = SCREEN_NARRATIVES[routeKey] || SCREEN_NARRATIVES.home;
     const textToSpeak = narrativeObj[lang] || narrativeObj.en;
@@ -358,22 +364,24 @@ window.GramaVoice = (function() {
     }
     // Stage 3: TRY
     else if (stage === 3) {
-      const sim = lesson.simulation || { type: "generic" };
-      if (sim.type === "dialer") {
-        textToSpeak = (lang === "ta") ? "பயிற்சி அழைப்பு. ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு பூஜ்ஜியம் என எண்களை அழுத்தி பச்சை பட்டனைத் தொடவும்." : "Dial the phone number and press the green call button.";
-      } else if (sim.type === "upi_pay" || lesson.category === "payments") {
-        textToSpeak = (lang === "ta") ? "பாதுகாப்பான மாதிரி கட்டணம். ரவி ஸ்டோருக்கு ₹250 செலுத்த தொடரவும். பின்னர் ரகசிய பின்னை உள்ளிடவும். இது மாதிரி பயிற்சி மட்டுமே." : "Safe UPI simulator. Practice paying 250 rupees securely to Ravi Store.";
-      } else if (sim.type === "camera") {
-        textToSpeak = (lang === "ta") ? "கேமரா பயிற்சி. போனை அசையாமல் பிடித்து வெள்ளை வட்ட பொத்தானைத் தொட்டு படம் பிடிக்கவும்." : "Camera practice. Hold steady and tap the shutter button.";
-      } else if (sim.type === "sms") {
-        textToSpeak = (lang === "ta") ? "எஸ்எம்எஸ் செய்தி அனுப்பும் பயிற்சி. சகோதரர் சரவணனுக்கு செய்தி அனுப்ப அம்பு குறியைத் தொடவும்." : "SMS practice. Send a message to your family member.";
+      const simData = window.SIMULATIONS_DATA && window.SIMULATIONS_DATA[lesson.id];
+      if (simData) {
+        const initScreen = simData.screens && simData.screens[simData.initialScreen || "start"];
+        const promptObj = (initScreen && initScreen.spokenPrompt) || simData.subtitle;
+        textToSpeak = (promptObj && (promptObj[lang] || promptObj.en)) || "";
       } else {
-        textToSpeak = (lang === "ta") ? "மாதிரி பயிற்சி. இந்த திறனைப் படித்து பயிற்சி செய்துவிட்டேன் என்பதை அழுத்தவும்." : "Interactive practice demo. Review and tap complete.";
+        textToSpeak = window.t ? window.t("simComingSoonDesc") : "Interactive simulator coming soon.";
       }
     }
     // Stage 4: COMPLETE
     else if (stage === 4) {
-      textToSpeak = (lang === "ta") ? "வாழ்த்துக்கள்! இந்த டிஜிட்டல் திறனை நீங்கள் வெற்றிகரமாகக் கற்றுக்கொண்டீர்கள்!" : "Congratulations! You have mastered this digital skill.";
+      if (lang === "ta") {
+        textToSpeak = "வாழ்த்துக்கள்! இந்த டிஜிட்டல் திறனை நீங்கள் வெற்றிகரமாகக் கற்றுக்கொண்டீர்கள்!";
+      } else if (lang === "hi") {
+        textToSpeak = "बधाई हो! आपने यह डिजिटल कौशल सफलतापूर्वक सीख लिया है!";
+      } else {
+        textToSpeak = "Congratulations! You have mastered this digital skill.";
+      }
     }
 
     speakText(textToSpeak, lang);

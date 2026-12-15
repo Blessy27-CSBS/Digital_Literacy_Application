@@ -14,7 +14,7 @@ window.TRANSLATIONS = {
     onlineStatus: "Online",
     offlineStatus: "Offline Mode",
     offlineBannerText: "You are currently offline. All lessons, tips, and practice tools are available!",
-    onlineBannerText: "Internet connection restored. Syncing your offline progress...",
+    onlineBannerText: "Internet connection restored. All features work offline too!",
     searchPlaceholder: "What do you want to learn? (e.g. UPI, Call, Weather)",
     searchResultsTitle: "Search Results",
     noResultsFound: "No lessons found matching your search. Try searching for 'UPI', 'Call', 'Weather', or 'Safety'.",
@@ -61,6 +61,9 @@ window.TRANSLATIONS = {
     navFamily: "Teach Family",
     navProgress: "Progress & Badges",
     navSettings: "Settings",
+    navMore: "More",
+    moreTitle: "More Tools & Settings",
+    moreSubtitle: "Access Phone Doctor, Family Teaching, Progress, and Accessibility settings.",
 
     // Categories
     cat_smartphone: "Smartphone Basics",
@@ -154,6 +157,16 @@ window.TRANSLATIONS = {
     simSmsSub: "Send a message to your brother Saravanan.",
     simGenericSub: "Review the simulated action below and tap Complete.",
     iHavePracticed: "I Have Practiced This! (Complete) ➔",
+    simComingSoonBadge: "Coming Soon",
+    simComingSoonTitle: "Interactive simulator coming soon",
+    simComingSoonDesc: "This lesson's touch-by-touch phone simulator is being built. You can review the visual steps and voice guide above, or continue when ready.",
+    simReviewStepsBtn: "Review Visual Steps",
+    simComingSoonContinue: "Continue to Complete",
+    simEraseDigit: "Erase digit",
+    simCamFlashAria: "Camera flash option",
+    simCamSettingsAria: "Camera settings option",
+    simCamFlipAria: "Flip camera option",
+    lessonNotFound: "Lesson not found.",
 
     // Scam Detector
     scamTitle: "🕵️ 'Is This Safe?' Scam Detector",
@@ -249,7 +262,7 @@ window.TRANSLATIONS = {
     onlineStatus: "இணையத்தில் உள்ளது",
     offlineStatus: "ஆஃப்லைன் பயன்முறை",
     offlineBannerText: "நீங்கள் தற்போது ஆஃப்லைனில் உள்ளீர்கள். அனைத்து பாடங்களும் தொடர்ந்து செயல்படும்!",
-    onlineBannerText: "இணைய இணைப்பு மீண்டும் கிடைத்தது. உங்கள் முன்னேற்றம் சேமிக்கப்படுகிறது...",
+    onlineBannerText: "இணைய இணைப்பு மீண்டும் கிடைத்தது. ஆஃப்லைனிலும் தொடர்ந்து செயல்படும்!",
     searchPlaceholder: "என்ன கற்க விரும்புகிறீர்கள்? (எ.கா. UPI, அழைப்பு, மழை)",
     searchResultsTitle: "தேடல் முடிவுகள்",
     noResultsFound: "உங்கள் தேடலுக்கு ஏற்ற பாடங்கள் கிடைக்கவில்லை. 'UPI', 'அழைப்பு', 'மழை' அல்லது 'பாதுகாப்பு' எனத் தேடவும்.",
@@ -296,6 +309,9 @@ window.TRANSLATIONS = {
     navFamily: "குடும்பத்திற்கு கற்பி",
     navProgress: "முன்னேற்றம் & பதக்கங்கள்",
     navSettings: "அமைப்புகள்",
+    navMore: "மேலும்",
+    moreTitle: "மேலும் கருவிகள் & அமைப்புகள்",
+    moreSubtitle: "போன் டாக்டர், குடும்பத்திற்கு கற்பித்தல், முன்னேற்றம் மற்றும் மொழி அமைப்புகளை இங்கே காணலாம்.",
 
     // Categories
     cat_smartphone: "ஸ்மார்ட்போன் அடிப்படைகள்",
@@ -389,6 +405,16 @@ window.TRANSLATIONS = {
     simSmsSub: "உங்கள் சகோதரர் சரவணனுக்கு செய்தி அனுப்பவும்.",
     simGenericSub: "கீழே உள்ள மாதிரி பயிற்சியை மதிப்பாய்வு செய்து முடிக்கவும்.",
     iHavePracticed: "நான் பயிற்சி செய்துவிட்டேன்! (முடிக்க) ➔",
+    simComingSoonBadge: "விரைவில் வருகிறது",
+    simComingSoonTitle: "நேரடி போன் பயிற்சி விரைவில் வருகிறது",
+    simComingSoonDesc: "இந்தப் பாடத்திற்கான தொடுதிரை போன் பயிற்சி உருவாக்கப்பட்டு வருகிறது. மேலே உள்ள படங்களையும் குரல் வழிகாட்டியையும் பார்த்து விட்டுத் தொடரலாம்.",
+    simReviewStepsBtn: "படங்களை மீண்டும் பார்",
+    simComingSoonContinue: "முடிக்கத் தொடரவும்",
+    simEraseDigit: "எண்ணை அழி",
+    simCamFlashAria: "கேமரா ஃபிளாஷ் விருப்பம்",
+    simCamSettingsAria: "கேமரா அமைப்பு விருப்பம்",
+    simCamFlipAria: "கேமராவைத் திருப்பு",
+    lessonNotFound: "பாடம் கிடைக்கவில்லை.",
 
     // Scam Detector
     scamTitle: "🕵️ 'இது பாதுகாப்பானதா?' மோசடி கண்டறிதல்",
@@ -484,7 +510,7 @@ window.TRANSLATIONS = {
     onlineStatus: "ऑनलाइन",
     offlineStatus: "ऑफलाइन मोड",
     offlineBannerText: "आप अभी ऑफलाइन हैं। सभी पाठ, सुझाव और अभ्यास हमेशा की तरह उपलब्ध हैं!",
-    onlineBannerText: "इंटरनेट जुड़ गया है। आपकी प्रगति सुरक्षित की जा रही है...",
+    onlineBannerText: "इंटरनेट जुड़ गया है। यह ऐप ऑफलाइन भी हमेशा काम करता है!",
     searchPlaceholder: "आप क्या सीखना चाहते हैं? (जैसे: यूपीआई, कॉल, मौसम)",
     searchResultsTitle: "सर्च परिणाम",
     noResultsFound: "आपके खोजे गए शब्द से कोई पाठ नहीं मिला। 'यूपीआई', 'कॉल', 'मौसम' या 'सुरक्षा' लिखकर खोजें।",
@@ -531,6 +557,9 @@ window.TRANSLATIONS = {
     navFamily: "परिवार को सिखाएं",
     navProgress: "प्रगति और पदक",
     navSettings: "सेटिंग्स",
+    navMore: "और",
+    moreTitle: "अन्य टूल और सेटिंग्स",
+    moreSubtitle: "फोन डॉक्टर, परिवार को सिखाएं, प्रगति और भाषा सेटिंग्स यहां खोलें।",
 
     // Categories
     cat_smartphone: "स्मार्टफोन की बुनियादी बातें",
@@ -624,6 +653,16 @@ window.TRANSLATIONS = {
     simSmsSub: "अपने भाई को संदेश भेजने का अभ्यास करें।",
     simGenericSub: "नीचे दी गई क्रिया देखें और पूरा करें दबाएं।",
     iHavePracticed: "मैंने इसका अभ्यास कर लिया! (पूरा करें) ➔",
+    simComingSoonBadge: "जल्द आ रहा है",
+    simComingSoonTitle: "इंटरैक्टिव सिम्युलेटर जल्द आ रहा है",
+    simComingSoonDesc: "इस पाठ का टच-बाय-टच फोन अभ्यास अभी तैयार हो रहा है। आप ऊपर दिए गए चित्र और आवाज गाइड देखकर आगे बढ़ सकते हैं।",
+    simReviewStepsBtn: "चित्र फिर से देखें",
+    simComingSoonContinue: "पूरा करने के लिए आगे बढ़ें",
+    simEraseDigit: "अंक मिटाएं",
+    simCamFlashAria: "कैमरा फ्लैश विकल्प",
+    simCamSettingsAria: "कैमरा सेटिंग विकल्प",
+    simCamFlipAria: "कैमरा पलटें",
+    lessonNotFound: "पाठ नहीं मिला।",
 
     // Scam Detector
     scamTitle: "🕵️ 'क्या यह सुरक्षित है?' फ्रॉड चेकर",

@@ -45,6 +45,8 @@ window.DAILY_TIPS_DATA = [
   {
     id: "tip_5",
     category: "safety",
+    // TODO: Verify helpline 1930 against cybercrime.gov.in
+    lastVerified: null,
     icon: "🚨",
     tip: {
       en: "If money is wrongly deducted from your bank, call the National Cyber Crime Helpline 1930 immediately.",
@@ -85,6 +87,8 @@ window.DAILY_TIPS_DATA = [
   {
     id: "tip_9",
     category: "government",
+    // TODO: Verify DigiLocker legal validity against digilocker.gov.in
+    lastVerified: null,
     icon: "🪪",
     tip: {
       en: "DigiLocker is an official government app that lets you carry Aadhaar and Driving License legally on your phone.",
@@ -185,6 +189,8 @@ window.DAILY_TIPS_DATA = [
   {
     id: "tip_19",
     category: "farmer",
+    // TODO: Verify Kisan Call Center 1800-180-1551 against agricoop.gov.in
+    lastVerified: null,
     icon: "📞",
     tip: {
       en: "Dial toll-free 1800-180-1551 to speak with agricultural scientists in your own regional language.",
@@ -285,6 +291,8 @@ window.DAILY_TIPS_DATA = [
   {
     id: "tip_29",
     category: "government",
+    // TODO: Verify Ayushman Bharat coverage against nha.gov.in
+    lastVerified: null,
     icon: "🏥",
     tip: {
       en: "Ayushman Bharat card provides up to ₹5 Lakhs per family annually for free hospital care across India.",
@@ -435,6 +443,8 @@ window.DAILY_TIPS_DATA = [
   {
     id: "tip_44",
     category: "farmer",
+    // TODO: Verify PM-Kisan amount & URL against pmkisan.gov.in
+    lastVerified: null,
     icon: "💰",
     tip: {
       en: "Farmers receive ₹2000 in 3 installments under PM-Kisan; check beneficiary status at pmkisan.gov.in.",

@@ -89,6 +89,8 @@ window.QUIZZES_DATA = [
   {
     id: "q5",
     category: "safety",
+    // TODO: Verify helpline 1930 against official MHA/cybercrime.gov.in source
+    lastVerified: null,
     icon: "🚨",
     question: {
       en: "If you lose money in an online cyber fraud, what is the official National Helpline number to call immediately?",
@@ -131,6 +133,8 @@ window.QUIZZES_DATA = [
   {
     id: "q7",
     category: "government",
+    // TODO: Verify DigiLocker IT Rules Rule 9A reference against digilocker.gov.in
+    lastVerified: null,
     icon: "🪪",
     question: {
       en: "Is an Aadhaar or Driving License shown on DigiLocker app legally valid for police and government officers?",
@@ -236,6 +240,8 @@ window.QUIZZES_DATA = [
   {
     id: "q12",
     category: "farmer",
+    // TODO: Verify Kisan Call Center number 1800-180-1551 against official agriculture portal
+    lastVerified: null,
     icon: "📞",
     question: {
       en: "What is the official toll-free telephone number for the Kisan Call Center in India?",
@@ -278,6 +284,8 @@ window.QUIZZES_DATA = [
   {
     id: "q14",
     category: "government",
+    // TODO: Verify PM-Kisan annual benefit (₹6,000/yr) against pmkisan.gov.in
+    lastVerified: null,
     icon: "🌾",
     question: {
       en: "How much annual financial benefit is provided to eligible farmers under PM-Kisan Samman Nidhi?",
@@ -614,6 +622,8 @@ window.QUIZZES_DATA = [
   {
     id: "q30",
     category: "government",
+    // TODO: Verify Ayushman Bharat PM-JAY annual coverage (₹5 Lakhs) against nha.gov.in
+    lastVerified: null,
     icon: "🏥",
     question: {
       en: "Under the Ayushman Bharat PM-JAY scheme, how much free health coverage is provided per eligible family each year?",

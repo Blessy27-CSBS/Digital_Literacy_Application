@@ -1,121 +1,293 @@
-// GramaGuide — IndexedDB Progress Manager & Digital Confidence Calculator
-// Manages local persistence for offline-first learning, badges, and demo mode
+// GramaGuide — Consolidated IndexedDB Progress Manager & Digital Confidence Calculator
+// Single source of truth in IndexedDB (GramaGuideDB v2) with synchronous localStorage mirror
 
 const DB_NAME = "GramaGuideDB";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbInstance = null;
+let initPromise = null;
 
-// Initialize IndexedDB
+function getActiveProfileId() {
+  return localStorage.getItem("grama_active_profile") || "default";
+}
+
+function getProfileScopedLSKey(baseKey, profileId) {
+  const pid = profileId || getActiveProfileId();
+  return pid === "default" ? baseKey : `${baseKey}__${pid}`;
+}
+
+// Initialize & migrate IndexedDB (v1 -> v2)
 function initDB() {
-  return new Promise((resolve, reject) => {
-    if (dbInstance) return resolve(dbInstance);
+  if (dbInstance) return Promise.resolve(dbInstance);
+  if (initPromise) return initPromise;
 
+  initPromise = new Promise((resolve) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
     request.onupgradeneeded = (event) => {
       const db = event.target.result;
+      const tx = event.target.transaction;
 
-      if (!db.objectStoreNames.contains("users")) {
-        db.createObjectStore("users", { keyPath: "id" });
+      // 1. Create v2 stores
+      if (!db.objectStoreNames.contains("profiles")) {
+        db.createObjectStore("profiles", { keyPath: "id" });
       }
-      if (!db.objectStoreNames.contains("lessons")) {
-        db.createObjectStore("lessons", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("learnerProgress")) {
+        const lp = db.createObjectStore("learnerProgress", { keyPath: "id" });
+        lp.createIndex("byProfile", "profileId", { unique: false });
       }
-      if (!db.objectStoreNames.contains("progress")) {
-        db.createObjectStore("progress", { keyPath: "lessonId" });
+      if (!db.objectStoreNames.contains("learnerQuizzes")) {
+        const lq = db.createObjectStore("learnerQuizzes", { keyPath: "id" });
+        lq.createIndex("byProfile", "profileId", { unique: false });
       }
-      if (!db.objectStoreNames.contains("quizResults")) {
-        db.createObjectStore("quizResults", { keyPath: "quizId" });
+      if (!db.objectStoreNames.contains("missions")) {
+        const ms = db.createObjectStore("missions", { keyPath: "id" });
+        ms.createIndex("byProfile", "profileId", { unique: false });
       }
-      if (!db.objectStoreNames.contains("syncQueue")) {
-        db.createObjectStore("syncQueue", { keyPath: "id", autoIncrement: true });
+      if (!db.objectStoreNames.contains("confidenceChecks")) {
+        const cc = db.createObjectStore("confidenceChecks", { keyPath: "id" });
+        cc.createIndex("byProfile", "profileId", { unique: false });
       }
       if (!db.objectStoreNames.contains("settings")) {
         db.createObjectStore("settings", { keyPath: "key" });
       }
+
+      // Seed default profile if missing
+      const profileStore = tx.objectStore("profiles");
+      const defReq = profileStore.get("default");
+      defReq.onsuccess = () => {
+        if (!defReq.result) {
+          profileStore.put({
+            id: "default",
+            name: "Learner 1",
+            avatar: "🌾",
+            createdAt: new Date().toISOString()
+          });
+        }
+      };
+
+      // 2. Migrate v1 `progress` -> `learnerProgress` before removing v1 store
+      if (db.objectStoreNames.contains("progress")) {
+        const oldProgReq = tx.objectStore("progress").getAll();
+        oldProgReq.onsuccess = () => {
+          const rows = oldProgReq.result || [];
+          const newProgStore = tx.objectStore("learnerProgress");
+          rows.forEach((r) => {
+            if (r && r.lessonId) {
+              newProgStore.put({
+                id: `default:${r.lessonId}`,
+                profileId: "default",
+                lessonId: r.lessonId,
+                completed: r.completed !== false,
+                score: typeof r.score === "number" ? r.score : 100,
+                completedAt: r.completedAt || new Date().toISOString()
+              });
+            }
+          });
+          db.deleteObjectStore("progress");
+        };
+      }
+
+      // 3. Migrate v1 `quizResults` -> `learnerQuizzes` before removing v1 store
+      if (db.objectStoreNames.contains("quizResults")) {
+        const oldQuizReq = tx.objectStore("quizResults").getAll();
+        oldQuizReq.onsuccess = () => {
+          const rows = oldQuizReq.result || [];
+          const newQuizStore = tx.objectStore("learnerQuizzes");
+          rows.forEach((r) => {
+            if (r && r.quizId) {
+              newQuizStore.put({
+                id: `default:${r.quizId}`,
+                profileId: "default",
+                quizId: r.quizId,
+                correct: !!r.correct,
+                timestamp: r.timestamp || new Date().toISOString()
+              });
+            }
+          });
+          db.deleteObjectStore("quizResults");
+        };
+      }
+
+      // 4. Remove unused v1 stores (`lessons`, `syncQueue`, `users`)
+      if (db.objectStoreNames.contains("lessons")) {
+        db.deleteObjectStore("lessons");
+      }
+      if (db.objectStoreNames.contains("syncQueue")) {
+        db.deleteObjectStore("syncQueue");
+      }
+      if (db.objectStoreNames.contains("users")) {
+        db.deleteObjectStore("users");
+      }
     };
 
-    request.onsuccess = (event) => {
+    request.onsuccess = async (event) => {
       dbInstance = event.target.result;
+      await hydrateFromDB(dbInstance);
       resolve(dbInstance);
     };
 
     request.onerror = (event) => {
       console.error("IndexedDB error:", event.target.error);
-      resolve(null); // Fallback gracefully if IndexedDB is blocked in private browsing
+      resolve(null); // Fallback gracefully to localStorage if IDB is blocked
     };
+  });
+
+  return initPromise;
+}
+
+// Reconcile IndexedDB <-> localStorage mirror so there is one consolidated state
+async function hydrateFromDB(db) {
+  if (!db) return;
+  const profileId = getActiveProfileId();
+
+  try {
+    // Ensure active profile record exists
+    const pTx = db.transaction(["profiles"], "readwrite");
+    const pStore = pTx.objectStore("profiles");
+    const pGet = await idbReq(pStore.get(profileId));
+    if (!pGet) {
+      pStore.put({
+        id: profileId,
+        name: profileId === "default" ? "Learner 1" : profileId,
+        avatar: "🌾",
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    // Read lessons & quizzes from IDB
+    const tx = db.transaction(["learnerProgress", "learnerQuizzes"], "readwrite");
+    const progStore = tx.objectStore("learnerProgress");
+    const quizStore = tx.objectStore("learnerQuizzes");
+
+    const dbProgRows = await idbReq(progStore.index("byProfile").getAll(profileId));
+    const dbQuizRows = await idbReq(quizStore.index("byProfile").getAll(profileId));
+
+    const dbLessonIds = new Set(dbProgRows.map((r) => r.lessonId));
+    const lsLessonIds = getLocalProgressList();
+
+    // Backfill any localStorage-only lessons into IDB
+    lsLessonIds.forEach((lessonId) => {
+      if (!dbLessonIds.has(lessonId)) {
+        dbLessonIds.add(lessonId);
+        progStore.put({
+          id: `${profileId}:${lessonId}`,
+          profileId,
+          lessonId,
+          completed: true,
+          score: 100,
+          completedAt: new Date().toISOString()
+        });
+      }
+    });
+
+    // Backfill any localStorage-only quiz scores into IDB
+    const dbQuizMap = {};
+    dbQuizRows.forEach((r) => {
+      dbQuizMap[r.quizId] = r.correct ? 1 : 0;
+    });
+    const lsQuizMap = getLocalQuizScores();
+    Object.keys(lsQuizMap).forEach((quizId) => {
+      if (dbQuizMap[quizId] === undefined) {
+        const isCorrect = lsQuizMap[quizId] === 1;
+        dbQuizMap[quizId] = isCorrect ? 1 : 0;
+        quizStore.put({
+          id: `${profileId}:${quizId}`,
+          profileId,
+          quizId,
+          correct: isCorrect,
+          timestamp: new Date().toISOString()
+        });
+      }
+    });
+
+    // Sync localStorage mirror from consolidated DB state
+    localStorage.setItem(getProfileScopedLSKey("grama_completed_lessons", profileId), JSON.stringify(Array.from(dbLessonIds)));
+    localStorage.setItem(getProfileScopedLSKey("grama_quiz_scores", profileId), JSON.stringify(dbQuizMap));
+  } catch (e) {
+    console.warn("[GramaProgress] Hydration warning:", e);
+  }
+}
+
+function idbReq(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
   });
 }
 
 // Mark lesson as completed
 async function markLessonCompleted(lessonId, score = 100) {
-  const db = await initDB();
+  const profileId = getActiveProfileId();
   const record = {
+    id: `${profileId}:${lessonId}`,
+    profileId,
     lessonId,
     completed: true,
     score,
     completedAt: new Date().toISOString()
   };
 
-  // LocalStorage fallback for high speed
+  // Update synchronous mirror immediately so callers/navigation see completion right away
   const progressList = getLocalProgressList();
   if (!progressList.includes(lessonId)) {
     progressList.push(lessonId);
-    localStorage.setItem("grama_completed_lessons", JSON.stringify(progressList));
+    localStorage.setItem(getProfileScopedLSKey("grama_completed_lessons", profileId), JSON.stringify(progressList));
   }
 
-  // Save in IndexedDB
-  if (db) {
-    try {
-      const tx = db.transaction(["progress"], "readwrite");
-      const store = tx.objectStore("progress");
-      store.put(record);
-    } catch (e) {
-      console.warn("Could not write to IndexedDB progress store", e);
-    }
-  }
-
-  // Queue for future sync
-  if (window.GramaSync) {
-    window.GramaSync.queueAction("LESSON_COMPLETED", { lessonId, score });
-  }
-
-  // Recalculate Confidence & Check Badges
   calculateDigitalConfidence();
   checkBadgeUnlocks();
+
+  // Persist in IndexedDB
+  const db = await initDB();
+  if (db) {
+    try {
+      const tx = db.transaction(["learnerProgress"], "readwrite");
+      tx.objectStore("learnerProgress").put(record);
+    } catch (e) {
+      console.warn("Could not write to IndexedDB learnerProgress store", e);
+    }
+  }
 }
 
-// Check if lesson is completed
 function isLessonCompleted(lessonId) {
-  const list = getLocalProgressList();
-  return list.includes(lessonId);
+  return getLocalProgressList().includes(lessonId);
 }
 
-// Get completed list
 function getLocalProgressList() {
   try {
-    const raw = localStorage.getItem("grama_completed_lessons");
+    const raw = localStorage.getItem(getProfileScopedLSKey("grama_completed_lessons"));
     return raw ? JSON.parse(raw) : [];
   } catch (e) {
     return [];
   }
 }
 
+function getLocalQuizScores() {
+  try {
+    const raw = localStorage.getItem(getProfileScopedLSKey("grama_quiz_scores"));
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
 // Save Quiz Score
 async function saveQuizResult(quizId, isCorrect) {
   const db = await initDB();
-  const raw = localStorage.getItem("grama_quiz_scores") || "{}";
-  const scores = JSON.parse(raw);
+  const profileId = getActiveProfileId();
+  const scores = getLocalQuizScores();
   scores[quizId] = isCorrect ? 1 : 0;
-  localStorage.setItem("grama_quiz_scores", JSON.stringify(scores));
+  localStorage.setItem(getProfileScopedLSKey("grama_quiz_scores", profileId), JSON.stringify(scores));
 
   if (db) {
     try {
-      const tx = db.transaction(["quizResults"], "readwrite");
-      tx.objectStore("quizResults").put({
+      const tx = db.transaction(["learnerQuizzes"], "readwrite");
+      tx.objectStore("learnerQuizzes").put({
+        id: `${profileId}:${quizId}`,
+        profileId,
         quizId,
-        correct: isCorrect,
+        correct: !!isCorrect,
         timestamp: new Date().toISOString()
       });
     } catch (e) {
@@ -131,16 +303,11 @@ async function saveQuizResult(quizId, isCorrect) {
 function calculateDigitalConfidence() {
   const completed = getLocalProgressList();
   const lessons = window.LESSONS_DATA || [];
-  
-  // Weightings per completed category:
-  // Smartphone (up to 15), Internet (up to 15), Payments (up to 20), Safety (up to 20), 
-  // Govt/Farmer/Biz/Comm/Maps/AI (up to 20), Quizzes (up to 10)
   let score = 0;
 
-  // Count lessons completed per category
   const catCount = {};
-  completed.forEach(id => {
-    const l = lessons.find(x => x.id === id);
+  completed.forEach((id) => {
+    const l = lessons.find((x) => x.id === id);
     if (l) {
       catCount[l.category] = (catCount[l.category] || 0) + 1;
     }
@@ -157,25 +324,20 @@ function calculateDigitalConfidence() {
   if (catCount["maps"]) score += Math.min(5, catCount["maps"] * 2);
   if (catCount["ai"]) score += Math.min(5, catCount["ai"] * 1);
 
-  // Quiz points
-  const rawQuiz = localStorage.getItem("grama_quiz_scores") || "{}";
-  const quizzes = JSON.parse(rawQuiz);
-  const correctQuizCount = Object.values(quizzes).filter(x => x === 1).length;
+  const quizzes = getLocalQuizScores();
+  const correctQuizCount = Object.values(quizzes).filter((x) => x === 1).length;
   score += Math.min(10, correctQuizCount * 1);
 
-  // Cap at 100
   const finalScore = Math.min(100, Math.round(score));
-  localStorage.setItem("grama_confidence_score", finalScore.toString());
+  localStorage.setItem(getProfileScopedLSKey("grama_confidence_score"), finalScore.toString());
 
-  // Determine Level
   let levelKey = "levelBeginner";
   if (finalScore >= 80) levelKey = "levelChampion";
   else if (finalScore >= 50) levelKey = "levelConfident";
   else if (finalScore >= 20) levelKey = "levelExplorer";
 
-  localStorage.setItem("grama_user_level", levelKey);
+  localStorage.setItem(getProfileScopedLSKey("grama_user_level"), levelKey);
 
-  // Update DOM if on screen
   updateConfidenceUI(finalScore, levelKey, completed.length, correctQuizCount);
   return { score: finalScore, levelKey };
 }
@@ -242,7 +404,7 @@ const BADGES = [
 
 function checkBadgeUnlocks() {
   const completed = getLocalProgressList();
-  const rawScore = parseInt(localStorage.getItem("grama_confidence_score") || "0", 10);
+  const rawScore = parseInt(localStorage.getItem(getProfileScopedLSKey("grama_confidence_score")) || "0", 10);
   const unlocked = getUnlockedBadges();
 
   if (completed.length >= 1 && !unlocked.includes("badge_first")) unlocked.push("badge_first");
@@ -253,26 +415,30 @@ function checkBadgeUnlocks() {
   if (completed.includes("l_biz_1") && !unlocked.includes("badge_vyapar")) unlocked.push("badge_vyapar");
   if (rawScore >= 80 && !unlocked.includes("badge_champ")) unlocked.push("badge_champ");
 
-  localStorage.setItem("grama_badges", JSON.stringify(unlocked));
+  localStorage.setItem(getProfileScopedLSKey("grama_badges"), JSON.stringify(unlocked));
   const countEl = document.getElementById("stats-badge-count");
   if (countEl) countEl.textContent = unlocked.length.toString();
 }
 
 function getUnlockedBadges() {
   try {
-    return JSON.parse(localStorage.getItem("grama_badges") || "[]");
+    return JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_badges")) || "[]");
   } catch (e) {
     return [];
   }
 }
 
-// "Try Demo" Mode: Prepopulates sample realistic progress for judges/users to explore immediately
-function activateDemoMode() {
+// "Try Demo" Mode: Prepopulates sample realistic progress for exploration
+async function activateDemoMode() {
   const sampleLessons = ["l_phone_1", "l_phone_2", "l_pay_1", "l_pay_3", "l_safe_1", "l_safe_2", "l_farm_1", "l_biz_1"];
-  localStorage.setItem("grama_completed_lessons", JSON.stringify(sampleLessons));
-  
   const sampleQuizzes = { q1: 1, q2: 1, q3: 1, q4: 1, q5: 1 };
-  localStorage.setItem("grama_quiz_scores", JSON.stringify(sampleQuizzes));
+
+  for (const id of sampleLessons) {
+    await markLessonCompleted(id, 100);
+  }
+  for (const [qId, val] of Object.entries(sampleQuizzes)) {
+    await saveQuizResult(qId, val === 1);
+  }
 
   calculateDigitalConfidence();
   checkBadgeUnlocks();
@@ -281,26 +447,46 @@ function activateDemoMode() {
   if (window.renderCurrentRoute) window.renderCurrentRoute();
 }
 
-// Reset Progress
-function resetAllProgress() {
-  if (confirm("Are you sure you want to reset all your progress and badges?")) {
-    localStorage.removeItem("grama_completed_lessons");
-    localStorage.removeItem("grama_quiz_scores");
-    localStorage.removeItem("grama_confidence_score");
-    localStorage.removeItem("grama_badges");
-    localStorage.removeItem("grama_user_level");
+// Reset Progress in both localStorage and IndexedDB for the active profile
+async function resetAllProgress() {
+  if (!confirm("Are you sure you want to reset all your progress and badges?")) return;
 
-    calculateDigitalConfidence();
-    checkBadgeUnlocks();
-    if (window.renderCurrentRoute) window.renderCurrentRoute();
+  const profileId = getActiveProfileId();
+  localStorage.removeItem(getProfileScopedLSKey("grama_completed_lessons", profileId));
+  localStorage.removeItem(getProfileScopedLSKey("grama_quiz_scores", profileId));
+  localStorage.removeItem(getProfileScopedLSKey("grama_confidence_score", profileId));
+  localStorage.removeItem(getProfileScopedLSKey("grama_badges", profileId));
+  localStorage.removeItem(getProfileScopedLSKey("grama_user_level", profileId));
+
+  const db = await initDB();
+  if (db) {
+    try {
+      const tx = db.transaction(["learnerProgress", "learnerQuizzes"], "readwrite");
+      const progStore = tx.objectStore("learnerProgress");
+      const quizStore = tx.objectStore("learnerQuizzes");
+
+      const pKeys = await idbReq(progStore.index("byProfile").getAllKeys(profileId));
+      pKeys.forEach((k) => progStore.delete(k));
+
+      const qKeys = await idbReq(quizStore.index("byProfile").getAllKeys(profileId));
+      qKeys.forEach((k) => quizStore.delete(k));
+    } catch (e) {
+      console.warn("Failed clearing IndexedDB profile records", e);
+    }
   }
+
+  calculateDigitalConfidence();
+  checkBadgeUnlocks();
+  if (window.renderCurrentRoute) window.renderCurrentRoute();
 }
 
 window.GramaProgress = {
   initDB,
+  getActiveProfileId,
   markLessonCompleted,
   isLessonCompleted,
   getLocalProgressList,
+  getLocalQuizScores,
   saveQuizResult,
   calculateDigitalConfidence,
   checkBadgeUnlocks,

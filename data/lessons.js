@@ -823,6 +823,8 @@ window.LESSONS_DATA = [
   {
     id: "l_safe_8",
     category: "safety",
+    // TODO: Verify helpline 1930 and portal cybercrime.gov.in against official MHA/I4C source
+    lastVerified: null,
     icon: "🆘",
     title: {
       en: "What to Do If You Get Scammed (1930 Helpline)",
@@ -862,6 +864,8 @@ window.LESSONS_DATA = [
   {
     id: "l_gov_1",
     category: "government",
+    // TODO: Verify DigiLocker legal equivalence and supported document list against digilocker.gov.in
+    lastVerified: null,
     icon: "🪪",
     title: {
       en: "Using DigiLocker for Identity Cards",
@@ -898,6 +902,8 @@ window.LESSONS_DATA = [
   {
     id: "l_gov_2",
     category: "government",
+    // TODO: Verify PDS ration quotas, state pricing (e.g. ₹25 sugar), and Mera Ration app details against nfsa.gov.in / tn.gov.in
+    lastVerified: null,
     icon: "🍚",
     title: {
       en: "Checking Ration Card & PDS Entitlement",
@@ -940,6 +946,8 @@ window.LESSONS_DATA = [
   {
     id: "l_gov_3",
     category: "government",
+    // TODO: Verify PM-Kisan installment amount, URL (pmkisan.gov.in), and eKYC flow against pmkisan.gov.in
+    lastVerified: null,
     icon: "🌾",
     title: {
       en: "PM-Kisan Samman Nidhi Status Check",
@@ -978,6 +986,8 @@ window.LESSONS_DATA = [
   {
     id: "l_gov_4",
     category: "government",
+    // TODO: Verify Ayushman Bharat PM-JAY coverage limit (₹5 Lakhs) and ABHA/Ayushman app details against nha.gov.in
+    lastVerified: null,
     icon: "🏥",
     title: {
       en: "Ayushman Bharat Health Card (ABHA)",
@@ -1015,6 +1025,8 @@ window.LESSONS_DATA = [
   {
     id: "l_gov_5",
     category: "government",
+    // TODO: Verify state land record URLs (eservices.tn.gov.in, upbhulekh.gov.in) and fee details against official state revenue portals
+    lastVerified: null,
     icon: "🗺️",
     title: {
       en: "Village Land Records & Patta / Chitta",
@@ -1171,6 +1183,8 @@ window.LESSONS_DATA = [
   {
     id: "l_farm_4",
     category: "farmer",
+    // TODO: Verify Kisan Call Center helpline 1800-180-1551 and operating hours against agricoop.gov.in
+    lastVerified: null,
     icon: "☎️",
     title: {
       en: "Calling Kisan Call Center (1800-180-1551)",
