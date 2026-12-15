@@ -3922,5 +3922,644 @@ window.SIMULATIONS_DATA = {
         }
       }
     }
+  },
+
+  // 23. WHATSAPP VOICE & VIDEO CALLS (l_comm_1)
+  l_comm_1: {
+    title: {
+      en: "WhatsApp Voice & Video Calls Safely",
+      ta: "வாட்ஸ்அப் குரல் மற்றும் வீடியோ அழைப்பு",
+      hi: "वॉट्सऐप पर सुरक्षित वॉयस और वीडियो कॉल"
+    },
+    subtitle: {
+      en: "Talk with saved family members and ignore unknown video calls.",
+      ta: "சேமித்த குடும்பத்தினரிடம் பேசுங்கள்; தெரியாத வீடியோ அழைப்பை எடுக்காதீர்கள்.",
+      hi: "घर के सेव नंबर पर बात करें और अनजान वीडियो कॉल न उठाएं।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "whatsapp-lookalike",
+          title: { en: "Chat App (Practice)", ta: "அரட்டை செயலி (பயிற்சி)", hi: "चैट ऐप (अभ्यास)" },
+          subtitle: { en: "Choose who to talk with", ta: "யாருடன் பேச வேண்டும்?", hi: "किससे बात करनी है?" },
+          theme: "upi"
+        },
+        card: {
+          icon: "video-call",
+          badge: { en: "INCOMING VIDEO RING + FAMILY CHAT", ta: "தெரியாத அழைப்பு & குடும்பம்", hi: "अनजान कॉल व परिवार चैट" },
+          title: {
+            en: "Unknown Number (+99 0000 00001) is video calling right now!",
+            ta: "தெரியாத எண் (+99 0000 00001) வீடியோ கால் செய்கிறது!",
+            hi: "एक अनजान नंबर (+99 0000 00001) से वीडियो कॉल आ रही है!"
+          },
+          subtitle: {
+            en: "Your Daughter Priya (Sample Contact) is also in your saved list.",
+            ta: "மகள் பிரியா (மாதிரி எண்) உங்கள் சேமித்த பட்டியலில் உள்ளார்.",
+            hi: "आपकी बेटी प्रिया (अभ्यास नाम) आपकी सेव लिस्ट में हैं।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "wa_unknown_video",
+            icon: "alert-danger",
+            label: { en: "Answer Unknown +99 0000 00001 Video Call", ta: "தெரியாத +99 எண்ணின் வீடியோ அழைப்பை எடு", hi: "अनजान +99 नंबर की वीडियो कॉल उठाएं" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "video_blackmail_trap"
+          },
+          {
+            id: "wa_open_priya",
+            icon: "contacts",
+            label: { en: "Decline Unknown & Open Daughter Priya Chat", ta: "தெரியாததைத் தவிர் -> மகள் பிரியா அரட்டை திற", hi: "अनजान काटें -> बेटी प्रिया का चैट खोलें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "choose_call_type"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never answer video calls from unknown numbers. Open Daughter Priya's saved chat instead.",
+          ta: "தெரியாத எண்ணில் வரும் வீடியோ காலை எடுக்காதீர்கள். சேமித்த மகள் பிரியா அரட்டையைத் திறக்கவும்.",
+          hi: "अनजान नंबर से आने वाली वीडियो कॉल कभी न उठाएं। अपनी बेटी प्रिया का सेव चैट खोलें।"
+        }
+      },
+      video_blackmail_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — Video Blackmail Risk!", ta: "பயிற்சி — வீடியோ மிரட்டல் ஆபத்து!", hi: "अभ्यास — वीडियो ब्लैकमेल का खतरा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "Strangers record your face to edit fake videos and demand money!",
+            ta: "தெரியாதவர்கள் உங்கள் முகத்தைப் பதிவு செய்து மிரட்டி பணம் கேட்பார்கள்!",
+            hi: "अनजान ठग आपका चेहरा रिकॉर्ड कर नकली वीडियो बनाकर पैसे मांगते हैं!"
+          },
+          subtitle: {
+            en: "If an unknown number video calls you, tap the red Hang Up button immediately and block the number.",
+            ta: "தெரியாத எண்ணில் வீடியோ கால் வந்தால் உடனே சிவப்பு பொத்தானை அழுத்தி கட் செய்து பிளாக் செய்யுங்கள்.", // REVIEW-TA
+            hi: "अगर अनजान नंबर से वीडियो कॉल आए तो तुरंत लाल बटन से काट दें और नंबर ब्लॉक कर दें।" // REVIEW-HI
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "wa_retry_btn",
+            icon: "retry-arrow",
+            label: { en: "Go Back & Call Family Safely", ta: "திரும்பிச் சென்று குடும்பத்தை அழை", hi: "वापस जाकर परिवार को कॉल करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never pick up unknown video calls, because scammers record faces for blackmail. Always decline and block.",
+          ta: "தெரியாத வீடியோ காலை எடுக்கக் கூடாது, ஏமாற்றுக்காரர்கள் முகத்தைப் பதிவு செய்வார்கள்.",
+          hi: "अनजान वीडियो कॉल न उठाएं, ठग चेहरा रिकॉर्ड करके ब्लैकमेल कर सकते हैं।"
+        }
+      },
+      choose_call_type: {
+        header: {
+          icon: "whatsapp-lookalike",
+          title: { en: "Daughter Priya (Sample)", ta: "மகள் பிரியா (மாதிரி)", hi: "बेटी प्रिया (अभ्यास)" },
+          theme: "upi"
+        },
+        card: {
+          icon: "video-call",
+          badge: { en: "TOP-RIGHT CALL ICONS", ta: "மேல் வலது அழைப்பு ஐகான்கள்", hi: "ऊपर दाईं तरफ कॉल निशान" },
+          title: {
+            en: "How do you start a Video Call to see Priya?",
+            ta: "பிரியாவைப் பார்த்துப் பேச எந்த ஐகானைத் தொடுவீர்கள்?",
+            hi: "प्रिया को देखकर बात करने के लिए कौन-सा बटन दबाएंगे?"
+          },
+          subtitle: {
+            en: "Phone handset = Voice only. Camera icon = Live Video call.",
+            ta: "போன் ஐகான் = குரல் மட்டும். கேமரா ஐகான் = வீடியோ அழைப்பு.",
+            hi: "फोन निशान = सिर्फ आवाज। कैमरा निशान = वीडियो कॉल।"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "wa_say_otp_hint",
+            icon: "alert-danger",
+            label: { en: "Tell Bank PIN or Card Number on Chat", ta: "அரட்டையில் வங்கி பின் / கார்டு எண் அனுப்பு", hi: "चैट में बैंक पिन या कार्ड नंबर भेजें" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Wait! Never type or speak bank PINs or card details on chat apps — even with family, keep PINs private.",
+              ta: "கவனம்! வாட்ஸ்அப் அரட்டையில் வங்கி பின் அல்லது கார்டு எண்ணை அனுப்பாதீர்கள்!", // REVIEW-TA
+              hi: "रुकिए! चैट ऐप में बैंक पिन या कार्ड नंबर कभी न लिखें और न बोलें।" // REVIEW-HI
+            }
+          },
+          {
+            id: "wa_start_video",
+            icon: "video-call",
+            label: { en: "Tap Camera Icon (Start Video Call)", ta: "கேமரா ஐகான் தொடவும் (வீடியோ கால்)", hi: "कैमरा आइकन दबाएं (वीडियो कॉल)" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "active_call"
+          }
+        ],
+        spokenPrompt: {
+          en: "Tap the Camera icon to start a video call with Daughter Priya.",
+          ta: "மகள் பிரியாவுடன் வீடியோ அழைப்பைத் தொடங்க கேமரா ஐகானைத் தொடவும்.",
+          hi: "बेटी प्रिया के साथ वीडियो कॉल शुरू करने के लिए कैमरा आइकन दबाएं।"
+        }
+      },
+      active_call: {
+        header: {
+          icon: "video-call",
+          title: { en: "Video Call Connected (Practice)", ta: "வீடியோ அழைப்பு இணைந்தது (பயிற்சி)", hi: "वीडियो कॉल जुड़ी (अभ्यास)" },
+          theme: "dark"
+        },
+        card: {
+          icon: "camera",
+          badge: { en: "SEE & TALK FREE OVER DATA", ta: "முகம்பார்த்து இலவசப் பேச்சு", hi: "इंटरनेट से मुफ्त वीडियो बात" },
+          title: {
+            en: "You can see Daughter Priya smiling on screen!",
+            ta: "மகள் பிரியா திரையில் சிரித்துப் பேசுவது தெரிகிறது!",
+            hi: "स्क्रीन पर बेटी प्रिया मुस्कुराती दिख रही हैं!"
+          },
+          subtitle: {
+            en: "Done talking? Tap the red handset to end the call.",
+            ta: "பேசி முடித்ததும் சிவப்பு போன் ஐகானைத் தொட்டு அழைப்பை முடியுங்கள்.",
+            hi: "बात पूरी होने पर लाल बटन दबाकर कॉल काटें।"
+          },
+          tone: "safe"
+        },
+        elements: [
+          {
+            id: "wa_end_call_btn",
+            icon: "call-end",
+            label: { en: "Tap Red Handset (End Video Call)", ta: "சிவப்பு ஐகான் தொடவும் (அழைப்பை முடி)", hi: "लाल फोन दबाएं (कॉल समाप्त करें)" },
+            variant: "danger",
+            isCorrect: true,
+            nextScreen: "call_ended"
+          }
+        ],
+        spokenPrompt: {
+          en: "Great! You connected the video call. Now tap the red handset to finish the call safely.",
+          ta: "சபாஷ்! வீடியோ கால் இணைந்துவிட்டது. இப்போது சிவப்பு பொத்தானை அழுத்தி அழைப்பை முடியுங்கள்.",
+          hi: "बहुत बढ़िया! वीडियो कॉल जुड़ गई। अब लाल बटन दबाकर कॉल खत्म करें।"
+        }
+      },
+      call_ended: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "Family Call Practice Complete!", ta: "அழைப்புப் பயிற்சி முடிந்தது!", hi: "कॉल अभ्यास पूरा हुआ!" },
+          theme: "upi"
+        },
+        card: {
+          icon: "check-success",
+          title: { en: "You stayed safe and talked with family!", ta: "பாதுகாப்பாகக் குடும்பத்துடன் பேசக் கற்றுக்கிட்டீங்க!", hi: "आपने सुरक्षित तरीके से परिवार से कॉल करना सीख लिया!" },
+          subtitle: {
+            en: "Only answer video calls from people you know and saved in contacts.",
+            ta: "தெரிந்த குடும்பத்தினர் அழைப்பை மட்டும் எடுங்கள்; அறியாத எண்களைத் தவிருங்கள்.",
+            hi: "सिर्फ जाने-पहचाने सेव नंबर से ही वीडियो कॉल उठाएं।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "wa_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Always verify who is calling before accepting any video call.",
+          ta: "சபாஷ்! எப்போதும் தெரிந்த நபரிடமிருந்து வரும் வீடியோ அழைப்பை மட்டுமே எடுங்கள்.",
+          hi: "शाबाश! वीडियो कॉल उठाने से पहले हमेशा पक्का करें कि कॉल किसकी है।"
+        }
+      }
+    }
+  },
+
+  // 24. WHATSAPP VOICE NOTES INSTEAD OF TYPING (l_comm_2)
+  l_comm_2: {
+    title: {
+      en: "Sending Voice Notes Safely",
+      ta: "குரல் செய்தி (Voice Note) அனுப்புதல்",
+      hi: "लिखे बिना सुरक्षित वॉयस नोट भेजना"
+    },
+    subtitle: {
+      en: "Speak messages easily with the green mic, and spot fake panic voice notes from strangers.",
+      ta: "தட்டச்சு செய்யாமல் பச்சை மைக்கில் பேசுங்கள்; அந்நியரின் அவசர குரல் மோசடியில் சிக்காதீர்கள்.",
+      hi: "बिना टाइप किए हरे माइक से बोलें, और अनजान घबराहट वाले वॉयस मैसेज से सावधान रहें।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "whatsapp-lookalike",
+          title: { en: "Chat List (Practice)", ta: "அரட்டைப் பட்டியல் (பயிற்சி)", hi: "चैट लिस्ट (अभ्यास)" },
+          subtitle: { en: "1 unknown alert + family group", ta: "1 தெரியாத குரல் & குடும்ப குழு", hi: "1 अनजान संदेश व परिवार ग्रुप" },
+          theme: "upi"
+        },
+        card: {
+          icon: "mic-voice",
+          badge: { en: "SUSPICIOUS VOICE NOTE RECEIVED", ta: "சந்தேகக் குரல் செய்தி", hi: "संदिग्ध वॉयस नोट आया" },
+          title: {
+            en: "Unknown Number sends voice note: 'Friend met with accident, send ₹5,000 urgent!'",
+            ta: "தெரியாத எண் குரல் செய்தி: 'நண்பருக்கு விபத்து, உடனே ₹5,000 அனுப்புங்க!'",
+            hi: "अनजान नंबर से वॉयस नोट: 'दोस्त का एक्सीडेंट हो गया, तुरंत ₹5,000 भेजो!'"
+          },
+          subtitle: {
+            en: "Also your 'Village Family Group (Sample)' is waiting to hear you reached home.",
+            ta: "'ஊர் குடும்பக் குழு (மாதிரி)' நீங்கள் வீடு சேர்ந்தீர்களா எனக் காத்திருக்கிறது.",
+            hi: "उधर 'परिवार ग्रुप (अभ्यास)' में आपके घर पहुंचने की खबर का इंतजार है।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "vn_panic_trap",
+            icon: "alert-danger",
+            label: { en: "Trust Unknown Voice Note & Send ₹5,000", ta: "தெரியாத குரலை நம்பி ₹5,000 அனுப்பு", hi: "अनजान वॉयस सुनकर तुरंत ₹5,000 भेज दें" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "voicenote_scam_trap"
+          },
+          {
+            id: "vn_open_family",
+            icon: "contacts",
+            label: { en: "Ignore & Open 'Village Family Group' Chat", ta: "தவிர் -> குடும்பக் குழு அரட்டையைத் திற", hi: "ध्यान न दें -> परिवार ग्रुप खोलें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "record_voice"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never send money after hearing a scary voice note from an unknown number. Open your Family Group instead.",
+          ta: "தெரியாத எண்ணில் வரும் பயமுறுத்தும் குரல் செய்தியை நம்பிப் பணம் அனுப்பாதீர்கள். குடும்பக் குழுவைத் திறக்கவும்.",
+          hi: "अनजान नंबर के डरावने वॉयस नोट पर पैसे न भेजें। अपने परिवार ग्रुप का चैट खोलें।"
+        }
+      },
+      voicenote_scam_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — Voice Panic Scam!", ta: "பயிற்சி — அவசரக் குரல் மோசடி!", hi: "अभ्यास — घबराहट वॉयस ठगी!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "Scammers use crying or panicked voice notes so you don't stop to verify!",
+            ta: "நீங்கள் யோசிக்கக் கூடாது என்பதற்காக அழுவது போல் குரல் அனுப்பி ஏமாற்றுவார்கள்!",
+            hi: "ठग रोने या घबराने की आवाज वाला वॉयस नोट भेजते हैं ताकि आप जांच न कर पाएं!"
+          },
+          subtitle: {
+            en: "Always call your relative or friend directly on their saved phone number before trusting any emergency message.",
+            ta: "எந்த அவசரச் செய்தியையும் நம்பும் முன், உங்கள் பழைய சேமித்த எண்ணுக்கு நேரடியா போன் செய்து உறுதி செய்யுங்கள்.", // REVIEW-TA
+            hi: "किसी भी मुसीबत वाले मैसेज पर पैसे भेजने से पहले अपने रिश्तेदार के पुराने सेव नंबर पर सीधे कॉल करके पक्का करें।" // REVIEW-HI
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "vn_retry",
+            icon: "retry-arrow",
+            label: { en: "Go Back & Message Family Safely", ta: "திரும்பிச் சென்று குடும்பக் குழுவுக்குப் பேசு", hi: "वापस जाकर परिवार ग्रुप में बोलें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Always verify panic voice notes by calling the person directly on their saved number.",
+          ta: "அவசரக் குரல் செய்தி வந்தால், சேமித்த எண்ணுக்கு நேரடியா போன் செய்து உறுதி செய்யுங்கள்.",
+          hi: "घबराहट वाले वॉयस नोट आने पर हमेशा पुराने सेव नंबर पर कॉल करके पक्का करें।"
+        }
+      },
+      record_voice: {
+        header: {
+          icon: "whatsapp-lookalike",
+          title: { en: "Village Family Group (Sample)", ta: "ஊர் குடும்பக் குழு (மாதிரி)", hi: "परिवार ग्रुप (अभ्यास)" },
+          theme: "upi"
+        },
+        card: {
+          icon: "mic-voice",
+          badge: { en: "HOLD GREEN MIC TO SPEAK", ta: "பேச பச்சை மைக்கை அழுத்து", hi: "बोलने के लिए हरा माइक दबाएं" },
+          title: {
+            en: "Tell your family you reached home safely without typing small letters!",
+            ta: "எழுத்து தட்டச்சு செய்யாமல் வீடு சேர்ந்ததைப் பேசி அனுப்புங்கள்!",
+            hi: "छोटे अक्षर लिखे बिना, बोलकर घर पहुंचने का संदेश भेजें!"
+          },
+          subtitle: {
+            en: "Press & hold the green microphone button at the bottom right.",
+            ta: "கீழ் வலது பச்சை மைக் பட்டனை அழுத்திப் பிடித்துப் பேசுங்கள்.",
+            hi: "नीचे दाएं हरे माइक बटन को दबाकर अपनी आवाज में बोलें।"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "vn_bank_pin_hint",
+            icon: "alert-danger",
+            label: { en: "Speak My ATM PIN & Bank Account Number Aloud", ta: "என் வங்கி கணக்கு & ATM பின்னைச் சத்தமாகப் பேசு", hi: "अपना एटीएम पिन व खाता नंबर बोलकर भेजें" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Stop! Anyone in a group or someone forwarding your clip can hear voice notes. NEVER speak bank PINs, OTPs, or card numbers!",
+              ta: "நில்லுங்க! குரல் செய்தியை யார் வேண்டுமானாலும் ஃபார்வர்டு செய்யலாம். வங்கி எண், OTP, பின் ஒருபோதும் பேசாதீங்க!", // REVIEW-TA
+              hi: "रुकिए! वॉयस नोट कोई भी आगे भेज सकता है। कभी भी बैंक खाता नंबर, पिन या ओटीपी बोलकर न भेजें!" // REVIEW-HI
+            }
+          },
+          {
+            id: "vn_hold_mic",
+            icon: "mic-voice",
+            label: { en: "Tap & Hold Green Mic: 'Reached Home Safely!'", ta: "பச்சை மைக் அழுத்திப் பேசு: 'வீடு சேர்ந்துட்டேன்!'", hi: "हरा माइक दबाकर बोलें: 'मैं सुरक्षित घर पहुंच गया'" },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "confirm_or_cancel"
+          }
+        ],
+        spokenPrompt: {
+          en: "Tap the green mic button to record 'Reached home safely' for your family group.",
+          ta: "குடும்பக் குழுவுக்கு 'வீடு சேர்ந்துட்டேன்' எனப் பேச பச்சை மைக் பட்டனைத் தொடவும்.",
+          hi: "परिवार ग्रुप में 'घर पहुंच गया' रिकॉर्ड करने के लिए हरा माइक बटन दबाएं।"
+        }
+      },
+      confirm_or_cancel: {
+        header: {
+          icon: "mic-voice",
+          title: { en: "Recorded: 0:06 Voice Clip", ta: "பதிவானது: 0:06 குரல் குறிப்பு", hi: "रिकॉर्ड हुआ: 0:06 वॉयस नोट" },
+          theme: "upi"
+        },
+        card: {
+          icon: "mic-voice",
+          badge: { en: "READY TO SEND", ta: "அனுப்பத் தயார்", hi: "भेजने के लिए तैयार" },
+          title: {
+            en: "Clip preview: 'Reached home safely from the market!'",
+            ta: "பதிவு: 'சந்தையிலிருந்து பத்திரமா வீடு வந்து சேர்ந்தேன்!'",
+            hi: "रिकॉर्ड संदेश: 'बाजार से सुरक्षित घर पहुंच गया हूं!'"
+          },
+          subtitle: {
+            en: "Note: On a real phone, sliding left to the trash icon cancels if you made a mistake. Letting go sends it!",
+            ta: "குறிப்பு: நிஜ போனில் தப்பாகப் பேசினால் விரலை இடதுபக்கம் குப்பைத் தொட்டிக்கு நகர்த்தி ரத்து செய்யலாம்.",
+            hi: "टिप: असली फोन पर गलती हो तो उंगली बाईं ओर सरकाकर डिलीट कर सकते हैं।"
+          },
+          tone: "safe"
+        },
+        elements: [
+          {
+            id: "vn_send_btn",
+            icon: "forward-arrow",
+            label: { en: "Release & Send Voice Note to Group", ta: "குடும்பக் குழுவுக்கு குரல் செய்தி அனுப்பு", hi: "वॉयस नोट ग्रुप में भेजें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "voice_sent"
+          }
+        ],
+        spokenPrompt: {
+          en: "Recording ready! Tap Send Voice Note to share it with your family group.",
+          ta: "குரல் பதிவு தயார்! குடும்பக் குழுவுக்கு அனுப்பப் பொத்தானைத் தொடவும்.",
+          hi: "रिकॉर्डिंग तैयार है! परिवार ग्रुप में भेजने के लिए बटन दबाएं।"
+        }
+      },
+      voice_sent: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "Voice Note Sent!", ta: "குரல் செய்தி அனுப்பப்பட்டது!", hi: "वॉयस नोट भेजा गया!" },
+          theme: "upi"
+        },
+        card: {
+          icon: "check-success",
+          title: { en: "Delivered to Village Family Group (Sample)", ta: "குடும்பக் குழுவுக்குப் போய்விட்டது!", hi: "परिवार ग्रुप में संदेश पहुंच गया!" },
+          subtitle: {
+            en: "Voice notes let you speak naturally without small keyboards — just keep bank PINs out of audio!",
+            ta: "சின்ன எழுத்துத் தட்டச்சு இல்லாமல் சுலபமா பேசலாம் — வங்கி ரகசியங்களை மட்டும் பேசாதீர்கள்!",
+            hi: "छोटे कीबोर्ड के बिना बोलकर बात करें — बस बैंक पिन जैसी गोपनीय बातें न बोलें!"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "vn_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Sending voice notes is fast and easy in your own language.",
+          ta: "சபாஷ்! உங்கள் சொந்த மொழியில் குரல் செய்தி அனுப்பக் கற்றுக்கிட்டீங்க.",
+          hi: "शाबाश! आपने अपनी भाषा में आसानी से वॉयस नोट भेजना सीख लिया।"
+        }
+      }
+    }
+  },
+
+  // 25. ROUTE TO HOSPITAL OR MARKET WITH VOICE TOGGLE (l_maps_1)
+  l_maps_1: {
+    title: {
+      en: "Maps Route & Voice Directions",
+      ta: "வரைபட வழி & குரல் வழிகாட்டி",
+      hi: "नक्शे से रास्ता और बोलने वाली दिशाएं"
+    },
+    subtitle: {
+      en: "Illustrative schematic route with fictional places (NOT real map data or address).",
+      ta: "இது கற்பனை ஊர் வரைபடப் பயிற்சி மட்டுமே (உண்மையான முகவரி அல்லது நேரடி வரைபடம் அல்ல).",
+      hi: "यह केवल काल्पनिक रास्ता दिखाने का चित्र है (असली नक्शा या असली पता नहीं है)।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "maps-lookalike",
+          title: { en: "Maps Practice (Fictional)", ta: "மேப்ஸ் பயிற்சி (மாதிரி)", hi: "मैप्स अभ्यास (काल्पनिक)" },
+          subtitle: { en: "Find Sample Clinic safely", ta: "மாதிரி மருத்துவமனை வழி", hi: "अभ्यास अस्पताल का रास्ता" },
+          theme: "upi"
+        },
+        card: {
+          icon: "maps-lookalike",
+          badge: { en: "SCHEMATIC DEMO — NOT REAL GPS", ta: "மாதிரி வரைபடம் — நிஜ GPS அல்ல", hi: "काल्पनिक चित्र — असली नक्शा नहीं" },
+          title: {
+            en: "You need directions to 'Sample Rural Clinic' (3.2 km, fictional).",
+            ta: "'மாதிரி கிராம கிளினிக்' (3.2 கி.மீ, கற்பனை) செல்ல வழி பார்க்க வேண்டும்.",
+            hi: "आपको 'अभ्यास ग्राम क्लीनिक' (3.2 किमी, काल्पनिक) का रास्ता देखना है।"
+          },
+          subtitle: {
+            en: "At the same time, an unknown person in a group asks everyone to share Live Location!",
+            ta: "அதே நேரத்தில், ஒரு பொதுக் குழுவில் தெரியாத நபர் உங்கள் 'Live Location' பகிரச் சொல்கிறார்!",
+            hi: "उसी समय एक अनजान ग्रुप में कोई आपकी 'लाइव लोकेशन' शेयर करने को कह रहा है!"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "maps_live_loc_trap",
+            icon: "alert-danger",
+            label: { en: "Share My Live Home Location with Stranger Group", ta: "தெரியாத குழுவில் என் நேரடி இருப்பிடத்தைப் பகிர்", hi: "अनजान ग्रुप में अपनी लाइव लोकेशन भेजें" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "live_loc_trap"
+          },
+          {
+            id: "maps_search_clinic",
+            icon: "maps-lookalike",
+            label: { en: "Keep Private & Search 'Sample Rural Clinic'", ta: "தனியாகத் தேடு: 'மாதிரி கிராம கிளினிக்'", hi: "खुद मैप में खोजें: 'अभ्यास ग्राम क्लीनिक'" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "route_preview"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never share your live location with strangers. Search the fictional Sample Clinic privately in Maps.",
+          ta: "தெரியாதவர்களிடம் நேரடி இருப்பிடத்தைப் பகிராதீர்கள். மேப்ஸில் தனியாக மருத்துவமனையைத் தேடுங்கள்.",
+          hi: "अनजान लोगों से अपनी लाइव लोकेशन न बांटें। नक्शे में खुद अस्पताल का रास्ता खोजें।"
+        }
+      },
+      live_loc_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — Live Location Risk!", ta: "பயிற்சி — நேரடி இருப்பிட ஆபத்து!", hi: "अभ्यास — लाइव लोकेशन का खतरा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "Strangers can track where you are going and when your home is empty!",
+            ta: "நீங்கள் எங்கே போகிறீர்கள், வீடு எப்போது பூட்டியிருக்கிறது எனத் தெரியாதவர்கள் பார்த்துவிடலாம்!",
+            hi: "अनजान लोग जान सकते हैं कि आप कहां जा रहे हैं और आपका घर कब खाली है!"
+          },
+          subtitle: {
+            en: "Share live location ONLY with trusted family members when traveling, never in unknown public groups.",
+            ta: "பயணத்தின்போது நம்பிக்கையான குடும்பத்தினருடன் மட்டும் இருப்பிடத்தைப் பகிருங்கள் — பொதுக் குழுவில் வேண்டாம்.", // REVIEW-TA
+            hi: "लाइव लोकेशन केवल घर के भरोसेमंद लोगों को भेजें, किसी अनजान या पब्लिक ग्रुप में कभी नहीं।" // REVIEW-HI
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "maps_retry",
+            icon: "retry-arrow",
+            label: { en: "Go Back & Search Route Safely", ta: "திரும்பிச் சென்று பாதுகாப்பாக வழி பார்", hi: "वापस जाकर सुरक्षित रास्ता देखें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Only share live location with trusted family. Go back and view the route privately.",
+          ta: "நம்பிக்கையான குடும்பத்தினரிடம் மட்டுமே இருப்பிடத்தைப் பகிரவும். திரும்பிச் சென்று வழி பாருங்கள்.",
+          hi: "लाइव लोकेशन सिर्फ भरोसेमंद परिवार को दें। वापस जाकर सुरक्षित रास्ता देखें।"
+        }
+      },
+      route_preview: {
+        header: {
+          icon: "maps-lookalike",
+          title: { en: "Blue Route Preview", ta: "நீல வழித்தடக் கோடு", hi: "नीला रास्ता देखें" },
+          subtitle: { en: "Try Voice Directions Toggle", ta: "குரல் வழிகாட்டியை இயக்கவும்", hi: "बोलने वाली दिशाएं चालू करें" },
+          theme: "upi"
+        },
+        widget: {
+          type: "map_route",
+          routeMeta: {
+            en: "Home ● ━━━▶ Sample Clinic 📍 (Fictional: 3.2 km · ~10 mins)",
+            ta: "வீடு ● ━━━▶ மாதிரி கிளினிக் 📍 (கற்பனை: 3.2 கி.மீ · ~10 நிமிடம்)",
+            hi: "घर ● ━━━▶ अभ्यास क्लीनिक 📍 (काल्पनिक: 3.2 किमी · ~10 मिनट)"
+          },
+          disclaimer: {
+            en: "Note: Simple schematic illustration with a fictional route — NOT real map data or a real address.",
+            ta: "குறிப்பு: இது கற்பனை வழியைக் காட்டும் எளிய படம் மட்டுமே — உண்மையான வரைபடமோ முகவரியோ அல்ல.", // REVIEW-TA
+            hi: "नोट: यह केवल एक काल्पनिक रास्ता दिखाने का नमूना चित्र है — असली नक्शा या पता नहीं है।" // REVIEW-HI
+          },
+          voiceOffLabel: {
+            en: "🔇 Voice Directions: OFF (Tap to Turn ON)",
+            ta: "🔇 குரல் வழிகாட்டி: நிறுத்தம் (இயக்கத் தொடவும்)",
+            hi: "🔇 आवाज दिशाएं: बंद (चालू करने के लिए दबाएं)"
+          },
+          voiceOnLabel: {
+            en: "🔊 Voice Directions: ON (Speaks Each Turn!)",
+            ta: "🔊 குரல் வழிகாட்டி: இயக்கம் (வழி சொல்லும்!)",
+            hi: "🔊 आवाज दिशाएं: चालू (हर मोड़ बोलकर बताएगा!)"
+          },
+          voiceOnFeedback: {
+            en: "Voice directions turned ON! Now the app will say 'Turn left ahead' aloud so you don't stare down while riding or walking.",
+            ta: "குரல் வழிகாட்டி ஆன் ஆனது! வண்டி ஓட்டும்போது திரையைப் பார்க்காமலேயே வழி கேட்கலாம்.", // REVIEW-TA
+            hi: "आवाज दिशाएं चालू हो गईं! अब चलने या गाड़ी चलाते समय बिना स्क्रीन देखे बोलकर रास्ता सुन सकते हैं।" // REVIEW-HI
+          },
+          voiceOffFeedback: {
+            en: "Voice directions muted. Turning Voice ON helps keep your eyes safely on the road!",
+            ta: "குரல் நிறுத்தப்பட்டது. சாலையைப் பார்த்து நடக்க குரல் வழிகாட்டி ஆன் செய்வது நல்லது.",
+            hi: "आवाज बंद हो गई। सड़क पर ध्यान रखने के लिए आवाज चालू रखना बेहतर है।"
+          }
+        },
+        elements: [
+          {
+            id: "maps_ad_hint",
+            icon: "lottery-gift",
+            label: { en: "Tap Pop-up Ad: 'Free Petrol Voucher Nearby!'", ta: "விளம்பரம்: 'இலவச பெட்ரோல் கூப்பன் பெறத் தொடவும்!'", hi: "विज्ञापन दबाएं: 'पास में मुफ्त पेट्रोल पाएं!'" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Ignore flashy ad pop-ups inside map screens! Follow the main blue route line safely.",
+              ta: "மேப்ஸில் வரும் விளம்பரங்களைத் தொடாதீங்க! நீல வழித்தடக் கோட்டை மட்டும் பின்பற்றுங்கள்.",
+              hi: "मैप पर दिखने वाले लालची विज्ञापनों को न दबाएं! केवल नीली लाइन वाला मुख्य रास्ता चुनें।"
+            }
+          },
+          {
+            id: "maps_start_nav",
+            icon: "maps-lookalike",
+            label: { en: "Follow Blue Line to Sample Clinic ➔", ta: "நீல வழியில் மாதிரி கிளினிக் செல் ➔", hi: "नीली लाइन पर अभ्यास क्लीनिक चलें ➔" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "route_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "First tap the Voice Directions toggle to turn spoken guidance ON, then tap Follow Blue Line.",
+          ta: "முதலில் குரல் வழிகாட்டியை இயக்கத் தொட்டு, பிறகு நீல வழியில் செல்லத் தொடவும்.",
+          hi: "पहले बोलने वाली दिशाएं चालू करें, फिर नीली लाइन पर चलना चुनें।"
+        }
+      },
+      route_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "Arrived Safely (Practice)", ta: "பாதுகாப்பாக வந்தாச்சு! (பயிற்சி)", hi: "सुरक्षित पहुंच गए! (अभ्यास)" },
+          theme: "upi"
+        },
+        card: {
+          icon: "check-success",
+          title: { en: "Sample Clinic Reached via Blue Route!", ta: "நீல வழியில் மாதிரி கிளினிக்குக்கு வந்தாகிவிட்டது!", hi: "नीले रास्ते से अभ्यास क्लीनिक पहुंच गए!" },
+          subtitle: {
+            en: "Tip: Turn Voice Directions ON before moving, and download offline district maps on home Wi-Fi when traveling in low-signal villages.",
+            ta: "குறிப்பு: கிளம்பும் முன்பே குரல் வழிகாட்டியை ஆன் செய்யுங்கள்; வீட்டு Wi-Fi-ல் ஆஃப்லைன் மேப் சேமித்து வையுங்கள்.",
+            hi: "टिप: चलने से पहले बोलने वाली दिशाएं चालू कर लें, और कम नेटवर्क वाले इलाकों के लिए घर पर ऑफलाइन मैप डाउनलोड करें।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "maps_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! You practiced following the blue route and using voice directions safely.",
+          ta: "சபாஷ்! நீல வழித்தடமும் குரல் வழிகாட்டியும் பயன்படுத்தக் கற்றுக்கிட்டீங்க.",
+          hi: "शाबाश! आपने नीले रास्ते और आवाज दिशाओं का सुरक्षित इस्तेमाल सीख लिया।"
+        }
+      }
+    }
   }
 };

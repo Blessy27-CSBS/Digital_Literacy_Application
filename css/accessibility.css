@@ -378,6 +378,27 @@ body.high-contrast .safety-warning-box div {
   color: #FFFFFF !important;
 }
 
+body.high-contrast .sim-map-frame {
+  background: #141414;
+  border-color: #FFFF00;
+}
+
+body.high-contrast .sim-map-meta {
+  color: #FFFF00;
+}
+
+body.high-contrast .sim-map-disclaimer {
+  background: #2A1D00;
+  border-color: #FFFF00;
+  color: #FFFFFF;
+}
+
+body.high-contrast .sim-fb-ok {
+  background: #002912;
+  border-color: #00E676;
+  color: #FFFFFF;
+}
+
 /* 3. Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

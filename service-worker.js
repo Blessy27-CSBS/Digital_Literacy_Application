@@ -1,7 +1,7 @@
 // GramaGuide — Progressive Web App Service Worker
 // Offline-first caching strategy for all lessons, datasets, styles, scripts, and SVG icons
 
-const CACHE_NAME = "gramaguide-v2.0";
+const CACHE_NAME = "gramaguide-v2.1";
 
 const STATIC_ASSETS = [
   "./",
@@ -41,8 +41,10 @@ const STATIC_ASSETS = [
   "./assets/icons/sim/link-web.svg",
   "./assets/icons/sim/lock-pin.svg",
   "./assets/icons/sim/lottery-gift.svg",
+  "./assets/icons/sim/map-route-schematic.svg",
   "./assets/icons/sim/maps-lookalike.svg",
   "./assets/icons/sim/messages-sms.svg",
+  "./assets/icons/sim/mic-voice.svg",
   "./assets/icons/sim/news-verify.svg",
   "./assets/icons/sim/phone-dialer.svg",
   "./assets/icons/sim/playstore-lookalike.svg",
@@ -54,6 +56,7 @@ const STATIC_ASSETS = [
   "./assets/icons/sim/shop-store.svg",
   "./assets/icons/sim/social-profile.svg",
   "./assets/icons/sim/upi-app.svg",
+  "./assets/icons/sim/video-call.svg",
   "./assets/icons/sim/whatsapp-lookalike.svg",
   "./assets/icons/sim/wifi-signal.svg"
 ];

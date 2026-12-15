@@ -10,6 +10,7 @@ window.GramaSim = (function () {
 
   let dialValue = "";
   let pinValue = "";
+  let mapVoiceEnabled = false;
 
   const ICON_FILES = {
     "phone-dialer": "assets/icons/sim/phone-dialer.svg",
@@ -29,6 +30,9 @@ window.GramaSim = (function () {
     "upi-app": "assets/icons/sim/upi-app.svg",
     "whatsapp-lookalike": "assets/icons/sim/whatsapp-lookalike.svg",
     "maps-lookalike": "assets/icons/sim/maps-lookalike.svg",
+    "map-route-schematic": "assets/icons/sim/map-route-schematic.svg",
+    "video-call": "assets/icons/sim/video-call.svg",
+    "mic-voice": "assets/icons/sim/mic-voice.svg",
     "playstore-lookalike": "assets/icons/sim/playstore-lookalike.svg",
     "khata-lookalike": "assets/icons/sim/khata-lookalike.svg",
     "calculator-app": "assets/icons/sim/calculator-app.svg",
@@ -90,6 +94,7 @@ window.GramaSim = (function () {
     activeSim = sim;
     dialValue = "";
     pinValue = "";
+    mapVoiceEnabled = false;
     goToScreen(sim.initialScreen || "start", false);
   }
 
@@ -283,6 +288,24 @@ window.GramaSim = (function () {
       `;
     }
 
+    if (widget.type === "map_route") {
+      const disclaimer = loc(widget.disclaimer);
+      const routeMeta = loc(widget.routeMeta);
+      const voiceLabel = mapVoiceEnabled ? loc(widget.voiceOnLabel) : loc(widget.voiceOffLabel);
+      return `
+        <div class="sim-map-widget">
+          <div class="sim-map-frame">
+            ${renderSvgOrText("map-route-schematic", "sim-map-schematic-img", disclaimer)}
+            <div class="sim-map-meta">${routeMeta}</div>
+          </div>
+          <div class="sim-map-disclaimer" role="note">${disclaimer}</div>
+          <button type="button" id="sim-map-voice-toggle" class="${mapVoiceEnabled ? "btn-success" : "btn-secondary"} sim-element-btn sim-map-voice-btn" aria-pressed="${mapVoiceEnabled ? "true" : "false"}" aria-label="${escapeAttr(voiceLabel)}" onclick="GramaSim.toggleMapVoice()">
+            <span class="sim-el-label">${voiceLabel}</span>
+          </button>
+        </div>
+      `;
+    }
+
     return "";
   }
 
@@ -458,6 +481,24 @@ window.GramaSim = (function () {
     }, 150);
   }
 
+  function toggleMapVoice() {
+    const screen = activeSim && activeSim.screens[activeScreenId];
+    const w = screen && screen.widget;
+    if (!w || w.type !== "map_route") return;
+    mapVoiceEnabled = !mapVoiceEnabled;
+    const btn = document.getElementById("sim-map-voice-toggle");
+    const newLabel = mapVoiceEnabled ? loc(w.voiceOnLabel) : loc(w.voiceOffLabel);
+    if (btn) {
+      btn.className = `${mapVoiceEnabled ? "btn-success" : "btn-secondary"} sim-element-btn sim-map-voice-btn`;
+      btn.setAttribute("aria-pressed", mapVoiceEnabled ? "true" : "false");
+      btn.setAttribute("aria-label", newLabel);
+      const lblSpan = btn.querySelector(".sim-el-label");
+      if (lblSpan) lblSpan.textContent = newLabel;
+    }
+    const msg = mapVoiceEnabled ? loc(w.voiceOnFeedback) : loc(w.voiceOffFeedback);
+    showFeedback(msg, !mapVoiceEnabled);
+  }
+
   return {
     ICON_FILES,
     hasSimulation,
@@ -473,6 +514,7 @@ window.GramaSim = (function () {
     pinConfirm,
     smsSend,
     camWrongTap,
-    camSnap
+    camSnap,
+    toggleMapVoice
   };
 })();
