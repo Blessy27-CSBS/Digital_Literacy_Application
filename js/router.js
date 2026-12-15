@@ -5,6 +5,15 @@ window.GramaRouter = (function() {
   let currentTipIndex = Math.floor(Math.random() * (window.DAILY_TIPS_DATA ? window.DAILY_TIPS_DATA.length : 32));
   let activeDoctorIssueId = null;
   let activeDoctorStepIndex = 0;
+  let selectedLearnerAvatar = "🌾";
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function initRouter() {
     window.addEventListener("hashchange", renderRoute);
@@ -118,10 +127,28 @@ window.GramaRouter = (function() {
     const confScore = localStorage.getItem(getScopedKey("grama_confidence_score")) || "0";
     const levelKey = localStorage.getItem(getScopedKey("grama_user_level")) || "levelBeginner";
 
+    const missionInfo = (window.GramaMissions && window.GramaMissions.getMissionForDate)
+      ? window.GramaMissions.getMissionForDate()
+      : null;
+    const todayMission = missionInfo && missionInfo.mission;
+    const missionDoneToday = window.GramaProgress && window.GramaProgress.isMissionDoneToday
+      ? window.GramaProgress.isMissionDoneToday()
+      : false;
+    const missionDaysCount = window.GramaProgress && window.GramaProgress.getMissionDatesCompleted
+      ? window.GramaProgress.getMissionDatesCompleted().length
+      : 0;
+    const profiles = window.GramaProgress && window.GramaProgress.getProfiles ? window.GramaProgress.getProfiles() : [];
+    const activePid = window.GramaProgress && window.GramaProgress.getActiveProfileId ? window.GramaProgress.getActiveProfileId() : "default";
+    const activeProf = profiles.find((p) => p.id === activePid) || profiles[0];
+
+    const missionTitle = todayMission ? (todayMission.title[lang] || todayMission.title.en) : "";
+    const missionTask = todayMission ? (todayMission.task[lang] || todayMission.task.en) : "";
+
     viewport.innerHTML = `
       <!-- Hero Section -->
       <div class="hero-card">
         <div class="hero-text">
+          ${activeProf && profiles.length > 1 ? `<div class="active-profile-pill">${escapeHtml(activeProf.avatar || "🌾")} ${escapeHtml(activeProf.name)}</div>` : ""}
           <h2>${window.t("heroTitle")}</h2>
           <p>${window.t("heroSubtitle")}</p>
           <div style="display:flex; gap:12px; flex-wrap:wrap;">
@@ -153,20 +180,43 @@ window.GramaRouter = (function() {
         </div>
       </div>
 
-      <!-- Daily Digital Tip -->
-      <div class="tip-banner">
-        <div class="tip-icon">${currentTip.icon}</div>
+      <!-- Daily Real-World Mission (Replaces passive tip; reveals safety tip when done) -->
+      <div class="tip-banner mission-banner ${missionDoneToday ? "mission-done" : ""}" id="daily-mission-card">
+        <div class="tip-icon">${todayMission ? todayMission.icon : "🎯"}</div>
         <div class="tip-content">
-          <div class="tip-heading">💡 ${window.t("dailyTipTitle")}</div>
-          <div class="tip-text" id="daily-tip-text">"${tipText}"</div>
-          <div class="tip-actions">
-            <button class="btn-small" onclick="GramaVoice.speakText(document.getElementById('daily-tip-text').textContent)">
-              🔊 ${window.t("listenTip")}
-            </button>
-            <button class="btn-small" onclick="GramaRouter.rotateDailyTip()">
-              🔄 ${window.t("nextTip")}
-            </button>
+          <div class="mission-header-row">
+            <div class="tip-heading">🎯 ${window.t("dailyMissionTitle")}</div>
+            <span class="mission-streak-pill" id="mission-days-done">🔥 ${missionDaysCount} ${window.t("missionDaysDoneLabel")}</span>
           </div>
+          <div class="mission-task-title" id="daily-mission-title">${escapeHtml(missionTitle)}</div>
+          <div class="tip-text mission-task-desc" id="daily-mission-text">${escapeHtml(missionTask)}</div>
+          <div class="tip-actions">
+            <button type="button" class="btn-small mission-action-btn" onclick="GramaVoice.speakText((document.getElementById('daily-mission-title')?.textContent || '') + '. ' + (document.getElementById('daily-mission-text')?.textContent || ''))">
+              🔊 ${window.t("missionListenBtn")}
+            </button>
+            ${missionDoneToday ? `
+              <span class="mission-completed-pill" id="mission-done-badge">${window.t("missionCompletedBadge")}</span>
+            ` : `
+              <button type="button" id="btn-daily-mission-done" class="btn-success mission-done-btn" onclick="GramaRouter.completeDailyMission('${todayMission ? todayMission.id : "daily"}')">
+                ${window.t("missionDoneBtn")}
+              </button>
+            `}
+          </div>
+
+          ${missionDoneToday ? `
+            <div class="mission-unlocked-tip" id="mission-unlocked-tip-box">
+              <div class="tip-heading" style="margin-bottom:4px;">💡 ${window.t("missionTipUnlockedTitle")}</div>
+              <div class="tip-text" id="daily-tip-text" style="font-size:1rem;">"${escapeHtml(tipText)}"</div>
+              <div class="tip-actions" style="margin-top:8px;">
+                <button type="button" class="btn-small" onclick="GramaVoice.speakText(document.getElementById('daily-tip-text').textContent)">
+                  🔊 ${window.t("listenTip")}
+                </button>
+                <button type="button" class="btn-small" onclick="GramaRouter.rotateDailyTip()">
+                  🔄 ${window.t("nextTip")}
+                </button>
+              </div>
+            </div>
+          ` : ""}
         </div>
       </div>
 
@@ -228,6 +278,19 @@ window.GramaRouter = (function() {
     const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
     const el = document.getElementById("daily-tip-text");
     if (el) el.textContent = `"${tip.tip[lang] || tip.tip.en}"`;
+  }
+
+  async function completeDailyMission(missionId) {
+    if (window.GramaProgress && window.GramaProgress.markMissionDoneToday) {
+      await window.GramaProgress.markMissionDoneToday(missionId);
+    }
+    if (window.GramaVoice && window.GramaVoice.speakText) {
+      window.GramaVoice.speakText(window.t("missionCompletedSpoken"));
+    }
+    const viewport = document.getElementById("main-router-viewport");
+    if (viewport && (window.location.hash === "" || window.location.hash === "#home")) {
+      renderHomeScreen(viewport);
+    }
   }
 
   function handleSearch(query) {
@@ -937,7 +1000,131 @@ window.GramaRouter = (function() {
     const savedMap = getFamilyChecksMap();
     const roleChecks = savedMap[role] || {};
 
+    const avatars = (window.GramaFacilitator && window.GramaFacilitator.ALLOWED_AVATARS) || ["🌾", "👩", "👨", "👵", "👴", "👧", "🏪", "👨‍🌾"];
+    const summaryList = (window.GramaProgress && window.GramaProgress.getProfileSummaryList)
+      ? window.GramaProgress.getProfileSummaryList()
+      : [];
+    const activeSummary = summaryList.find((p) => p.isActive) || summaryList[0];
+
     viewport.innerHTML = `
+      <!-- 1. Facilitator Multi-Learner Profiles & Volunteer Class View -->
+      <div class="facilitator-card" id="facilitator-mode-section">
+        <h2 class="section-title" style="margin-bottom:8px;">👩‍🏫 ${window.t("facilitatorTitle")}</h2>
+        <div class="facilitator-privacy-note" role="note">
+          🔒 ${window.t("facilitatorPrivacyLine")}
+        </div>
+
+        ${activeSummary ? `
+          <div class="facilitator-active-banner" id="facilitator-active-learner">
+            <span>${window.t("activeLearnerLabel")}</span>
+            <strong>${escapeHtml(activeSummary.avatar)} ${escapeHtml(activeSummary.name)}</strong>
+          </div>
+        ` : ""}
+
+        <!-- Learner Switcher Cards -->
+        <div class="facilitator-profiles-list" id="facilitator-profiles-list">
+          ${summaryList.map((p) => `
+            <div class="facilitator-profile-row ${p.isActive ? "is-active" : ""}">
+              <div class="facilitator-profile-info">
+                <span class="facilitator-avatar">${escapeHtml(p.avatar)}</span>
+                <div>
+                  <div class="facilitator-prof-name">${escapeHtml(p.name)}</div>
+                  <div class="facilitator-prof-meta">${p.lessonsDone}/${p.totalLessons} ${window.t("colLessons")} · 🔥 ${p.missionDays}</div>
+                </div>
+              </div>
+              <div class="facilitator-profile-actions">
+                ${p.isActive ? `
+                  <span class="facilitator-active-pill">${window.t("activeBadgeLabel")} ✅</span>
+                ` : `
+                  <button type="button" class="btn-primary facilitator-touch-btn" onclick="GramaRouter.switchLearnerProfile('${escapeHtml(p.id)}')">
+                    ${window.t("switchLearnerBtn")}
+                  </button>
+                `}
+                ${p.id !== "default" ? `
+                  <button type="button" class="btn-secondary facilitator-touch-btn" aria-label="${escapeHtml(window.t("removeLearnerBtn"))} ${escapeHtml(p.name)}" onclick="GramaRouter.removeLearnerProfile('${escapeHtml(p.id)}')">
+                    🗑️
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- Add Learner Form -->
+        <div class="facilitator-add-box">
+          <div style="font-weight:800; font-size:1rem; margin-bottom:8px;">${window.t("addLearnerHeading")}</div>
+          <div class="facilitator-add-controls">
+            <input type="text" id="new-learner-name" class="facilitator-name-input" maxlength="30" aria-label="${escapeHtml(window.t("learnerNamePlaceholder"))}" placeholder="${escapeHtml(window.t("learnerNamePlaceholder"))}">
+            <div style="font-size:0.88rem; font-weight:700; margin-top:8px;">${window.t("chooseAvatarLabel")}</div>
+            <div class="facilitator-avatar-grid" id="facilitator-avatar-picker">
+              ${avatars.slice(0, 8).map((av) => `
+                <button type="button" class="facilitator-avatar-btn ${selectedLearnerAvatar === av ? "selected" : ""}" aria-label="${av}" onclick="GramaRouter.selectAvatarChoice('${av}')">
+                  ${av}
+                </button>
+              `).join("")}
+            </div>
+            <button type="button" id="btn-add-learner" class="btn-success facilitator-full-btn" onclick="GramaRouter.addLearnerProfile()">
+              ${window.t("addLearnerBtn")}
+            </button>
+          </div>
+        </div>
+
+        <!-- Volunteer Class Summary -->
+        <div class="facilitator-summary-box" id="volunteer-class-summary">
+          <h3 style="font-size:1.15rem; font-weight:900; margin:0 0 10px 0;">📋 ${window.t("classSummaryHeading")}</h3>
+          <div class="class-summary-cards">
+            ${summaryList.map((p) => `
+              <div class="class-summary-row ${p.isActive ? "is-active" : ""}">
+                <div class="class-summary-name">
+                  <span>${escapeHtml(p.avatar)}</span>
+                  <strong>${escapeHtml(p.name)}</strong>
+                </div>
+                <div class="class-summary-stats">
+                  <span>📚 ${window.t("colLessons")}: <b>${p.lessonsDone}/${p.totalLessons}</b></span>
+                  <span>🎯 ${window.t("colQuizzes")}: <b>${p.quizCorrect}/${p.quizTotal}</b></span>
+                  <span>🔥 ${window.t("colMissions")}: <b>${p.missionDays}</b></span>
+                  <span>💪 ${window.t("colConfidence")}: <b>${p.confidenceScore}/100</b></span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Offline Export / Import JSON & Copy/Paste Code -->
+        <div class="facilitator-backup-box" id="facilitator-backup-section">
+          <h3 style="font-size:1.15rem; font-weight:900; margin:0 0 10px 0;">💾 ${window.t("backupHeading")}</h3>
+          <div class="facilitator-backup-actions">
+            <button type="button" id="btn-export-json" class="btn-primary facilitator-full-btn" onclick="GramaRouter.downloadExportJson()">
+              ${window.t("exportJsonBtn")}
+            </button>
+            <button type="button" id="btn-toggle-export-code" class="btn-secondary facilitator-full-btn" onclick="GramaRouter.toggleExportCodeBox()">
+              ${window.t("showCodeBtn")}
+            </button>
+          </div>
+
+          <div id="export-code-panel" style="display:none; margin-top:10px;">
+            <textarea id="export-code-textarea" class="facilitator-code-area" readonly rows="3" aria-label="${escapeHtml(window.t("showCodeBtn"))}"></textarea>
+            <button type="button" id="btn-copy-export-code" class="btn-secondary facilitator-full-btn" style="margin-top:6px;" onclick="GramaRouter.copyExportCode()">
+              📋 ${window.t("copyCodeBtn")}
+            </button>
+          </div>
+
+          <div class="facilitator-import-block">
+            <label for="import-json-file" class="btn-secondary facilitator-file-label">${window.t("importJsonLabel")}</label>
+            <input type="file" id="import-json-file" accept=".json,application/json" class="facilitator-file-input" onchange="GramaRouter.handleImportFile(this)">
+
+            <textarea id="import-code-textarea" class="facilitator-code-area" rows="3" aria-label="${escapeHtml(window.t("importCodePlaceholder"))}" placeholder="${escapeHtml(window.t("importCodePlaceholder"))}"></textarea>
+            <button type="button" id="btn-import-code" class="btn-primary facilitator-full-btn" onclick="GramaRouter.importPastedCode()">
+              ${window.t("importCodeBtn")}
+            </button>
+          </div>
+
+          <div id="facilitator-transfer-status" class="facilitator-status-banner" role="status" aria-live="polite" style="display:none;"></div>
+          <p class="facilitator-qr-note">${window.t("qrSkippedNote")}</p>
+        </div>
+      </div>
+
+      <!-- 2. Family Teaching Checklists (Persisted per active learner profile) -->
       <div class="checklist-container">
         <h2 class="section-title">${window.t("familyTitle")}</h2>
         <p style="color:var(--color-text-muted); font-size:1.1rem; margin-bottom:8px;">
@@ -996,6 +1183,123 @@ window.GramaRouter = (function() {
     window.activeFamilyRole = role;
     const viewport = document.getElementById("main-router-viewport");
     if (viewport) renderFamilyScreen(viewport);
+  }
+
+  function selectAvatarChoice(av) {
+    selectedLearnerAvatar = av;
+    document.querySelectorAll("#facilitator-avatar-picker .facilitator-avatar-btn").forEach((btn) => {
+      if (btn.textContent.trim() === av) btn.classList.add("selected");
+      else btn.classList.remove("selected");
+    });
+  }
+
+  async function addLearnerProfile() {
+    const input = document.getElementById("new-learner-name");
+    const rawName = input ? input.value : "";
+    if (!window.GramaProgress || !window.GramaProgress.createProfile) return;
+    await window.GramaProgress.createProfile(rawName, selectedLearnerAvatar);
+  }
+
+  async function switchLearnerProfile(profileId) {
+    if (!window.GramaProgress || !window.GramaProgress.switchProfile) return;
+    await window.GramaProgress.switchProfile(profileId);
+  }
+
+  async function removeLearnerProfile(profileId) {
+    if (!window.GramaProgress || !window.GramaProgress.deleteProfile) return;
+    await window.GramaProgress.deleteProfile(profileId);
+  }
+
+  function setTransferStatus(msg, isError = false) {
+    const el = document.getElementById("facilitator-transfer-status");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `facilitator-status-banner ${isError ? "is-error" : "is-ok"}`;
+    el.style.display = "block";
+  }
+
+  async function downloadExportJson() {
+    if (!window.GramaProgress || !window.GramaProgress.exportProgressPayload) return;
+    const payload = await window.GramaProgress.exportProgressPayload();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateTag = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `gramaguide-class-progress-${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function toggleExportCodeBox() {
+    const panel = document.getElementById("export-code-panel");
+    const area = document.getElementById("export-code-textarea");
+    if (!panel || !area || !window.GramaProgress || !window.GramaProgress.exportProgressPayload) return;
+    if (panel.style.display === "none") {
+      const payload = await window.GramaProgress.exportProgressPayload();
+      area.value = JSON.stringify(payload);
+      panel.style.display = "block";
+    } else {
+      panel.style.display = "none";
+    }
+  }
+
+  async function copyExportCode() {
+    const area = document.getElementById("export-code-textarea");
+    if (!area) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(area.value);
+      } else {
+        area.select();
+        document.execCommand("copy");
+      }
+      setTransferStatus(window.t("copiedSuccessMsg"), false);
+    } catch (_) {
+      area.select();
+      setTransferStatus(window.t("copiedSuccessMsg"), false);
+    }
+  }
+
+  async function processImportRawText(rawText) {
+    if (!window.GramaFacilitator || !window.GramaProgress) return;
+    const check = window.GramaFacilitator.validateAndSanitizeImport(rawText);
+    if (!check.ok) {
+      setTransferStatus(window.t("importErrorMsg"), true);
+      return;
+    }
+    const count = await window.GramaProgress.importProgressPayload(check.payload);
+    setTransferStatus(`${window.t("importSuccessMsg")} ${count}`, false);
+  }
+
+  function handleImportFile(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    const maxBytes = (window.GramaFacilitator && window.GramaFacilitator.MAX_IMPORT_BYTES) || (512 * 1024);
+    if (file.size > maxBytes) {
+      setTransferStatus(window.t("importErrorMsg"), true);
+      inputEl.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      await processImportRawText(String(reader.result || ""));
+      inputEl.value = "";
+    };
+    reader.onerror = () => {
+      setTransferStatus(window.t("importErrorMsg"), true);
+      inputEl.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  async function importPastedCode() {
+    const area = document.getElementById("import-code-textarea");
+    const raw = area ? area.value : "";
+    await processImportRawText(raw);
   }
 
   // =========================================================================
@@ -1237,6 +1541,7 @@ window.GramaRouter = (function() {
     initRouter,
     renderRoute,
     rotateDailyTip,
+    completeDailyMission,
     handleSearch,
     runScamAnalysis,
     speakScamResult,
@@ -1246,6 +1551,15 @@ window.GramaRouter = (function() {
     doctorNoNext,
     selectFamilyRole,
     toggleFamilyCheck,
+    selectAvatarChoice,
+    addLearnerProfile,
+    switchLearnerProfile,
+    removeLearnerProfile,
+    downloadExportJson,
+    toggleExportCodeBox,
+    copyExportCode,
+    handleImportFile,
+    importPastedCode,
     toggleAccessibility,
     toggleVoiceGuidance,
     scrollCategoryNav,

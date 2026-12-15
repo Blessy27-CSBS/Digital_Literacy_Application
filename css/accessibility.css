@@ -434,6 +434,79 @@ body.large-text .voice-banner-close-btn {
   overflow-wrap: anywhere;
 }
 
+/* Stage 4: Daily Mission & Facilitator Mode Accessibility */
+body.high-contrast .mission-unlocked-tip,
+body.high-contrast .facilitator-card,
+body.high-contrast .facilitator-privacy-note,
+body.high-contrast .facilitator-profile-row,
+body.high-contrast .class-summary-row,
+body.high-contrast .facilitator-active-banner {
+  background: #0D0D0D;
+  border: 2px solid #FFFF00;
+  color: #FFFFFF;
+}
+
+body.high-contrast .mission-streak-pill,
+body.high-contrast .mission-completed-pill,
+body.high-contrast .facilitator-active-pill,
+body.high-contrast .active-profile-pill {
+  background: #2A2400;
+  border: 1px solid #FFFF00;
+  color: #FFFF00;
+}
+
+body.high-contrast .facilitator-name-input,
+body.high-contrast .facilitator-code-area,
+body.high-contrast .facilitator-avatar-btn {
+  background: #121212;
+  color: #FFFFFF;
+  border: 2px solid #FFFF00;
+}
+
+body.high-contrast .facilitator-avatar-btn.selected {
+  background: #FFFF00;
+  color: #000000;
+}
+
+body.high-contrast .mission-task-title,
+body.high-contrast .facilitator-prof-name {
+  color: #FFFF00;
+}
+
+body.large-text .facilitator-card {
+  padding: 12px;
+}
+
+body.large-text .hero-card,
+body.large-text .confidence-card,
+body.large-text .tip-banner,
+body.large-text .cat-card,
+body.large-text .voice-tts-banner {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+body.large-text .hero-card .btn-primary,
+body.large-text .hero-card .btn-secondary {
+  max-width: 100%;
+  white-space: normal;
+}
+
+body.large-text .class-summary-stats {
+  grid-template-columns: 1fr;
+}
+
+body.large-text .facilitator-full-btn,
+body.large-text .facilitator-touch-btn,
+body.large-text .facilitator-file-label,
+body.large-text .mission-done-btn {
+  padding: 12px 14px;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
 /* 3. Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

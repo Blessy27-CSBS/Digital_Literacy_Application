@@ -204,6 +204,34 @@ async function hydrateFromDB(db) {
     // Sync localStorage mirror from consolidated DB state
     localStorage.setItem(getProfileScopedLSKey("grama_completed_lessons", profileId), JSON.stringify(Array.from(dbLessonIds)));
     localStorage.setItem(getProfileScopedLSKey("grama_quiz_scores", profileId), JSON.stringify(dbQuizMap));
+
+    // Sync missions store <-> localStorage mirror
+    const mTx = db.transaction(["missions"], "readwrite");
+    const mStore = mTx.objectStore("missions");
+    const dbMissionRows = await idbReq(mStore.index("byProfile").getAll(profileId));
+    const dbMissionDates = new Set(dbMissionRows.map((r) => r.dateKey).filter(Boolean));
+    const lsMissionDates = getMissionDatesCompleted(profileId);
+    lsMissionDates.forEach((dateKey) => {
+      if (!dbMissionDates.has(dateKey)) {
+        dbMissionDates.add(dateKey);
+        mStore.put({
+          id: `${profileId}:${dateKey}`,
+          profileId,
+          dateKey,
+          missionId: "restored",
+          completed: true,
+          completedAt: new Date().toISOString()
+        });
+      }
+    });
+    localStorage.setItem(getProfileScopedLSKey("grama_mission_dates", profileId), JSON.stringify(Array.from(dbMissionDates).sort()));
+
+    // Sync profiles store -> localStorage list
+    const allProfTx = db.transaction(["profiles"], "readonly");
+    const allProfs = await idbReq(allProfTx.objectStore("profiles").getAll());
+    if (Array.isArray(allProfs) && allProfs.length > 0) {
+      localStorage.setItem("grama_profiles_list", JSON.stringify(allProfs));
+    }
   } catch (e) {
     console.warn("[GramaProgress] Hydration warning:", e);
   }
@@ -516,6 +544,395 @@ async function resetAllProgress() {
   if (window.renderCurrentRoute) window.renderCurrentRoute();
 }
 
+// =========================================================================
+// STAGE 4: DAILY MISSIONS & MULTI-LEARNER FACILITATOR PROFILES
+// =========================================================================
+function getMissionDatesCompleted(profileId) {
+  const pid = profileId || getActiveProfileId();
+  try {
+    const raw = localStorage.getItem(getProfileScopedLSKey("grama_mission_dates", pid));
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function getTodayDateKey() {
+  if (window.GramaMissions && window.GramaMissions.getLocalDateKey) {
+    return window.GramaMissions.getLocalDateKey();
+  }
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function isMissionDoneToday(profileId) {
+  const pid = profileId || getActiveProfileId();
+  return getMissionDatesCompleted(pid).includes(getTodayDateKey());
+}
+
+async function markMissionDoneToday(missionId) {
+  const pid = getActiveProfileId();
+  const dateKey = getTodayDateKey();
+  const list = getMissionDatesCompleted(pid);
+  if (!list.includes(dateKey)) {
+    list.push(dateKey);
+    list.sort();
+    localStorage.setItem(getProfileScopedLSKey("grama_mission_dates", pid), JSON.stringify(list));
+  }
+
+  const db = await initDB();
+  if (db) {
+    try {
+      const tx = db.transaction(["missions"], "readwrite");
+      tx.objectStore("missions").put({
+        id: `${pid}:${dateKey}`,
+        profileId: pid,
+        dateKey,
+        missionId: missionId || "daily",
+        completed: true,
+        completedAt: new Date().toISOString()
+      });
+    } catch (e) {
+      console.warn("Could not save mission to IndexedDB:", e);
+    }
+  }
+  return list.length;
+}
+
+function getProfiles() {
+  try {
+    const raw = localStorage.getItem("grama_profiles_list");
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (_) {}
+  const def = [{ id: "default", name: "Learner 1", avatar: "🌾", createdAt: new Date().toISOString() }];
+  localStorage.setItem("grama_profiles_list", JSON.stringify(def));
+  return def;
+}
+
+function saveProfilesList(list) {
+  localStorage.setItem("grama_profiles_list", JSON.stringify(list));
+}
+
+async function createProfile(name, avatar) {
+  const cleanName = (window.GramaFacilitator && window.GramaFacilitator.sanitizePlainText)
+    ? window.GramaFacilitator.sanitizePlainText(name, 30)
+    : String(name || "").trim().slice(0, 30);
+  const profiles = getProfiles();
+  if (profiles.length >= 50) return null;
+
+  const allowed = (window.GramaFacilitator && window.GramaFacilitator.ALLOWED_AVATARS) || ["🌾"];
+  const safeAvatar = allowed.includes(avatar) ? avatar : "🌾";
+  const finalName = cleanName || `Learner ${profiles.length + 1}`;
+  const id = `prof_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const profile = { id, name: finalName, avatar: safeAvatar, createdAt: new Date().toISOString() };
+
+  profiles.push(profile);
+  saveProfilesList(profiles);
+
+  const db = await initDB();
+  if (db) {
+    try {
+      const tx = db.transaction(["profiles"], "readwrite");
+      tx.objectStore("profiles").put(profile);
+    } catch (e) {
+      console.warn("Failed storing profile in IDB:", e);
+    }
+  }
+
+  await switchProfile(id);
+  return profile;
+}
+
+async function switchProfile(profileId) {
+  const profiles = getProfiles();
+  if (!profiles.some((p) => p.id === profileId)) return false;
+
+  localStorage.setItem("grama_active_profile", profileId);
+  const db = await initDB();
+  if (db) {
+    await hydrateFromDB(db);
+  }
+  calculateDigitalConfidence();
+  checkBadgeUnlocks();
+  if (window.renderCurrentRoute) window.renderCurrentRoute();
+  return true;
+}
+
+async function deleteProfile(profileId) {
+  if (!profileId || profileId === "default") return false;
+  let profiles = getProfiles();
+  if (profiles.length <= 1) return false;
+
+  profiles = profiles.filter((p) => p.id !== profileId);
+  saveProfilesList(profiles);
+
+  ["grama_completed_lessons", "grama_quiz_scores", "grama_confidence_score", "grama_badges", "grama_user_level", "grama_mission_dates", "grama_family_checks"].forEach((k) => {
+    localStorage.removeItem(getProfileScopedLSKey(k, profileId));
+  });
+
+  const db = await initDB();
+  if (db) {
+    try {
+      const tx = db.transaction(["profiles", "learnerProgress", "learnerQuizzes", "missions", "confidenceChecks"], "readwrite");
+      tx.objectStore("profiles").delete(profileId);
+      for (const storeName of ["learnerProgress", "learnerQuizzes", "missions", "confidenceChecks"]) {
+        const st = tx.objectStore(storeName);
+        const keys = await idbReq(st.index("byProfile").getAllKeys(profileId));
+        keys.forEach((k) => st.delete(k));
+      }
+    } catch (e) {
+      console.warn("Failed deleting profile records from IDB:", e);
+    }
+  }
+
+  if (getActiveProfileId() === profileId) {
+    await switchProfile("default");
+  } else if (window.renderCurrentRoute) {
+    window.renderCurrentRoute();
+  }
+  return true;
+}
+
+function computeConfidenceForLists(completedList, quizMap) {
+  const lessons = window.LESSONS_DATA || [];
+  let score = 0;
+  const catCount = {};
+  (completedList || []).forEach((id) => {
+    const l = lessons.find((x) => x.id === id);
+    const cat = l ? l.category : LEGACY_LESSON_CATEGORIES[id];
+    if (cat) catCount[cat] = (catCount[cat] || 0) + 1;
+  });
+  if (catCount["phone_internet"]) score += Math.min(20, catCount["phone_internet"] * 4);
+  if (catCount["payments"]) score += Math.min(20, catCount["payments"] * 5);
+  if (catCount["safety"]) score += Math.min(25, catCount["safety"] * 3);
+  if (catCount["daily_life"]) score += Math.min(15, catCount["daily_life"] * 3);
+  if (catCount["business"]) score += Math.min(10, catCount["business"] * 5);
+  const correctQuizCount = Object.values(quizMap || {}).filter((x) => x === 1).length;
+  score += Math.min(10, correctQuizCount);
+  return Math.min(100, Math.round(score));
+}
+
+function getProfileSummaryList() {
+  const profiles = getProfiles();
+  const activeId = getActiveProfileId();
+  const allLessons = window.LESSONS_DATA || [];
+  const activeIds = new Set(allLessons.map((l) => l.id));
+
+  return profiles.map((prof) => {
+    let comp = [];
+    let quizzes = {};
+    let missions = [];
+    try {
+      comp = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_completed_lessons", prof.id)) || "[]");
+    } catch (_) {}
+    try {
+      quizzes = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_quiz_scores", prof.id)) || "{}");
+    } catch (_) {}
+    try {
+      missions = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_mission_dates", prof.id)) || "[]");
+    } catch (_) {}
+
+    const activeDoneCount = allLessons.length > 0 ? comp.filter((id) => activeIds.has(id)).length : comp.length;
+    const quizEntries = Object.values(quizzes);
+    const quizCorrect = quizEntries.filter((v) => v === 1).length;
+    const confidenceScore = computeConfidenceForLists(comp, quizzes);
+
+    return {
+      id: prof.id,
+      name: prof.name,
+      avatar: prof.avatar || "🌾",
+      lessonsDone: activeDoneCount,
+      totalLessons: allLessons.length || 25,
+      quizCorrect,
+      quizTotal: quizEntries.length,
+      missionDays: Array.isArray(missions) ? missions.length : 0,
+      confidenceScore,
+      isActive: prof.id === activeId
+    };
+  });
+}
+
+async function exportProgressPayload() {
+  const db = await initDB();
+  const profiles = getProfiles();
+  const exportProfiles = [];
+
+  for (const prof of profiles) {
+    let completedLessons = [];
+    let quizScores = {};
+    let missionDates = [];
+    let familyChecklists = {};
+    let confidenceChecks = [];
+
+    try { completedLessons = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_completed_lessons", prof.id)) || "[]"); } catch (_) {}
+    try { quizScores = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_quiz_scores", prof.id)) || "{}"); } catch (_) {}
+    try { missionDates = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_mission_dates", prof.id)) || "[]"); } catch (_) {}
+    try { familyChecklists = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_family_checks", prof.id)) || "{}"); } catch (_) {}
+
+    if (db) {
+      try {
+        const tx = db.transaction(["learnerProgress", "learnerQuizzes", "missions", "confidenceChecks"], "readonly");
+        const lp = await idbReq(tx.objectStore("learnerProgress").index("byProfile").getAll(prof.id));
+        const lq = await idbReq(tx.objectStore("learnerQuizzes").index("byProfile").getAll(prof.id));
+        const ms = await idbReq(tx.objectStore("missions").index("byProfile").getAll(prof.id));
+        const cc = await idbReq(tx.objectStore("confidenceChecks").index("byProfile").getAll(prof.id));
+
+        const lSet = new Set(completedLessons);
+        lp.forEach((r) => { if (r.lessonId) lSet.add(r.lessonId); });
+        completedLessons = Array.from(lSet);
+
+        lq.forEach((r) => { if (r.quizId) quizScores[r.quizId] = r.correct ? 1 : 0; });
+
+        const mSet = new Set(missionDates);
+        ms.forEach((r) => { if (r.dateKey) mSet.add(r.dateKey); });
+        missionDates = Array.from(mSet).sort();
+
+        confidenceChecks = Array.isArray(cc) ? cc : [];
+      } catch (e) {
+        console.warn("Export IDB read warning:", e);
+      }
+    }
+
+    exportProfiles.push({
+      id: prof.id,
+      name: prof.name,
+      avatar: prof.avatar || "🌾",
+      createdAt: prof.createdAt || new Date().toISOString(),
+      completedLessons,
+      quizScores,
+      missionDates,
+      familyChecklists,
+      confidenceChecks
+    });
+  }
+
+  return {
+    schema: "gramaguide-progress-v1",
+    exportedAt: new Date().toISOString(),
+    profiles: exportProfiles
+  };
+}
+
+async function importProgressPayload(validatedPayload) {
+  if (!validatedPayload || !Array.isArray(validatedPayload.profiles)) {
+    throw new Error("Invalid validated payload");
+  }
+
+  const db = await initDB();
+  const currentProfiles = getProfiles();
+  const byId = new Map(currentProfiles.map((p) => [p.id, p]));
+
+  for (const incoming of validatedPayload.profiles) {
+    const existing = byId.get(incoming.id);
+    if (!existing) {
+      if (byId.size >= 50) break;
+      byId.set(incoming.id, {
+        id: incoming.id,
+        name: incoming.name,
+        avatar: incoming.avatar,
+        createdAt: incoming.createdAt
+      });
+    } else if (incoming.id !== "default" || existing.name === "Learner 1") {
+      existing.name = incoming.name;
+      existing.avatar = incoming.avatar;
+    }
+
+    // Merge lessons union
+    let curLessons = [];
+    try { curLessons = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_completed_lessons", incoming.id)) || "[]"); } catch (_) {}
+    const mergedLessons = Array.from(new Set([...curLessons, ...(incoming.completedLessons || [])]));
+    localStorage.setItem(getProfileScopedLSKey("grama_completed_lessons", incoming.id), JSON.stringify(mergedLessons));
+
+    // Merge quizzes (preserve 1s)
+    let curQuizzes = {};
+    try { curQuizzes = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_quiz_scores", incoming.id)) || "{}"); } catch (_) {}
+    Object.entries(incoming.quizScores || {}).forEach(([qid, val]) => {
+      if (curQuizzes[qid] !== 1) curQuizzes[qid] = val;
+    });
+    localStorage.setItem(getProfileScopedLSKey("grama_quiz_scores", incoming.id), JSON.stringify(curQuizzes));
+
+    // Merge missions union
+    let curMissions = [];
+    try { curMissions = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_mission_dates", incoming.id)) || "[]"); } catch (_) {}
+    const mergedMissions = Array.from(new Set([...curMissions, ...(incoming.missionDates || [])])).sort();
+    localStorage.setItem(getProfileScopedLSKey("grama_mission_dates", incoming.id), JSON.stringify(mergedMissions));
+
+    // Merge family checklists
+    let curChecklists = {};
+    try { curChecklists = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_family_checks", incoming.id)) || "{}"); } catch (_) {}
+    Object.entries(incoming.familyChecklists || {}).forEach(([role, map]) => {
+      curChecklists[role] = Object.assign({}, curChecklists[role] || {}, map);
+    });
+    localStorage.setItem(getProfileScopedLSKey("grama_family_checks", incoming.id), JSON.stringify(curChecklists));
+
+    // Persist into IndexedDB stores
+    if (db) {
+      try {
+        const tx = db.transaction(["profiles", "learnerProgress", "learnerQuizzes", "missions", "confidenceChecks"], "readwrite");
+        tx.objectStore("profiles").put(byId.get(incoming.id));
+
+        const lpStore = tx.objectStore("learnerProgress");
+        mergedLessons.forEach((lessonId) => {
+          lpStore.put({
+            id: `${incoming.id}:${lessonId}`,
+            profileId: incoming.id,
+            lessonId,
+            completed: true,
+            score: 100,
+            completedAt: new Date().toISOString()
+          });
+        });
+
+        const lqStore = tx.objectStore("learnerQuizzes");
+        Object.entries(curQuizzes).forEach(([quizId, val]) => {
+          lqStore.put({
+            id: `${incoming.id}:${quizId}`,
+            profileId: incoming.id,
+            quizId,
+            correct: val === 1,
+            timestamp: new Date().toISOString()
+          });
+        });
+
+        const msStore = tx.objectStore("missions");
+        mergedMissions.forEach((dateKey) => {
+          msStore.put({
+            id: `${incoming.id}:${dateKey}`,
+            profileId: incoming.id,
+            dateKey,
+            missionId: "imported",
+            completed: true,
+            completedAt: new Date().toISOString()
+          });
+        });
+
+        const ccStore = tx.objectStore("confidenceChecks");
+        (incoming.confidenceChecks || []).forEach((chk, idx) => {
+          ccStore.put({
+            id: `${incoming.id}:${chk.id || ("imp_" + idx)}`,
+            profileId: incoming.id,
+            timing: chk.timing,
+            answers: chk.answers,
+            createdAt: chk.createdAt
+          });
+        });
+      } catch (e) {
+        console.warn("Import IDB write warning:", e);
+      }
+    }
+  }
+
+  saveProfilesList(Array.from(byId.values()));
+  calculateDigitalConfidence();
+  checkBadgeUnlocks();
+  if (window.renderCurrentRoute) window.renderCurrentRoute();
+  return Array.from(byId.values()).length;
+}
+
 window.GramaProgress = {
   initDB,
   getActiveProfileId,
@@ -530,5 +947,15 @@ window.GramaProgress = {
   getUnlockedBadges,
   BADGES,
   activateDemoMode,
-  resetAllProgress
+  resetAllProgress,
+  getMissionDatesCompleted,
+  isMissionDoneToday,
+  markMissionDoneToday,
+  getProfiles,
+  createProfile,
+  switchProfile,
+  deleteProfile,
+  getProfileSummaryList,
+  exportProgressPayload,
+  importProgressPayload
 };
