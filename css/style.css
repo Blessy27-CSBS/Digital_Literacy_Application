@@ -1218,12 +1218,25 @@ body {
   border-radius: 10px;
   border-bottom: 1px solid #E2E8F0;
   background: #F8FAFC;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-header-icon-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.sim-header-text-wrap {
+  min-width: 0;
 }
 
 .sim-header-upi {
-  background: #EDE9FE;
-  border-color: #C4B5FD;
-  color: #2E1065;
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #134E4A;
 }
 
 .sim-header-danger {
@@ -1287,9 +1300,49 @@ body {
 }
 
 .sim-card-icon {
-  font-size: 2.6rem;
-  line-height: 1.1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   margin-bottom: 6px;
+}
+
+.sim-svg-header {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.sim-svg-card-icon {
+  width: 54px;
+  height: 54px;
+  display: inline-block;
+}
+
+.sim-svg-btn-icon {
+  width: 34px;
+  height: 34px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.sim-svg-cam-ctrl {
+  width: 24px;
+  height: 24px;
+  display: block;
+  margin: 0 auto;
+}
+
+.sim-svg-cam-subject {
+  width: 84px;
+  height: 84px;
+  display: block;
+}
+
+.sim-cam-shutter-caption {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #E2E8F0;
 }
 
 .sim-card-title {
@@ -1320,20 +1373,22 @@ body {
 
 .sim-element-btn,
 .sim-touch-btn {
-  min-height: 48px;
+  min-height: 56px;
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 12px;
   font-size: 0.95rem;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   text-align: center;
 }
 
-.sim-el-icon {
-  font-size: 1.25rem;
-  flex-shrink: 0;
+.sim-el-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sim-el-text {

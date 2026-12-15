@@ -1,6 +1,6 @@
 // GramaGuide — Data-Driven Phone Simulation Engine
-// Renders mock phone screens with large tappable elements (48px+), calm spoken hints,
-// and safe-failure learning scenarios in English, Tamil, and Hindi.
+// Renders mock phone screens with self-bundled SVG icons (48px+ tap targets),
+// localized text labels, calm spoken hints, and safe-failure learning scenarios.
 
 window.GramaSim = (function () {
   let activeLesson = null;
@@ -8,9 +8,34 @@ window.GramaSim = (function () {
   let activeScreenId = null;
   let activeViewport = null;
 
-  // Ephemeral widget state
   let dialValue = "";
   let pinValue = "";
+
+  const ICON_FILES = {
+    "phone-dialer": "assets/icons/sim/phone-dialer.svg",
+    "messages-sms": "assets/icons/sim/messages-sms.svg",
+    "camera": "assets/icons/sim/camera.svg",
+    "settings": "assets/icons/sim/settings.svg",
+    "contacts": "assets/icons/sim/contacts.svg",
+    "lock-pin": "assets/icons/sim/lock-pin.svg",
+    "wifi-signal": "assets/icons/sim/wifi-signal.svg",
+    "shield-safe": "assets/icons/sim/shield-safe.svg",
+    "alert-danger": "assets/icons/sim/alert-danger.svg",
+    "link-web": "assets/icons/sim/link-web.svg",
+    "check-success": "assets/icons/sim/check-success.svg",
+    "retry-arrow": "assets/icons/sim/retry-arrow.svg",
+    "crop-leaf": "assets/icons/sim/crop-leaf.svg",
+    "upi-app": "assets/icons/sim/upi-app.svg",
+    "whatsapp-lookalike": "assets/icons/sim/whatsapp-lookalike.svg",
+    "maps-lookalike": "assets/icons/sim/maps-lookalike.svg",
+    "playstore-lookalike": "assets/icons/sim/playstore-lookalike.svg",
+    "khata-lookalike": "assets/icons/sim/khata-lookalike.svg",
+    "shop-store": "assets/icons/sim/shop-store.svg",
+    "lottery-gift": "assets/icons/sim/lottery-gift.svg",
+    "power-bolt": "assets/icons/sim/power-bolt.svg",
+    "forward-arrow": "assets/icons/sim/forward-arrow.svg",
+    "news-verify": "assets/icons/sim/news-verify.svg"
+  };
 
   function getLang() {
     return window.currentLang || localStorage.getItem("grama_lang") || "en";
@@ -21,6 +46,19 @@ window.GramaSim = (function () {
     if (typeof obj === "string") return obj;
     const lang = getLang();
     return obj[lang] || obj.en || fallback;
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/"/g, "&quot;");
+  }
+
+  function renderSvgOrText(iconKey, className = "sim-svg-icon", altText = "") {
+    if (!iconKey) return "";
+    const src = ICON_FILES[iconKey];
+    if (src) {
+      return `<img src="${src}" class="${className}" alt="${escapeAttr(altText)}" loading="eager">`;
+    }
+    return `<span class="${className}-fallback" aria-hidden="true">${iconKey}</span>`;
   }
 
   function speakCalm(text) {
@@ -55,16 +93,16 @@ window.GramaSim = (function () {
     viewport.innerHTML = `
       <div class="simulation-box">
         <div class="sim-coming-soon-card" role="region" aria-label="${window.t("simComingSoonTitle")}">
-          <div class="sim-coming-soon-badge">🛠️ ${window.t("simComingSoonBadge")}</div>
-          <div style="font-size:3rem; margin:10px 0;">${lesson.icon}</div>
+          <div class="sim-coming-soon-badge">${window.t("simComingSoonBadge")}</div>
+          <div style="margin:12px 0;">${renderSvgOrText("settings", "sim-svg-card-icon", lessonTitle)}</div>
           <h3 class="sim-coming-soon-title">${window.t("simComingSoonTitle")}</h3>
           <p class="sim-coming-soon-lesson">${lessonTitle}</p>
           <p class="sim-coming-soon-desc">${window.t("simComingSoonDesc")}</p>
           <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
-            <button class="btn-primary sim-touch-btn" onclick="GramaLessons.goToStage(1)">
-              👀 ${window.t("simReviewStepsBtn")}
+            <button type="button" class="btn-primary sim-touch-btn" aria-label="${escapeAttr(window.t("simReviewStepsBtn"))}" onclick="GramaLessons.goToStage(1)">
+              ${window.t("simReviewStepsBtn")}
             </button>
-            <button class="btn-secondary sim-touch-btn" onclick="GramaLessons.goToStage(4)">
+            <button type="button" class="btn-secondary sim-touch-btn" aria-label="${escapeAttr(window.t("simComingSoonContinue"))}" onclick="GramaLessons.goToStage(4)">
               ${window.t("simComingSoonContinue")} ➔
             </button>
           </div>
@@ -84,10 +122,11 @@ window.GramaSim = (function () {
     const theme = (screen.header && screen.header.theme) || "light";
     const headerTitle = screen.header ? loc(screen.header.title) : "";
     const headerSub = screen.header && screen.header.subtitle ? loc(screen.header.subtitle) : "";
+    const headerIcon = screen.header && screen.header.icon ? screen.header.icon : "";
 
     activeViewport.innerHTML = `
       <div class="simulation-box">
-        <h3 class="sim-outer-title">${activeLesson.icon} ${loc(activeSim.title)}</h3>
+        <h3 class="sim-outer-title">${loc(activeSim.title)}</h3>
         <p class="sim-outer-subtitle">${loc(activeSim.subtitle)}</p>
 
         <div class="simulated-phone sim-theme-${theme}">
@@ -95,8 +134,11 @@ window.GramaSim = (function () {
           <div class="phone-screen-inner sim-screen-inner sim-screen-${theme}">
             ${headerTitle ? `
               <div class="sim-phone-header sim-header-${theme}">
-                <div class="sim-phone-header-title">${headerTitle}</div>
-                ${headerSub ? `<div class="sim-phone-header-sub">${headerSub}</div>` : ""}
+                ${headerIcon ? `<div class="sim-header-icon-wrap">${renderSvgOrText(headerIcon, "sim-svg-header", headerTitle)}</div>` : ""}
+                <div class="sim-header-text-wrap">
+                  <div class="sim-phone-header-title">${headerTitle}</div>
+                  ${headerSub ? `<div class="sim-phone-header-sub">${headerSub}</div>` : ""}
+                </div>
               </div>
             ` : ""}
 
@@ -118,11 +160,12 @@ window.GramaSim = (function () {
   function renderCard(card) {
     if (!card) return "";
     const tone = card.tone || "neutral";
+    const titleStr = loc(card.title);
     return `
       <div class="sim-card sim-card-${tone}">
         ${card.badge ? `<div class="sim-card-badge">${loc(card.badge)}</div>` : ""}
-        <div class="sim-card-icon">${card.icon || "📱"}</div>
-        <div class="sim-card-title">${loc(card.title)}</div>
+        <div class="sim-card-icon">${renderSvgOrText(card.icon || "shield-safe", "sim-svg-card-icon", titleStr)}</div>
+        <div class="sim-card-title">${titleStr}</div>
         ${card.highlightText ? `<div class="sim-card-amount">${loc(card.highlightText)}</div>` : ""}
         ${card.subtitle ? `<div class="sim-card-subtitle">${loc(card.subtitle)}</div>` : ""}
       </div>
@@ -133,11 +176,14 @@ window.GramaSim = (function () {
     if (!widget) return "";
 
     if (widget.type === "dialer_display") {
+      const callLbl = loc(widget.callActionLabel);
+      const backLbl = loc(widget.backspaceLabel);
+      const presetLbl = loc(widget.presetLabel);
       return `
         <div class="sim-dialer-wrap">
           <div class="sim-dial-display" id="sim-dial-value" aria-live="polite">${dialValue}</div>
-          <button type="button" class="sim-quickfill-btn" onclick="GramaSim.dialPreset()">
-            ✨ ${loc(widget.presetLabel)}
+          <button type="button" class="sim-quickfill-btn" aria-label="${escapeAttr(presetLbl)}" onclick="GramaSim.dialPreset()">
+            ${presetLbl}
           </button>
           <div class="dialpad-grid sim-dialpad-grid">
             ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "*", 0, "#"].map((k) => `
@@ -145,10 +191,11 @@ window.GramaSim = (function () {
             `).join("")}
           </div>
           <div class="sim-dial-actions">
-            <button type="button" class="btn-success sim-call-btn" aria-label="${loc(widget.callActionLabel)}" onclick="GramaSim.dialSubmit()">
-              📞 <span>${loc(widget.callActionLabel)}</span>
+            <button type="button" class="btn-success sim-call-btn" aria-label="${escapeAttr(callLbl)}" onclick="GramaSim.dialSubmit()">
+              ${renderSvgOrText("phone-dialer", "sim-svg-btn-icon", callLbl)}
+              <span>${callLbl}</span>
             </button>
-            <button type="button" class="btn-secondary sim-backspace-btn" aria-label="${loc(widget.backspaceLabel)}" onclick="GramaSim.dialBackspace()">
+            <button type="button" class="btn-secondary sim-backspace-btn" aria-label="${escapeAttr(backLbl)}" onclick="GramaSim.dialBackspace()">
               ⌫
             </button>
           </div>
@@ -159,6 +206,7 @@ window.GramaSim = (function () {
     if (widget.type === "pin_pad") {
       const len = widget.expectedLength || 4;
       const dots = Array.from({ length: len }, (_, i) => `<div class="pin-dot" id="sim-pdot-${i + 1}"></div>`).join("");
+      const confirmLbl = loc(widget.confirmLabel);
       return `
         <div class="sim-pin-wrap">
           <div class="sim-pin-prompt">${loc(widget.prompt)}</div>
@@ -168,28 +216,31 @@ window.GramaSim = (function () {
             ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map((k) => {
               if (k === "") return `<div></div>`;
               if (k === "⌫") {
-                return `<button type="button" class="dialpad-key sim-key-48" aria-label="${window.t("simEraseDigit")}" onclick="GramaSim.pinBackspace()">⌫</button>`;
+                return `<button type="button" class="dialpad-key sim-key-48" aria-label="${escapeAttr(window.t("simEraseDigit"))}" onclick="GramaSim.pinBackspace()">⌫</button>`;
               }
-              return `<button type="button" class="dialpad-key sim-key-48" onclick="GramaSim.pinKey('${k}')">${k}</button>`;
+              return `<button type="button" class="dialpad-key sim-key-48" aria-label="${k}" onclick="GramaSim.pinKey('${k}')">${k}</button>`;
             }).join("")}
           </div>
-          <button type="button" class="btn-success sim-touch-btn" style="width:100%; margin-top:8px;" onclick="GramaSim.pinConfirm()">
-            ${loc(widget.confirmLabel)}
+          <button type="button" class="btn-success sim-element-btn" aria-label="${escapeAttr(confirmLbl)}" onclick="GramaSim.pinConfirm()">
+            ${renderSvgOrText("check-success", "sim-svg-btn-icon", confirmLbl)}
+            <span class="sim-el-label">${confirmLbl}</span>
           </button>
         </div>
       `;
     }
 
     if (widget.type === "sms_thread") {
+      const sendLbl = loc(widget.sendLabel);
       return `
         <div class="sim-sms-wrap">
           <div class="sim-sms-thread" id="sim-sms-thread">
             <div class="sim-sms-bubble sim-sms-in">${loc(widget.incoming)}</div>
           </div>
           <div class="sim-sms-composer">
-            <input type="text" id="sim-sms-input" class="sim-sms-input" aria-label="${window.t("smsMessage")}" value="${loc(widget.presetReply)}">
-            <button type="button" class="btn-primary sim-touch-btn" style="width:100%; margin-top:8px;" onclick="GramaSim.smsSend()">
-              ${loc(widget.sendLabel)}
+            <input type="text" id="sim-sms-input" class="sim-sms-input" aria-label="${escapeAttr(window.t("smsMessage"))}" value="${escapeAttr(loc(widget.presetReply))}">
+            <button type="button" class="btn-primary sim-element-btn" style="margin-top:8px;" aria-label="${escapeAttr(sendLbl)}" onclick="GramaSim.smsSend()">
+              ${renderSvgOrText("messages-sms", "sim-svg-btn-icon", sendLbl)}
+              <span class="sim-el-label">${sendLbl}</span>
             </button>
           </div>
         </div>
@@ -197,22 +248,32 @@ window.GramaSim = (function () {
     }
 
     if (widget.type === "camera_viewfinder") {
+      const focusLbl = loc(widget.focusLabel);
+      const shutterLbl = loc(widget.shutterLabel);
+      const subjectIcon = widget.subjectIcon || "crop-leaf";
       return `
         <div class="sim-cam-wrap">
           <div class="sim-cam-topbar">
-            <button type="button" class="sim-cam-icon-btn" aria-label="${window.t("simCamFlashAria")}" onclick="GramaSim.camWrongTap()">⚡</button>
+            <button type="button" class="sim-cam-icon-btn" aria-label="${escapeAttr(window.t("simCamFlashAria"))}" onclick="GramaSim.camWrongTap()">
+              ${renderSvgOrText("power-bolt", "sim-svg-cam-ctrl", window.t("simCamFlashAria"))}
+            </button>
             <span class="sim-cam-mode-pill">HDR</span>
-            <button type="button" class="sim-cam-icon-btn" aria-label="${window.t("simCamSettingsAria")}" onclick="GramaSim.camWrongTap()">⚙️</button>
+            <button type="button" class="sim-cam-icon-btn" aria-label="${escapeAttr(window.t("simCamSettingsAria"))}" onclick="GramaSim.camWrongTap()">
+              ${renderSvgOrText("settings", "sim-svg-cam-ctrl", window.t("simCamSettingsAria"))}
+            </button>
           </div>
           <div class="sim-cam-subject" id="sim-cam-subject">
-            <div class="sim-cam-subject-emoji">${widget.subjectIcon || "🌿"}</div>
-            <div class="sim-cam-focus-tag">${loc(widget.focusLabel)}</div>
+            <div class="sim-cam-subject-art">${renderSvgOrText(subjectIcon, "sim-svg-cam-subject", focusLbl)}</div>
+            <div class="sim-cam-focus-tag">${focusLbl}</div>
           </div>
           <div class="sim-cam-controls">
             <div class="sim-cam-thumb" id="sim-cam-thumb" aria-hidden="true"></div>
-            <button type="button" class="sim-cam-shutter" aria-label="${loc(widget.shutterLabel)}" onclick="GramaSim.camSnap()"></button>
-            <button type="button" class="sim-cam-icon-btn" aria-label="${window.t("simCamFlipAria")}" onclick="GramaSim.camWrongTap()">🔄</button>
+            <button type="button" class="sim-cam-shutter" aria-label="${escapeAttr(shutterLbl)}" onclick="GramaSim.camSnap()"></button>
+            <button type="button" class="sim-cam-icon-btn" aria-label="${escapeAttr(window.t("simCamFlipAria"))}" onclick="GramaSim.camWrongTap()">
+              ${renderSvgOrText("retry-arrow", "sim-svg-cam-ctrl", window.t("simCamFlipAria"))}
+            </button>
           </div>
+          <div class="sim-cam-shutter-caption">${shutterLbl}</div>
         </div>
       `;
     }
@@ -230,11 +291,12 @@ window.GramaSim = (function () {
             : variant === "success" ? "btn-success"
             : variant === "danger" ? "btn-danger"
             : "btn-secondary";
+          const labelStr = loc(el.label);
           return `
-            <button type="button" class="${btnCls} sim-element-btn" onclick="GramaSim.tapElement('${el.id}')">
-              <span class="sim-el-icon">${el.icon || ""}</span>
+            <button type="button" class="${btnCls} sim-element-btn" aria-label="${escapeAttr(labelStr)}" onclick="GramaSim.tapElement('${el.id}')">
+              ${el.icon ? `<span class="sim-el-icon-wrap">${renderSvgOrText(el.icon, "sim-svg-btn-icon", labelStr)}</span>` : ""}
               <span class="sim-el-text">
-                <span class="sim-el-label">${loc(el.label)}</span>
+                <span class="sim-el-label">${labelStr}</span>
                 ${el.sublabel ? `<span class="sim-el-sublabel">${loc(el.sublabel)}</span>` : ""}
               </span>
             </button>
@@ -271,7 +333,6 @@ window.GramaSim = (function () {
     if (el.isCorrect === false) {
       const hintText = loc(el.spokenHint) || loc(el.feedback);
       if (el.nextScreen) {
-        // Safe-failure flow: show calm hint, then transition to next screen
         if (hintText) speakCalm(hintText);
         goToScreen(el.nextScreen, !hintText);
       } else {
@@ -285,7 +346,6 @@ window.GramaSim = (function () {
     }
   }
 
-  // Dialer widget handlers
   function dialKey(ch) {
     if (dialValue.length < 12) {
       dialValue += ch;
@@ -322,7 +382,6 @@ window.GramaSim = (function () {
     if (w.nextScreen) goToScreen(w.nextScreen, true);
   }
 
-  // PIN widget handlers
   function pinKey(digit) {
     const screen = activeSim && activeSim.screens[activeScreenId];
     const maxLen = (screen && screen.widget && screen.widget.expectedLength) || 4;
@@ -362,7 +421,6 @@ window.GramaSim = (function () {
     if (w.nextScreen) goToScreen(w.nextScreen, true);
   }
 
-  // SMS widget handlers
   function smsSend() {
     const screen = activeSim && activeSim.screens[activeScreenId];
     const w = screen && screen.widget;
@@ -376,7 +434,6 @@ window.GramaSim = (function () {
     if (w.nextScreen) goToScreen(w.nextScreen, true);
   }
 
-  // Camera widget handlers
   function camWrongTap() {
     const screen = activeSim && activeSim.screens[activeScreenId];
     const w = screen && screen.widget;
@@ -397,6 +454,7 @@ window.GramaSim = (function () {
   }
 
   return {
+    ICON_FILES,
     hasSimulation,
     render,
     goToScreen,

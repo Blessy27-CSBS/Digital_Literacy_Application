@@ -1,7 +1,7 @@
 // GramaGuide — Progressive Web App Service Worker
-// Offline-first caching strategy for all lessons, datasets, styles, and scripts
+// Offline-first caching strategy for all lessons, datasets, styles, scripts, and SVG icons
 
-const CACHE_NAME = "gramaguide-v1.4";
+const CACHE_NAME = "gramaguide-v1.5";
 
 const STATIC_ASSETS = [
   "./",
@@ -26,7 +26,30 @@ const STATIC_ASSETS = [
   "./js/router.js",
   "./js/app.js",
   "./assets/icons/icon-192.svg",
-  "./assets/icons/icon-512.svg"
+  "./assets/icons/icon-512.svg",
+  "./assets/icons/sim/alert-danger.svg",
+  "./assets/icons/sim/camera.svg",
+  "./assets/icons/sim/check-success.svg",
+  "./assets/icons/sim/contacts.svg",
+  "./assets/icons/sim/crop-leaf.svg",
+  "./assets/icons/sim/forward-arrow.svg",
+  "./assets/icons/sim/khata-lookalike.svg",
+  "./assets/icons/sim/link-web.svg",
+  "./assets/icons/sim/lock-pin.svg",
+  "./assets/icons/sim/lottery-gift.svg",
+  "./assets/icons/sim/maps-lookalike.svg",
+  "./assets/icons/sim/messages-sms.svg",
+  "./assets/icons/sim/news-verify.svg",
+  "./assets/icons/sim/phone-dialer.svg",
+  "./assets/icons/sim/playstore-lookalike.svg",
+  "./assets/icons/sim/power-bolt.svg",
+  "./assets/icons/sim/retry-arrow.svg",
+  "./assets/icons/sim/settings.svg",
+  "./assets/icons/sim/shield-safe.svg",
+  "./assets/icons/sim/shop-store.svg",
+  "./assets/icons/sim/upi-app.svg",
+  "./assets/icons/sim/whatsapp-lookalike.svg",
+  "./assets/icons/sim/wifi-signal.svg"
 ];
 
 // Install: Pre-cache core shell and data
@@ -62,7 +85,6 @@ self.addEventListener("activate", (event) => {
 
 // Fetch: Cache-first with network fallback
 self.addEventListener("fetch", (event) => {
-  // Only handle GET requests
   if (event.request.method !== "GET") return;
 
   event.respondWith(
@@ -83,7 +105,6 @@ self.addEventListener("fetch", (event) => {
 
         return networkResponse;
       }).catch(() => {
-        // Fallback for HTML navigations when offline
         if (event.request.headers.get("accept") && event.request.headers.get("accept").includes("text/html")) {
           return caches.match("./index.html");
         }

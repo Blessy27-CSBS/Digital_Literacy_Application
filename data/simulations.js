@@ -20,6 +20,7 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "phone-dialer",
           title: { en: "Phone Dialer (Practice)", ta: "போன் டயலர் (பயிற்சி)", hi: "फोन डायलर (अभ्यास)" },
           subtitle: { en: "Fictional SIM • No real call", ta: "மாதிரி சிம் • உண்மையான அழைப்பு அல்ல", hi: "अभ्यास सिम • असली कॉल नहीं" },
           theme: "light"
@@ -62,7 +63,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "📞",
+          icon: "phone-dialer",
           title: {
             en: "Ramesh (Fictional Son)",
             ta: "ரமேஷ் (மாதிரி மகன்)",
@@ -78,7 +79,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "dial_wrong_mute",
-            icon: "🔇",
+            icon: "settings",
             label: { en: "Keep call open forever", ta: "அழைப்பை முடிக்காமல் விட்டுவிடு", hi: "कॉल बिना काटे छोड़ दें" },
             variant: "secondary",
             isCorrect: false,
@@ -95,7 +96,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "dial_end_call",
-            icon: "📴",
+            icon: "phone-dialer",
             label: { en: "End Call", ta: "அழைப்பை முடி", hi: "कॉल काटें" },
             variant: "danger",
             isCorrect: true,
@@ -115,7 +116,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "🎉",
+          icon: "check-success",
           title: { en: "Call Ended (0:12)", ta: "அழைப்பு முடிந்தது (0:12)", hi: "कॉल समाप्त (0:12)" },
           subtitle: {
             en: "Well done! You dialed and ended a call safely.",
@@ -127,7 +128,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "dial_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடிக்கவும் ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -154,6 +155,7 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "messages-sms",
           title: { en: "Saravanan (Fictional)", ta: "சரவணன் (மாதிரி)", hi: "सरवनन (काल्पनिक)" },
           subtitle: { en: "SMS Practice", ta: "SMS பயிற்சி", hi: "एसएमएस अभ्यास" },
           theme: "light"
@@ -196,7 +198,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "💬",
+          icon: "messages-sms",
           title: { en: "Message Delivered! ✓✓", ta: "செய்தி அனுப்பப்பட்டது! ✓✓", hi: "संदेश पहुंच गया! ✓✓" },
           subtitle: {
             en: "Two ticks mean your SMS was sent cleanly.",
@@ -208,7 +210,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "sms_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடிக்கவும் ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -235,12 +237,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "camera",
           title: { en: "Camera (Practice)", ta: "கேமரா (பயிற்சி)", hi: "कैमरा (अभ्यास)" },
           theme: "dark"
         },
         widget: {
           type: "camera_viewfinder",
-          subjectIcon: "🍅",
+          subjectIcon: "camera",
           focusLabel: {
             en: "Healthy Tomato Plant [ 🎯 ]",
             ta: "தக்காளிச் செடி [ 🎯 ]",
@@ -271,7 +274,7 @@ window.SIMULATIONS_DATA = {
           theme: "dark"
         },
         card: {
-          icon: "🖼️",
+          icon: "camera",
           title: { en: "Photo Captured Clearly!", ta: "தெளிவான படம் எடுக்கப்பட்டது!", hi: "साफ फोटो खींच ली गई!" },
           subtitle: {
             en: "Your photo is safely saved in the Gallery.",
@@ -283,7 +286,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "cam_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடிக்கவும் ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -310,12 +313,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "camera",
           title: { en: "Crop Camera (Practice)", ta: "பயிர் கேமரா (பயிற்சி)", hi: "फसल कैमरा (अभ्यास)" },
           theme: "dark"
         },
         widget: {
           type: "camera_viewfinder",
-          subjectIcon: "🌿",
+          subjectIcon: "crop-leaf",
           focusLabel: {
             en: "Leaf Spot Close-up [ 🎯 ]",
             ta: "இலை நோய் குவியம் [ 🎯 ]",
@@ -346,7 +350,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "👨‍🔬",
+          icon: "crop-leaf",
           title: {
             en: "Sharp Photo Ready to Share!",
             ta: "தெளிவான படம் பகிரத் தயார்!",
@@ -362,7 +366,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "crop_cam_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடிக்கவும் ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -389,12 +393,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
-          title: { en: "UPI Pay (Practice)", ta: "UPI கட்டணம் (பயிற்சி)", hi: "यूपीआई पेमेंट (अभ्यास)" },
+          icon: "upi-app",
+          title: { en: "UPI app (Practice)", ta: "UPI செயலி (பயிற்சி)", hi: "यूपीआई ऐप (अभ्यास)" },
           subtitle: { en: "No real money used", ta: "உண்மையான பணம் அல்ல", hi: "कोई असली पैसा नहीं" },
           theme: "upi"
         },
         card: {
-          icon: "🏪",
+          icon: "shop-store",
           title: {
             en: "Ravi Kirana Store (Fictional)",
             ta: "ரவி மளிகைக் கடை (மாதிரி)",
@@ -415,7 +420,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "upi_pay_btn",
-            icon: "💳",
+            icon: "upi-app",
             label: { en: "Pay ₹250 Securely ➡️", ta: "பாதுகாப்பாக ₹250 செலுத்து ➡️", hi: "सुरक्षित ₹250 भेजें ➡️" },
             variant: "primary",
             isCorrect: true,
@@ -423,7 +428,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "upi_ask_stranger",
-            icon: "🙅",
+            icon: "alert-danger",
             label: { en: "Let a stranger type my PIN", ta: "மற்றவரிடம் போனை கொடுத்து பின் போடச் சொல்", hi: "किसी अनजान से पिन डलवाएं" },
             variant: "secondary",
             isCorrect: false,
@@ -488,7 +493,7 @@ window.SIMULATIONS_DATA = {
           theme: "upi"
         },
         card: {
-          icon: "✅",
+          icon: "check-success",
           title: { en: "₹250 Paid Successfully!", ta: "₹250 வெற்றிகரமாக செலுத்தப்பட்டது!", hi: "₹250 का भुगतान सफल!" },
           subtitle: {
             en: "Soundbox speaks: 'Received ₹250 on UPI!'",
@@ -500,7 +505,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "upi_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடிக்கவும் ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -532,12 +537,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
-          title: { en: "Incoming UPI Request", ta: "வந்துள்ள UPI கோரிக்கை", hi: "आया हुआ यूपीआई अनुरोध" },
+          icon: "upi-app",
+          title: { en: "UPI app: Collect Request", ta: "UPI செயலி: பணக் கோரிக்கை", hi: "यूपीआई ऐप: पैसे की रिक्वेस्ट" },
           subtitle: { en: "Fictional Scam Scenario", ta: "மாதிரி மோசடி சூழல்", hi: "काल्पनिक ठगी अभ्यास" },
           theme: "danger"
         },
         card: {
-          icon: "📩",
+          icon: "upi-app",
           badge: { en: "PAY / COLLECT REQUEST", ta: "பணம் செலுத்தும் கோரிக்கை", hi: "पैसे मांगने की रिक्वेस्ट" },
           title: {
             en: "Unknown Caller (fakeoffer@upi)",
@@ -559,7 +565,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "collect_trap_approve",
-            icon: "⚠️",
+            icon: "alert-danger",
             label: {
               en: "Approve & Enter PIN to Receive ₹2,000",
               ta: "₹2,000 பெற Approve செய்து பின் உள்ளிடு",
@@ -576,7 +582,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "collect_safe_decline",
-            icon: "🛑",
+            icon: "shield-safe",
             label: {
               en: "Decline & Block (No PIN needed to receive)",
               ta: "மறுத்து பிளாக் செய் (பணம் பெற பின் தேவையில்லை)",
@@ -599,7 +605,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "💸",
+          icon: "alert-danger",
           title: {
             en: "Sending ₹2,000 TO: fakeoffer@upi",
             ta: "fakeoffer@upi-க்கு ₹2,000 செலுத்துகிறீர்கள்",
@@ -640,7 +646,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "collect_cancel_back",
-            icon: "🛡️",
+            icon: "shield-safe",
             label: {
               en: "Cancel & Decline Request Safely",
               ta: "ரத்து செய்து கோரிக்கையை பாதுகாப்பாக மறுக்கவும்",
@@ -664,7 +670,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "🛡️",
+          icon: "shield-safe",
           badge: { en: "SAFE PRACTICE — ₹0 LOST", ta: "பயிற்சி மட்டுமே — பணம் இழக்கவில்லை", hi: "अभ्यास — कोई पैसा नहीं कटा" },
           title: {
             en: "Entering PIN Would Have Sent ₹2,000 OUT!",
@@ -681,7 +687,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "collect_retry",
-            icon: "🔄",
+            icon: "retry-arrow",
             label: {
               en: "Try Again & Make the Safe Choice",
               ta: "மீண்டும் முயற்சித்து பாதுகாப்பான முடிவை எடு",
@@ -693,7 +699,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "collect_finish_after_learn",
-            icon: "✅",
+            icon: "check-success",
             label: {
               en: "I Understand — Complete Lesson ➔",
               ta: "புரிந்துகொண்டேன் — பாடத்தை முடி ➔",
@@ -717,7 +723,7 @@ window.SIMULATIONS_DATA = {
           theme: "upi"
         },
         card: {
-          icon: "🎉",
+          icon: "check-success",
           title: {
             en: "Well Done! ₹2,000 Stayed Safe",
             ta: "சபாஷ்! உங்கள் ₹2,000 பாதுகாக்கப்பட்டது",
@@ -733,7 +739,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "collect_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடிக்கவும் ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -765,12 +771,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "messages-sms",
           title: { en: "SMS & WhatsApp Links", ta: "வந்த மெசேஜ் லிங்குகள்", hi: "मैसेज में आए लिंक" },
           subtitle: { en: "Fictional Link Check", ta: "மாதிரி லிங்க் சரிபார்ப்பு", hi: "काल्पनिक लिंक जांच" },
           theme: "light"
         },
         card: {
-          icon: "🔗",
+          icon: "link-web",
           title: {
             en: "Which link is safe to open?",
             ta: "எந்த லிங்க் பாதுகாப்பானது?",
@@ -786,7 +793,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "link_fake_xyz",
-            icon: "🎁",
+            icon: "lottery-gift",
             label: {
               en: "http://free-recharge-offer.xyz",
               ta: "http://free-recharge-offer.xyz",
@@ -808,7 +815,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "link_fake_apk",
-            icon: "📲",
+            icon: "alert-danger",
             label: {
               en: "http://kisan-bonus.apk",
               ta: "http://kisan-bonus.apk",
@@ -834,7 +841,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "link_official_gov",
-            icon: "🏛️",
+            icon: "shield-safe",
             // TODO: Verify pmkisan.gov.in URL against official government source
             label: {
               en: "https://pmkisan.gov.in",
@@ -864,7 +871,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "🛑",
+          icon: "shield-safe",
           badge: { en: "SAFE PRACTICE — NO HARM DONE", ta: "பயிற்சி மட்டுமே — ஒன்னும் ஆகல", hi: "अभ्यास — कोई नुकसान नहीं हुआ" }, // REVIEW-TA
           title: {
             en: "Fake Site Could Steal Your Details!",
@@ -881,7 +888,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "link_retry",
-            icon: "🔄",
+            icon: "retry-arrow",
             label: { en: "Try Again & Pick the Safe Link", ta: "மறுபடியும் சரியான லிங்கைத் தேர்ந்தெடுங்க", hi: "फिर से कोशिश करें और सही लिंक चुनें" },
             variant: "primary",
             isCorrect: true,
@@ -901,7 +908,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "✅",
+          icon: "check-success",
           title: {
             en: "Well Done! Official .gov.in Link",
             ta: "சபாஷ்! சரியான அரசு .gov.in லிங்க்",
@@ -917,7 +924,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "link_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -949,12 +956,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "phone-dialer",
           title: { en: "Incoming Call (Practice)", ta: "போன் அழைப்பு (பயிற்சி)", hi: "आ रहा कॉल (अभ्यास)" },
           subtitle: { en: "+91 90000 00001 (Fictional)", ta: "+91 90000 00001 (மாதிரி)", hi: "+91 90000 00001 (काल्पनिक)" },
           theme: "danger"
         },
         card: {
-          icon: "📞",
+          icon: "phone-dialer",
           badge: { en: "UNKNOWN CALLER", ta: "தெரியாத நம்பர்", hi: "अनजान कॉलर" },
           title: {
             en: "Fake Bank Manager",
@@ -971,7 +979,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "otp_read_out",
-            icon: "🔓",
+            icon: "lock-pin",
             label: {
               en: "Read out the 6-digit OTP (e.g. 482910)",
               ta: "SMS-ல வந்த 6 இலக்க OTP-ஐ சொல்லுங்க",
@@ -988,7 +996,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "otp_stay_on_line",
-            icon: "⏳",
+            icon: "alert-danger",
             label: {
               en: "Wait on call while opening SMS",
               ta: "போனை கட் பண்ணாம SMS திறந்து பாருங்க",
@@ -1009,7 +1017,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "otp_hang_up",
-            icon: "📴",
+            icon: "phone-dialer",
             label: {
               en: "Hang Up Call Immediately",
               ta: "உடனே போனை கட் பண்ணுங்க",
@@ -1033,7 +1041,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "🛡️",
+          icon: "shield-safe",
           badge: { en: "PRACTICE ONLY — ₹0 LOST", ta: "பயிற்சி மட்டுமே — பணம் போகல", hi: "अभ्यास — कोई पैसा नहीं कटा" }, // REVIEW-TA
           title: {
             en: "Sharing OTP Gives Away Your Bank Key!",
@@ -1050,7 +1058,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "otp_retry",
-            icon: "🔄",
+            icon: "retry-arrow",
             label: { en: "Try Again & Hang Up Safely", ta: "மறுபடியும் முயற்சி பண்ணி போனை கட் பண்ணுங்க", hi: "फिर से कोशिश करें और कॉल काटें" },
             variant: "primary",
             isCorrect: true,
@@ -1070,7 +1078,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "🔐",
+          icon: "lock-pin",
           title: {
             en: "Great! Your OTP & Money Are Safe",
             ta: "சபாஷ்! உங்க OTP மற்றும் பணம் பாதுகாப்பா இருக்கு",
@@ -1086,7 +1094,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "otp_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -1118,12 +1126,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
-          title: { en: "WhatsApp Message", ta: "வாட்ஸ்அப் மெசேஜ்", hi: "वॉट्सऐप संदेश" },
+          icon: "whatsapp-lookalike",
+          title: { en: "WhatsApp-style Message", ta: "வாட்ஸ்அப் மெசேஜ்", hi: "वॉट्सऐप संदेश" },
           subtitle: { en: "+91 90000 00002 (Fictional)", ta: "+91 90000 00002 (மாதிரி)", hi: "+91 90000 00002 (काल्पनिक)" },
           theme: "light"
         },
         card: {
-          icon: "🎁",
+          icon: "lottery-gift",
           badge: { en: "UNKNOWN SENDER", ta: "தெரியாத நபர்", hi: "अनजान नंबर" },
           title: {
             en: "'Congratulations! You Won ₹50,000!'",
@@ -1140,7 +1149,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "lot_pay_fee",
-            icon: "💸",
+            icon: "alert-danger",
             label: {
               en: "Pay ₹500 to get ₹50,000",
               ta: "₹50,000 பெற ₹500 அனுப்புங்க",
@@ -1157,7 +1166,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "lot_forward",
-            icon: "⏩",
+            icon: "forward-arrow",
             label: {
               en: "Forward to friends and family",
               ta: "நண்பர்கள் மற்றும் குடும்பத்துக்கு ஃபார்வர்ட் செய்",
@@ -1178,7 +1187,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "lot_delete_block",
-            icon: "⛔",
+            icon: "shield-safe",
             label: {
               en: "Delete Message & Block Number",
               ta: "மெசேஜை அழித்து நம்பரை பிளாக் செய்",
@@ -1202,7 +1211,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "🚩",
+          icon: "alert-danger",
           badge: { en: "PRACTICE ONLY — ₹0 LOST", ta: "பயிற்சி மட்டுமே — பணம் போகல", hi: "अभ्यास — कोई पैसा नहीं कटा" },
           title: {
             en: "That ₹500 Fee Would Be Stolen!",
@@ -1219,7 +1228,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "lot_retry",
-            icon: "🔄",
+            icon: "retry-arrow",
             label: { en: "Try Again & Block the Scam", ta: "மறுபடியும் முயற்சி பண்ணி பிளாக் பண்ணுங்க", hi: "फिर कोशिश करें और ब्लॉक करें" },
             variant: "primary",
             isCorrect: true,
@@ -1239,7 +1248,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "🎉",
+          icon: "check-success",
           title: {
             en: "Smart! Deleted & Blocked",
             ta: "சபாஷ்! அழித்து பிளாக் பண்ணிட்டீங்க",
@@ -1255,7 +1264,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "lot_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -1287,12 +1296,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
+          icon: "messages-sms",
           title: { en: "Urgent SMS Alert", ta: "அவசர SMS எச்சரிக்கை", hi: "जरूरी SMS सूचना" },
           subtitle: { en: "+91 90000 00003 (Fictional)", ta: "+91 90000 00003 (மாதிரி)", hi: "+91 90000 00003 (काल्पनिक)" },
           theme: "danger"
         },
         card: {
-          icon: "⚡",
+          icon: "power-bolt",
           badge: { en: "FEAR TACTIC", ta: "பயமுறுத்தும் செய்தி", hi: "डराने वाला मैसेज" },
           title: {
             en: "'Power Cut Tonight 9:30 PM!'",
@@ -1309,7 +1319,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "eb_call_num",
-            icon: "📞",
+            icon: "phone-dialer",
             label: {
               en: "Call 9000000003 from the SMS",
               ta: "SMS-ல உள்ள 9000000003 நம்பருக்கு போன் செய்",
@@ -1330,7 +1340,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "eb_install_app",
-            icon: "📲",
+            icon: "alert-danger",
             label: {
               en: "Install screen-sharing app they suggest",
               ta: "அவங்க சொல்ற ஸ்கிரீன் ஷேரிங் ஆப்பை இன்ஸ்டால் செய்",
@@ -1347,7 +1357,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "eb_check_office",
-            icon: "🏛️",
+            icon: "shield-safe",
             label: {
               en: "Ignore Threat & Check Official EB App / Office",
               ta: "பயப்படாம அரசு மின்வாரிய ஆப் / அலுவலகத்தில் சரிபார்",
@@ -1371,7 +1381,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "🛑",
+          icon: "shield-safe",
           badge: { en: "PRACTICE ONLY — PHONE SAFE", ta: "பயிற்சி மட்டுமே — ஆபத்தில்லை", hi: "अभ्यास — कोई नुकसान नहीं" },
           title: {
             en: "Caller Could Watch Your Entire Phone Screen!",
@@ -1388,7 +1398,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "eb_retry",
-            icon: "🔄",
+            icon: "retry-arrow",
             label: { en: "Try Again & Choose Safely", ta: "மறுபடியும் முயற்சி பண்ணி சரியானதைத் தேர்ந்தெடுங்க", hi: "फिर कोशिश करें और सही चुनें" },
             variant: "primary",
             isCorrect: true,
@@ -1408,7 +1418,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "🛡️",
+          icon: "shield-safe",
           title: {
             en: "Well Done! You Stayed Calm",
             ta: "சபாஷ்! பதறாம சரியா யோசிச்சீங்க",
@@ -1424,7 +1434,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "eb_done",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",
@@ -1456,12 +1466,13 @@ window.SIMULATIONS_DATA = {
     screens: {
       start: {
         header: {
-          title: { en: "Village WhatsApp Group", ta: "கிராம வாட்ஸ்அப் குழு", hi: "गाँव का वॉट्सऐप ग्रुप" },
+          icon: "whatsapp-lookalike",
+          title: { en: "Village Chat Group", ta: "கிராம வாட்ஸ்அப் குழு", hi: "गाँव का वॉट्सऐप ग्रुप" },
           subtitle: { en: "Fictional Rumor Check", ta: "மாதிரி வதந்தி சரிபார்ப்பு", hi: "काल्पनिक अफवाह जांच" },
           theme: "light"
         },
         card: {
-          icon: "⏩",
+          icon: "forward-arrow",
           badge: { en: "⏩ FORWARDED MANY TIMES", ta: "⏩ பலமுறை பகிரப்பட்டது", hi: "⏩ कई बार फॉरवर्ड किया गया" },
           title: {
             en: "'Boiled Salt Water Cures All Fevers!'",
@@ -1478,7 +1489,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "rumor_forward_group",
-            icon: "📤",
+            icon: "forward-arrow",
             label: {
               en: "Forward to 10 Village Groups",
               ta: "10 கிராம குரூப்புக்கு உடனே ஃபார்வர்ட் செய்",
@@ -1495,7 +1506,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "rumor_verify_first",
-            icon: "🩺",
+            icon: "news-verify",
             label: {
               en: "Pause & Verify with Doctor / News First",
               ta: "நிறுத்தி டாக்டர் அல்லது செய்தியில் உண்மையா எனப் பார்",
@@ -1519,7 +1530,7 @@ window.SIMULATIONS_DATA = {
           theme: "danger"
         },
         card: {
-          icon: "⚠️",
+          icon: "alert-danger",
           badge: { en: "PRACTICE ONLY — NOT SENT", ta: "பயிற்சி மட்டுமே — அனுப்பவில்லை", hi: "अभ्यास — मैसेज नहीं भेजा गया" },
           title: {
             en: "Fake Health Advice Can Hurt Loved Ones!",
@@ -1536,7 +1547,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "rumor_retry",
-            icon: "🔄",
+            icon: "retry-arrow",
             label: { en: "Try Again & Pause to Verify", ta: "மறுபடியும் முயற்சி பண்ணி சரிபாருங்க", hi: "फिर कोशिश करें और जांचें" },
             variant: "primary",
             isCorrect: true,
@@ -1555,7 +1566,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "📰",
+          icon: "news-verify",
           title: {
             en: "Not Found on Any Trusted News or Health Notice",
             ta: "எந்த நம்பகமான செய்தியிலும் மருத்துவமனையிலும் இப்படிச் சொல்லவில்லை",
@@ -1571,7 +1582,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "rumor_send_anyway",
-            icon: "⏩",
+            icon: "forward-arrow",
             label: {
               en: "Forward anyway just in case",
               ta: "பரவாயில்லைன்னு சும்மா அனுப்பி வைப்போம்",
@@ -1592,7 +1603,7 @@ window.SIMULATIONS_DATA = {
           },
           {
             id: "rumor_break_chain",
-            icon: "🛑",
+            icon: "shield-safe",
             label: {
               en: "Delete & Do Not Forward",
               ta: "அழித்துவிடு — யாருக்கும் அனுப்பாதே",
@@ -1616,7 +1627,7 @@ window.SIMULATIONS_DATA = {
           theme: "light"
         },
         card: {
-          icon: "🌟",
+          icon: "check-success",
           title: {
             en: "Well Done! You Stopped Fake News",
             ta: "சபாஷ்! வதந்தியைத் தடுத்துட்டீங்க",
@@ -1632,7 +1643,7 @@ window.SIMULATIONS_DATA = {
         elements: [
           {
             id: "rumor_done_btn",
-            icon: "✅",
+            icon: "check-success",
             label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
             variant: "primary",
             action: "complete",

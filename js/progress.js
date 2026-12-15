@@ -254,6 +254,36 @@ function isLessonCompleted(lessonId) {
   return getLocalProgressList().includes(lessonId);
 }
 
+// Legacy lesson ID -> merged category lookup so saved progress for removed lessons stays valid
+const LEGACY_LESSON_CATEGORIES = {
+  l_phone_4: "phone_internet",
+  l_net_1: "phone_internet",
+  l_net_2: "phone_internet",
+  l_net_3: "phone_internet",
+  l_net_4: "phone_internet",
+  l_pay_1: "payments",
+  l_gov_1: "daily_life",
+  l_gov_2: "daily_life",
+  l_gov_3: "daily_life",
+  l_gov_4: "daily_life",
+  l_gov_5: "daily_life",
+  l_farm_1: "daily_life",
+  l_farm_2: "daily_life",
+  l_farm_4: "daily_life",
+  l_farm_5: "daily_life",
+  l_biz_1: "business",
+  l_biz_3: "business",
+  l_biz_4: "business",
+  l_comm_3: "daily_life",
+  l_comm_4: "daily_life",
+  l_maps_2: "daily_life",
+  l_maps_3: "daily_life",
+  l_ai_1: "safety",
+  l_ai_2: "phone_internet",
+  l_ai_3: "daily_life",
+  l_ai_4: "daily_life"
+};
+
 function getLocalProgressList() {
   try {
     const raw = localStorage.getItem(getProfileScopedLSKey("grama_completed_lessons"));
@@ -261,6 +291,14 @@ function getLocalProgressList() {
   } catch (e) {
     return [];
   }
+}
+
+// Completed IDs filtered to current active curriculum (never exceeds active lesson count)
+function getActiveCompletedList() {
+  const lessons = window.LESSONS_DATA || [];
+  if (lessons.length === 0) return getLocalProgressList();
+  const activeIds = new Set(lessons.map((l) => l.id));
+  return getLocalProgressList().filter((id) => activeIds.has(id));
 }
 
 function getLocalQuizScores() {
@@ -300,29 +338,27 @@ async function saveQuizResult(quizId, isCorrect) {
 }
 
 // Calculate Digital Confidence Score (0 to 100)
+// Preserves legacy completed lesson IDs via LEGACY_LESSON_CATEGORIES without overflowing active counts
 function calculateDigitalConfidence() {
-  const completed = getLocalProgressList();
+  const completedAll = getLocalProgressList();
+  const activeCompleted = getActiveCompletedList();
   const lessons = window.LESSONS_DATA || [];
   let score = 0;
 
   const catCount = {};
-  completed.forEach((id) => {
+  completedAll.forEach((id) => {
     const l = lessons.find((x) => x.id === id);
-    if (l) {
-      catCount[l.category] = (catCount[l.category] || 0) + 1;
+    const cat = l ? l.category : LEGACY_LESSON_CATEGORIES[id];
+    if (cat) {
+      catCount[cat] = (catCount[cat] || 0) + 1;
     }
   });
 
-  if (catCount["smartphone"]) score += Math.min(15, catCount["smartphone"] * 3);
-  if (catCount["internet"]) score += Math.min(15, catCount["internet"] * 3);
-  if (catCount["payments"]) score += Math.min(20, catCount["payments"] * 4);
-  if (catCount["safety"]) score += Math.min(20, catCount["safety"] * 3);
-  if (catCount["government"]) score += Math.min(8, catCount["government"] * 2);
-  if (catCount["farmer"]) score += Math.min(8, catCount["farmer"] * 2);
-  if (catCount["business"]) score += Math.min(8, catCount["business"] * 2);
-  if (catCount["communication"]) score += Math.min(6, catCount["communication"] * 2);
-  if (catCount["maps"]) score += Math.min(5, catCount["maps"] * 2);
-  if (catCount["ai"]) score += Math.min(5, catCount["ai"] * 1);
+  if (catCount["phone_internet"]) score += Math.min(20, catCount["phone_internet"] * 4);
+  if (catCount["payments"]) score += Math.min(20, catCount["payments"] * 5);
+  if (catCount["safety"]) score += Math.min(25, catCount["safety"] * 3);
+  if (catCount["daily_life"]) score += Math.min(15, catCount["daily_life"] * 3);
+  if (catCount["business"]) score += Math.min(10, catCount["business"] * 5);
 
   const quizzes = getLocalQuizScores();
   const correctQuizCount = Object.values(quizzes).filter((x) => x === 1).length;
@@ -338,7 +374,7 @@ function calculateDigitalConfidence() {
 
   localStorage.setItem(getProfileScopedLSKey("grama_user_level"), levelKey);
 
-  updateConfidenceUI(finalScore, levelKey, completed.length, correctQuizCount);
+  updateConfidenceUI(finalScore, levelKey, activeCompleted.length, correctQuizCount);
   return { score: finalScore, levelKey };
 }
 
@@ -386,13 +422,13 @@ const BADGES = [
     id: "badge_kisan",
     name: { en: "Smart Kisan", ta: "ஸ்மார்ட் உழவர்", hi: "स्मार्ट किसान" },
     icon: "🌾",
-    desc: { en: "Explored farming digital tools", ta: "விவசாய டிஜிட்டல் கருவிகளை கற்றீர்கள்", hi: "कृषि के डिजिटल साधन सीखे" }
+    desc: { en: "Practiced taking sick-crop photos", ta: "பயிர் நோயை படம் பிடிக்க கற்றீர்கள்", hi: "बीमार फसल की फोटो खींचना सीखा" }
   },
   {
     id: "badge_vyapar",
     name: { en: "Smart Vyapar", ta: "ஸ்மார்ட் வணிகர்", hi: "स्मार्ट व्यापारी" },
     icon: "🏪",
-    desc: { en: "Learned digital khata & shop QR", ta: "டிஜிட்டல் கணக்கு மற்றும் கடை QR அமைத்தீர்கள்", hi: "दुकान का डिजिटल खाता और क्यूआर सीखा" }
+    desc: { en: "Learned digital khata & spotting fake screenshots", ta: "டிஜிட்டல் கணக்கு மற்றும் போலி ஸ்கிரீன்ஷாட் தடுக்க கற்றீர்கள்", hi: "डिजिटल खाता और नकली स्क्रीनशॉट पहचानना सीखा" }
   },
   {
     id: "badge_champ",
@@ -411,8 +447,8 @@ function checkBadgeUnlocks() {
   if (completed.includes("l_phone_1") && !unlocked.includes("badge_phone")) unlocked.push("badge_phone");
   if (completed.includes("l_pay_3") && !unlocked.includes("badge_pay")) unlocked.push("badge_pay");
   if (completed.includes("l_safe_1") && !unlocked.includes("badge_safety")) unlocked.push("badge_safety");
-  if (completed.includes("l_farm_1") && !unlocked.includes("badge_kisan")) unlocked.push("badge_kisan");
-  if (completed.includes("l_biz_1") && !unlocked.includes("badge_vyapar")) unlocked.push("badge_vyapar");
+  if ((completed.includes("l_farm_3") || completed.includes("l_farm_1")) && !unlocked.includes("badge_kisan")) unlocked.push("badge_kisan");
+  if ((completed.includes("l_biz_2") || completed.includes("l_biz_5") || completed.includes("l_biz_1")) && !unlocked.includes("badge_vyapar")) unlocked.push("badge_vyapar");
   if (rawScore >= 80 && !unlocked.includes("badge_champ")) unlocked.push("badge_champ");
 
   localStorage.setItem(getProfileScopedLSKey("grama_badges"), JSON.stringify(unlocked));
@@ -430,8 +466,8 @@ function getUnlockedBadges() {
 
 // "Try Demo" Mode: Prepopulates sample realistic progress for exploration
 async function activateDemoMode() {
-  const sampleLessons = ["l_phone_1", "l_phone_2", "l_pay_1", "l_pay_3", "l_safe_1", "l_safe_2", "l_farm_1", "l_biz_1"];
-  const sampleQuizzes = { q1: 1, q2: 1, q3: 1, q4: 1, q5: 1 };
+  const sampleLessons = ["l_phone_1", "l_phone_2", "l_pay_3", "l_pay_4", "l_safe_1", "l_safe_2", "l_farm_3", "l_biz_5"];
+  const sampleQuizzes = { q1: 1, q2: 1, q3: 1, q5: 1, q6: 1 };
 
   for (const id of sampleLessons) {
     await markLessonCompleted(id, 100);
@@ -486,6 +522,7 @@ window.GramaProgress = {
   markLessonCompleted,
   isLessonCompleted,
   getLocalProgressList,
+  getActiveCompletedList,
   getLocalQuizScores,
   saveQuizResult,
   calculateDigitalConfidence,

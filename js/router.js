@@ -2,7 +2,9 @@
 // Handles Home, Learn, Lesson Detail, Practice, Scam Detector, Phone Doctor, Family Mode, Progress, Settings
 
 window.GramaRouter = (function() {
-  let currentTipIndex = Math.floor(Math.random() * (window.DAILY_TIPS_DATA ? window.DAILY_TIPS_DATA.length : 50));
+  let currentTipIndex = Math.floor(Math.random() * (window.DAILY_TIPS_DATA ? window.DAILY_TIPS_DATA.length : 32));
+  let activeDoctorIssueId = null;
+  let activeDoctorStepIndex = 0;
 
   function initRouter() {
     window.addEventListener("hashchange", renderRoute);
@@ -87,18 +89,13 @@ window.GramaRouter = (function() {
     const currentTip = tips[currentTipIndex % tips.length] || { tip: { en: "Always verify receiver name before sending UPI." }, icon: "🔐" };
     const tipText = currentTip.tip[lang] || currentTip.tip.en;
 
-    // Categories data
+    // Merged 5 categories (no single-lesson categories)
     const categories = [
-      { id: "smartphone", icon: "📱", title: window.t("cat_smartphone"), desc: window.t("cat_smartphone_desc") },
-      { id: "internet", icon: "🌐", title: window.t("cat_internet"), desc: window.t("cat_internet_desc") },
+      { id: "phone_internet", icon: "📱", title: window.t("cat_phone_internet"), desc: window.t("cat_phone_internet_desc") },
       { id: "payments", icon: "💳", title: window.t("cat_payments"), desc: window.t("cat_payments_desc") },
       { id: "safety", icon: "🛡️", title: window.t("cat_safety"), desc: window.t("cat_safety_desc") },
-      { id: "government", icon: "🏛️", title: window.t("cat_government"), desc: window.t("cat_government_desc") },
-      { id: "farmer", icon: "🌾", title: window.t("cat_farmer"), desc: window.t("cat_farmer_desc") },
-      { id: "business", icon: "🏪", title: window.t("cat_business"), desc: window.t("cat_business_desc") },
-      { id: "communication", icon: "💬", title: window.t("cat_communication"), desc: window.t("cat_communication_desc") },
-      { id: "maps", icon: "🗺️", title: window.t("cat_maps"), desc: window.t("cat_maps_desc") },
-      { id: "ai", icon: "🤖", title: window.t("cat_ai"), desc: window.t("cat_ai_desc") }
+      { id: "daily_life", icon: "💬", title: window.t("cat_daily_life"), desc: window.t("cat_daily_life_desc") },
+      { id: "business", icon: "🏪", title: window.t("cat_business"), desc: window.t("cat_business_desc") }
     ];
 
     // Priority ordering based on user interests from onboarding
@@ -113,11 +110,13 @@ window.GramaRouter = (function() {
       });
     }
 
-    // Calculate completed stats
-    const completedList = window.GramaProgress ? window.GramaProgress.getLocalProgressList() : [];
+    // Calculate completed stats strictly against active curriculum (never > total active lessons)
+    const completedList = window.GramaProgress
+      ? (window.GramaProgress.getActiveCompletedList ? window.GramaProgress.getActiveCompletedList() : window.GramaProgress.getLocalProgressList())
+      : [];
     const allLessons = window.LESSONS_DATA || [];
-    const confScore = localStorage.getItem("grama_confidence_score") || "0";
-    const levelKey = localStorage.getItem("grama_user_level") || "levelBeginner";
+    const confScore = localStorage.getItem(getScopedKey("grama_confidence_score")) || "0";
+    const levelKey = localStorage.getItem(getScopedKey("grama_user_level")) || "levelBeginner";
 
     viewport.innerHTML = `
       <!-- Hero Section -->
@@ -281,23 +280,25 @@ window.GramaRouter = (function() {
   // =========================================================================
   // 2. LEARN SCREEN (List of Lessons with Filters)
   // =========================================================================
+  function getScopedKey(base) {
+    const pid = window.GramaProgress && window.GramaProgress.getActiveProfileId ? window.GramaProgress.getActiveProfileId() : "default";
+    return pid === "default" ? base : `${base}__${pid}`;
+  }
+
   function renderLearnScreen(viewport, selectedCategory) {
     const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
     const allLessons = window.LESSONS_DATA || [];
-    const completedList = window.GramaProgress ? window.GramaProgress.getLocalProgressList() : [];
+    const completedList = window.GramaProgress
+      ? (window.GramaProgress.getActiveCompletedList ? window.GramaProgress.getActiveCompletedList() : window.GramaProgress.getLocalProgressList())
+      : [];
 
     const categories = [
       { id: "all", label: window.t("allSkills"), icon: "✨" },
-      { id: "smartphone", label: window.t("cat_smartphone"), icon: "📱" },
-      { id: "internet", label: window.t("cat_internet"), icon: "🌐" },
+      { id: "phone_internet", label: window.t("cat_phone_internet"), icon: "📱" },
       { id: "payments", label: window.t("cat_payments"), icon: "💳" },
       { id: "safety", label: window.t("cat_safety"), icon: "🛡️" },
-      { id: "government", label: window.t("cat_government"), icon: "🏛️" },
-      { id: "farmer", label: window.t("cat_farmer"), icon: "🌾" },
-      { id: "business", label: window.t("cat_business"), icon: "🏪" },
-      { id: "communication", label: window.t("cat_communication"), icon: "💬" },
-      { id: "maps", label: window.t("cat_maps"), icon: "🗺️" },
-      { id: "ai", label: window.t("cat_ai"), icon: "🤖" }
+      { id: "daily_life", label: window.t("cat_daily_life"), icon: "💬" },
+      { id: "business", label: window.t("cat_business"), icon: "🏪" }
     ];
 
     const currentCat = selectedCategory || "all";
@@ -481,7 +482,7 @@ window.GramaRouter = (function() {
       </div>
 
       <div style="margin-top:30px;">
-        <h3 class="section-title">${window.t("practiceQuizSectionTitle")}</h3>
+        <h3 class="section-title">${window.t("practiceQuizSectionTitle")} (${(window.QUIZZES_DATA || []).length})</h3>
         <div id="quiz-mount-point"></div>
       </div>
     `;
@@ -637,7 +638,7 @@ window.GramaRouter = (function() {
     `;
   }
 
-  function openDoctorIssue(issueId) {
+  function openDoctorIssue(issueId, stepIdx = 0) {
     const issues = window.GramaDoctor ? window.GramaDoctor.ISSUES : [];
     const iss = issues.find(x => x.id === issueId);
     const flowContainer = document.getElementById("doctor-flow-viewport");
@@ -645,175 +646,247 @@ window.GramaRouter = (function() {
 
     if (!iss || !flowContainer) return;
 
+    activeDoctorIssueId = issueId;
+    activeDoctorStepIndex = stepIdx;
     flowContainer.style.display = "block";
     flowContainer.scrollIntoView({ behavior: "smooth" });
 
-    let stepsHtml = iss.steps.map((st, idx) => `
-      <div class="decision-box">
-        <div style="font-size:3rem; margin-bottom:8px;">${st.visual}</div>
-        <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:8px;">${st.question[lang] || st.question.en}</h3>
-        <p style="font-size:1.1rem; color:var(--color-text-muted); line-height:1.5; margin-bottom:16px;">
-          ${st.instruction[lang] || st.instruction.en}
-        </p>
-        <div class="decision-actions">
-          <button class="btn-success" onclick="alert('${window.t("resolvedBtn")}'); document.getElementById('doctor-flow-viewport').style.display='none';">
-            ✅ ${window.t("resolvedBtn")}
+    const total = iss.steps.length;
+    let bodyHtml = "";
+
+    if (stepIdx < total) {
+      const st = iss.steps[stepIdx];
+      bodyHtml = `
+        <div class="decision-box">
+          <div style="font-size:0.9rem; font-weight:800; color:var(--color-primary); margin-bottom:6px;">
+            ${window.t("step")} ${stepIdx + 1} ${window.t("ofText")} ${total}
+          </div>
+          <div style="font-size:3rem; margin-bottom:8px;">${st.visual}</div>
+          <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:8px;">${st.question[lang] || st.question.en}</h3>
+          <p style="font-size:1.1rem; color:var(--color-text-muted); line-height:1.5; margin-bottom:16px;">
+            ${st.instruction[lang] || st.instruction.en}
+          </p>
+          <div class="decision-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-success" style="min-height:48px; flex:1;" onclick="GramaRouter.doctorYesSolved()">
+              ✅ ${window.t("yesSolvedBtn")}
+            </button>
+            <button class="btn-primary" style="min-height:48px; flex:1;" onclick="GramaRouter.doctorNoNext()">
+              ${window.t("noNextStepBtn")}
+            </button>
+          </div>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="decision-box" style="border-color:var(--color-warning);">
+          <div style="font-size:3rem; margin-bottom:8px;">🤝</div>
+          <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:8px;">${window.t("doctorStillNeedHelpTitle")}</h3>
+          <p style="font-size:1.05rem; color:var(--color-text-muted); line-height:1.5; margin-bottom:16px;">
+            ${window.t("doctorStillNeedHelpDesc")}
+          </p>
+          <button class="btn-secondary" style="min-height:48px;" onclick="document.getElementById('doctor-flow-viewport').style.display='none';">
+            ${window.t("closeBtn")}
           </button>
         </div>
-      </div>
-    `).join("");
+      `;
+    }
 
     flowContainer.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--color-border); padding-bottom:12px; margin-bottom:16px;">
-        <h3 style="font-size:1.4rem; font-weight:900;">${iss.icon} ${iss.title[lang] || iss.title.en}</h3>
-        <button class="btn-secondary" style="min-height:36px; padding:6px 12px;" onclick="document.getElementById('doctor-flow-viewport').style.display='none';">${window.t("closeBtn")}</button>
+        <h3 style="font-size:1.35rem; font-weight:900;">${iss.icon} ${iss.title[lang] || iss.title.en}</h3>
+        <button class="btn-secondary" style="min-height:48px; padding:6px 14px;" onclick="document.getElementById('doctor-flow-viewport').style.display='none';">${window.t("closeBtn")}</button>
       </div>
-      ${stepsHtml}
+      ${bodyHtml}
     `;
   }
 
+  function doctorYesSolved() {
+    const flowContainer = document.getElementById("doctor-flow-viewport");
+    if (!flowContainer) return;
+    flowContainer.innerHTML = `
+      <div class="decision-box" style="background:#E8F5E9; border-color:#81C784; text-align:center;">
+        <div style="font-size:3.5rem;">🎉</div>
+        <h3 style="font-size:1.4rem; font-weight:900; color:#1B5E20; margin:10px 0;">${window.t("yesSolvedBtn")}</h3>
+        <button class="btn-primary" style="min-height:48px; margin-top:8px;" onclick="document.getElementById('doctor-flow-viewport').style.display='none';">
+          ${window.t("closeBtn")}
+        </button>
+      </div>
+    `;
+  }
+
+  function doctorNoNext() {
+    if (!activeDoctorIssueId) return;
+    openDoctorIssue(activeDoctorIssueId, activeDoctorStepIndex + 1);
+  }
+
   // =========================================================================
-  // 6. TEACH MY FAMILY SCREEN
+  // 6. FACILITATOR & TEACH FAMILY SCREEN (Persisted Checklists)
   // =========================================================================
+  function getFamilyChecksMap() {
+    try {
+      return JSON.parse(localStorage.getItem(getScopedKey("grama_family_checks")) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  async function toggleFamilyCheck(role, idx, checked) {
+    const map = getFamilyChecksMap();
+    if (!map[role]) map[role] = {};
+    map[role][idx] = !!checked;
+    localStorage.setItem(getScopedKey("grama_family_checks"), JSON.stringify(map));
+
+    if (window.GramaProgress && window.GramaProgress.initDB) {
+      const db = await window.GramaProgress.initDB();
+      if (db) {
+        try {
+          const pid = window.GramaProgress.getActiveProfileId ? window.GramaProgress.getActiveProfileId() : "default";
+          const tx = db.transaction(["settings"], "readwrite");
+          tx.objectStore("settings").put({ key: `familyChecks:${pid}`, value: map });
+        } catch (e) {}
+      }
+    }
+  }
+
   function renderFamilyScreen(viewport) {
     const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
     const checklists = {
       grandparent: {
         en: [
-          "How to turn phone ON and unlock screen",
-          "How to tap green phone icon and call son/daughter",
-          "How to send a voice note on WhatsApp without typing",
-          "How to hear voice news in Tamil/Hindi",
-          "How to identify fake missed calls starting with foreign +92"
+          "Turn phone ON and unlock screen with safe PIN",
+          "Tap green phone icon and call son/daughter",
+          "Send a voice note on WhatsApp without typing",
+          "Spot fake lottery or prize messages and delete them"
         ],
         ta: [
-          "போனை ஆன் செய்வது மற்றும் திரை பூட்டைத் திறப்பது எப்படி",
-          "பச்சை போன் ஐகானைத் தொட்டு மகன்/மகளுக்கு அழைப்பது எப்படி",
-          "தட்டச்சு செய்யாமல் வாட்ஸ்அப்பில் குரல் செய்தி (Voice Note) அனுப்புவது எப்படி",
-          "தமிழில் வாய்மொழிச் செய்திகளைக் கேட்பது எப்படி",
-          "+92 போன்ற வெளிநாட்டு எண்களில் தொடங்கும் போலி அழைப்புகளைக் கண்டறிவது எப்படி"
+          "போனை ஆன் செய்து பாதுகாப்பான பின் மூலம் திரை பூட்டைத் திறப்பது",
+          "பச்சை போன் ஐகானைத் தொட்டு மகன்/மகளுக்கு அழைப்பது",
+          "தட்டச்சு செய்யாமல் வாட்ஸ்அப்பில் குரல் செய்தி அனுப்புவது",
+          "போலி லாட்டரி அல்லது பரிசு செய்திகளைக் கண்டறிந்து அழிப்பது"
         ],
         hi: [
-          "फोन चालू करना और स्क्रीन लॉक खोलना",
+          "फोन चालू करना और सुरक्षित पिन से लॉक खोलना",
           "हरे फोन आइकन को दबाकर बेटा/बेटी को कॉल करना",
-          "बिना टाइप किए व्हाट्सएप पर वॉइस नोट (बोलकर) भेजना",
-          "हिंदी में बोलकर समाचार और जानकारी सुनना",
-          "+92 से शुरू होने वाली फर्जी विदेशी मिस्ड कॉलों की पहचान करना"
+          "बिना टाइप किए वॉट्सऐप पर बोलकर वॉइस नोट भेजना",
+          "नकली लॉटरी या इनाम वाले मैसेज पहचानकर डिलीट करना"
         ]
       },
       parent: {
         en: [
-          "How to check bank balance safely with UPI PIN",
-          "How to never share 6-digit OTP with anyone",
-          "How to view PM-Kisan installment status on phone",
-          "How to carry Aadhaar & Ration card in DigiLocker",
-          "How to stop dangerous health rumors on WhatsApp groups"
+          "Check bank balance safely with UPI PIN",
+          "Never share 6-digit OTP on any phone call",
+          "Check links for .gov.in before tapping",
+          "Stop frightening rumors marked 'Forwarded Many Times'"
         ],
         ta: [
-          "UPI PIN மூலம் வங்கி இருப்புத் தொகையை பாதுகாப்பாக சரிபார்ப்பது எப்படி",
-          "6-இலக்க OTP-ஐ ஒருபோதும் யாரிடமும் பகிரக்கூடாது",
-          "போனில் PM-கிசான் தவணை நிலையை பார்ப்பது எப்படி",
-          "டிஜிலாக்கரில் ஆதார் & ரேஷன் கார்டை வைத்திருப்பது எப்படி",
-          "வாட்ஸ்அப் குழுக்களில் ஆபத்தான மருத்துவ வதந்திகளைப் பரப்புவதை நிறுத்துவது எப்படி"
+          "UPI PIN மூலம் வங்கி இருப்புத் தொகையை பாதுகாப்பாக சரிபார்ப்பது",
+          "6-இலக்க OTP-ஐ யாரிடமும் போனில் சொல்லாமல் இருப்பது",
+          "லிங்க் தொடும் முன் .gov.in உள்ளதா எனப் பார்ப்பது",
+          "'பலமுறை பகிரப்பட்டது' என வரும் வதந்திகளைப் பகிராமல் நிறுத்துவது"
         ],
         hi: [
           "UPI PIN के साथ सुरक्षित बैंक बैलेंस चेक करना",
-          "6-अंकों का OTP किसी के साथ कभी भी साझा न करना",
-          "फोन पर पीएम-किसान किस्त की स्थिति देखना",
-          "डिजिलॉकर में आधार और राशन कार्ड सुरक्षित रखना",
-          "व्हाट्सएप ग्रुपों पर फर्जी अफवाहों को आगे न बढ़ाना"
+          "किसी भी फोन कॉल पर 6 अंकों का OTP न बताना",
+          "लिंक खोलने से पहले .gov.in की जांच करना",
+          "'कई बार फॉरवर्ड' वाली अफवाहों को आगे न बढ़ाना"
         ]
       },
       child: {
         en: [
-          "How to use phone for educational video lessons safely",
-          "Never sharing family photos or school details with strangers",
-          "Never buying game coins or downloading unknown APK games",
-          "Limiting screen time to protect young eyes"
+          "Install apps only from official Play Store",
+          "Never download unknown .apk files from messages",
+          "Never share family photos or phone contacts with strangers",
+          "Check app permissions before tapping Allow"
         ],
         ta: [
-          "கல்வி வீடியோ பாடங்களுக்கு போனை பாதுகாப்பாகப் பயன்படுத்துவது எப்படி",
-          "தெரியாதவர்களுடன் குடும்பப் புகைப்படங்களையோ பள்ளி விவரங்களையோ பகிரக்கூடாது",
-          "விளையாட்டு காசுகள் வாங்குவதையோ தெரியாத கேம்களை பதிவிறக்குவதையோ தவிர்க்கவும்",
-          "கண் நலனைப் பாதுகாக்க போன் பயன்பாட்டு நேரத்தைக் கட்டுப்படுத்துவது"
+          "Play Store-லிருந்து மட்டுமே பாதுகாப்பான செயலிகளை நிறுவுவது",
+          "செய்திகளில் வரும் தெரியாத .apk கோப்புகளைப் பதிவிறக்காமல் இருப்பது",
+          "தெரியாதவர்களுடன் குடும்பப் புகைப்படங்களைப் பகிராமல் இருப்பது",
+          "செயலி அனுமதிகளை (Permissions) சரிபார்த்து ஏற்பது"
         ],
         hi: [
-          "शैक्षणिक वीडियो और पढ़ाई के लिए सुरक्षित फोन का उपयोग",
-          "अजनबियों के साथ कभी भी पारिवारिक फोटो या स्कूल की जानकारी साझा न करना",
-          "गेम कॉइन न खरीदना और अज्ञात गेम ऐप डाउनलोड न करना",
-          "आंखों की सुरक्षा के लिए स्क्रीन समय सीमित रखना"
+          "सिर्फ ऑफिशियल प्ले स्टोर से ही सुरक्षित ऐप डालना",
+          "मैसेज में आई अनजान .apk फाइल कभी न खोलना",
+          "अजनबियों के साथ परिवार की फोटो या नंबर साझा न करना",
+          "ऐप को अनुमति (Permissions) देने से पहले जांचना"
         ]
       },
       farmer: {
         en: [
-          "Checking rain probability before spraying chemical pesticides",
-          "Checking mandi market crop rates on e-NAM before selling",
-          "Calling toll-free Kisan Call Center (1800-180-1551)",
-          "Checking blue certified tag on crop seed bags"
+          "Take sharp close-up photos of sick crop leaves in good light",
+          "Avoid tapping fake 'Kisan bonus' .apk or .xyz links",
+          "Use Maps voice directions to reach nearby town market",
+          "Call back family directly if a stranger claims an emergency"
         ],
         ta: [
-          "பூச்சிக்கொல்லி தெளிப்பதற்கு முன் மழை பெய்யும் வாய்ப்பை சரிபார்த்தல்",
-          "பயிர்களை விற்பனை செய்வதற்கு முன் e-NAM-ல் மண்டி சந்தை விலைகளை சரிபார்த்தல்",
-          "கட்டணமில்லா கிசான் கால் சென்டரை (1800-180-1551) அழைப்பது",
-          "பயிர் விதை பைகளில் நீல நிற சான்றளிக்கப்பட்ட முத்திரையை சரிபார்த்தல்"
+          "நல்ல வெளிச்சத்தில் பாதிக்கப்பட்ட பயிர் இலையைத் தெளிவாகப் படம் பிடிப்பது",
+          "போலி 'விவசாயி போனஸ்' .apk அல்லது .xyz லிங்குகளைத் தொடாமல் இருப்பது",
+          "அருகிலுள்ள சந்தைக்கு செல்ல Maps குரல் வழியைப் பயன்படுத்துவது",
+          "அவசரம் என்று தெரியாதவர் அழைத்தால் குடும்ப எண்ணை நேரடியாக அழைத்து உறுதி செய்வது"
         ],
         hi: [
-          "कीटनाशक छिड़कने से पहले बारिश की संभावना की जांच करना",
-          "फसल बेचने से पहले ई-नाम (e-NAM) पर मंडी भाव चेक करना",
-          "टोल-फ्री किसान कॉल सेंटर (1800-180-1551) पर सलाह लेना",
-          "बीज की बोरी पर नीला प्रमाणित टैग अवश्य देखना"
+          "अच्छी रोशनी में बीमार पत्ती की पास से साफ फोटो खींचना",
+          "नकली 'किसान बोनस' .apk या .xyz लिंक से बचना",
+          "पास के बाजार जाने के लिए मैप्स की आवाज वाले रास्ते का उपयोग करना",
+          "किसी अनजान के इमरजेंसी कॉल पर सीधे परिवार के नंबर पर बात करना"
         ]
       },
       shopkeeper: {
         en: [
-          "Placing QR code stand at counter and testing soundbox",
-          "Verifying money arrived in bank SMS before giving goods",
-          "Recording credit (udhar) on a digital mobile khata",
-          "Sending friendly payment reminder on WhatsApp"
+          "Verify payment arrived in your own bank SMS or soundbox",
+          "Never trust a customer's screenshot alone when rushed",
+          "Record credit (udhar) entries in a digital khata",
+          "Decline fake UPI collect requests asking for PIN to receive"
         ],
         ta: [
-          "கவுண்டரில் QR குறியீடு ஸ்டாண்டை வைத்து சவுண்ட்பாக்ஸை சோதித்தல்",
-          "பொருட்களை கொடுக்கும் முன் வங்கி SMS-ல் பணம் வந்துள்ளதை உறுதி செய்தல்",
-          "மொபைல் டிஜிட்டல் கணக்கு புத்தகத்தில் கடன் (உதார்) வரவு-செலவு பதிவிடுதல்",
-          "வாட்ஸ்அப்பில் வாடிக்கையாளருக்கு மரியாதை கலந்த கட்டண நினைவூட்டல் அனுப்புதல்"
+          "உங்கள் வங்கி SMS அல்லது சவுண்ட்பாக்ஸில் பணம் வந்ததை உறுதி செய்வது",
+          "வாடிக்கையாளர் காட்டும் ஸ்கிரீன்ஷாட்டை மட்டும் நம்பாமல் இருப்பது",
+          "டிஜிட்டல் கணக்கு புத்தகத்தில் கடன் வரவு-செலவு பதிவிடுவது",
+          "பணம் பெற பின் கேட்கும் போலி UPI கோரிக்கையை மறுப்பது"
         ],
         hi: [
-          "दुकान काउंटर पर क्यूआर कोड स्टैंड रखना और साउंडबॉक्स चेक करना",
-          "सामान देने से पहले बैंक एसएमएस में पैसे आने की पुष्टि करना",
-          "मोबाइल डिजिटल खाता में दैनिक उधार व जमा दर्ज करना",
-          "व्हाट्सएप पर विनम्र भुगतान रिमाइंडर भेजना"
+          "अपने बैंक SMS या साउंडबॉक्स से पैसे आने की पुष्टि करना",
+          "जल्दबाजी दिखाने वाले ग्राहक के स्क्रीनशॉट पर आंख मूंदकर भरोसा न करना",
+          "डिजिटल खाता में दैनिक उधार व जमा दर्ज करना",
+          "पैसे लेने के लिए पिन मांगने वाली नकली यूपीआई रिक्वेस्ट मना करना"
         ]
       }
     };
 
     window.activeFamilyRole = window.activeFamilyRole || "grandparent";
-    const currentList = (checklists[window.activeFamilyRole] && (checklists[window.activeFamilyRole][lang] || checklists[window.activeFamilyRole].en)) || [];
+    const role = window.activeFamilyRole;
+    const currentList = (checklists[role] && (checklists[role][lang] || checklists[role].en)) || [];
+    const savedMap = getFamilyChecksMap();
+    const roleChecks = savedMap[role] || {};
 
     viewport.innerHTML = `
       <div class="checklist-container">
-        <h2 class="section-title">👨‍👩‍👧 ${window.t("familyTitle")}</h2>
-        <p style="color:var(--color-text-muted); font-size:1.15rem; margin-bottom:24px;">
+        <h2 class="section-title">${window.t("familyTitle")}</h2>
+        <p style="color:var(--color-text-muted); font-size:1.1rem; margin-bottom:8px;">
           ${window.t("familySubtitle")}
         </p>
+        <div style="font-size:0.85rem; font-weight:700; color:var(--color-secondary); margin-bottom:18px;">
+          💾 ${window.t("familySavedBadge")}
+        </div>
 
         <div class="family-roles-grid">
-          <button class="family-role-btn ${window.activeFamilyRole === 'grandparent' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('grandparent')">
+          <button class="family-role-btn ${role === 'grandparent' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('grandparent')">
             <span class="family-role-icon">👵</span>
             <span>${window.t("familyGrandparent")}</span>
           </button>
-          <button class="family-role-btn ${window.activeFamilyRole === 'parent' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('parent')">
+          <button class="family-role-btn ${role === 'parent' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('parent')">
             <span class="family-role-icon">👨</span>
             <span>${window.t("familyParent")}</span>
           </button>
-          <button class="family-role-btn ${window.activeFamilyRole === 'child' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('child')">
+          <button class="family-role-btn ${role === 'child' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('child')">
             <span class="family-role-icon">👧</span>
             <span>${window.t("familyChild")}</span>
           </button>
-          <button class="family-role-btn ${window.activeFamilyRole === 'farmer' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('farmer')">
+          <button class="family-role-btn ${role === 'farmer' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('farmer')">
             <span class="family-role-icon">👨‍🌾</span>
             <span>${window.t("familyFarmer")}</span>
           </button>
-          <button class="family-role-btn ${window.activeFamilyRole === 'shopkeeper' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('shopkeeper')">
+          <button class="family-role-btn ${role === 'shopkeeper' ? 'active' : ''}" onclick="GramaRouter.selectFamilyRole('shopkeeper')">
             <span class="family-role-icon">🏪</span>
             <span>${window.t("familyShopkeeper")}</span>
           </button>
@@ -826,7 +899,7 @@ window.GramaRouter = (function() {
           <div id="family-checklist-items">
             ${currentList.map((item, i) => `
               <label class="checklist-item">
-                <input type="checkbox" class="checklist-checkbox" id="chk-${i}">
+                <input type="checkbox" class="checklist-checkbox" id="chk-${role}-${i}" ${roleChecks[i] ? "checked" : ""} onchange="GramaRouter.toggleFamilyCheck('${role}', ${i}, this.checked)">
                 <span>${item}</span>
               </label>
             `).join("")}
@@ -852,10 +925,12 @@ window.GramaRouter = (function() {
   // =========================================================================
   function renderProgressScreen(viewport) {
     const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
-    const completedList = window.GramaProgress ? window.GramaProgress.getLocalProgressList() : [];
+    const completedList = window.GramaProgress
+      ? (window.GramaProgress.getActiveCompletedList ? window.GramaProgress.getActiveCompletedList() : window.GramaProgress.getLocalProgressList())
+      : [];
     const allLessons = window.LESSONS_DATA || [];
-    const confScore = localStorage.getItem("grama_confidence_score") || "0";
-    const levelKey = localStorage.getItem("grama_user_level") || "levelBeginner";
+    const confScore = localStorage.getItem(getScopedKey("grama_confidence_score")) || "0";
+    const levelKey = localStorage.getItem(getScopedKey("grama_user_level")) || "levelBeginner";
     const badges = window.GramaProgress ? window.GramaProgress.BADGES : [];
     const unlockedBadges = window.GramaProgress ? window.GramaProgress.getUnlockedBadges() : [];
 
@@ -984,6 +1059,12 @@ window.GramaRouter = (function() {
           </label>
         </div>
 
+        <!-- About / Icon Attribution -->
+        <div style="margin-top:24px; padding:14px 16px; border-radius:var(--radius-md); background:var(--color-bg); border:1px solid var(--color-border);">
+          <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">ℹ️ ${window.t("iconDisclaimerTitle")}</div>
+          <div style="font-size:0.9rem; color:var(--color-text-muted);">${window.t("iconDisclaimerText")}</div>
+        </div>
+
         <!-- Install PWA Button -->
         <div style="margin-top:30px; padding-top:20px; border-top:1px solid var(--color-border); text-align:center;">
           <button id="pwa-install-btn" class="btn-primary" style="font-size:1.2rem; padding:16px 32px;" onclick="triggerPWAInstall()">
@@ -1076,7 +1157,10 @@ window.GramaRouter = (function() {
     runScamAnalysis,
     loadScamPreset,
     openDoctorIssue,
+    doctorYesSolved,
+    doctorNoNext,
     selectFamilyRole,
+    toggleFamilyCheck,
     toggleAccessibility,
     toggleVoiceGuidance,
     scrollCategoryNav,

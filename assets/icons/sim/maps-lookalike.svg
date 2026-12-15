@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Illustrative maps look-alike (not brand-affiliated) -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#E2E8F0"/>
+  <path d="M4 20l22-16h34v18L18 60H4V20z" fill="#34A853" opacity="0.25"/>
+  <path d="M12 52L46 18" stroke="#1A73E8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M38 11c-5.5 0-10 4.4-10 9.9 0 7.4 10 18.1 10 18.1s10-10.7 10-18.1c0-5.5-4.5-9.9-10-9.9z" fill="#EA4335"/>
+  <circle cx="38" cy="20.5" r="3.8" fill="#FFFFFF"/>
+</svg>

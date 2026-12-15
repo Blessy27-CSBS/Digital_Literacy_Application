@@ -46,9 +46,9 @@ window.GramaDoctor = (function() {
           },
           visual: "💳",
           instruction: {
-            en: "Dial *121# (Airtel) or open MyJio/Vi app to see if your 1.5GB daily data limit was fully used up by videos today.",
-            ta: "*121# டயல் செய்து உங்கள் தினசரி 1.5GB டேட்டா தீர்ந்துவிட்டதா என சரிபார்க்கவும்.",
-            hi: "जांचें कि क्या आज का 1.5GB डेटा वीडियो देखने में पहले ही खत्म हो गया है।"
+            en: "Check your telecom operator app or balance SMS to see if your daily mobile data pack has run out for today.",
+            ta: "உங்கள் சிம் நிறுவன செயலி அல்லது பேலன்ஸ் SMS மூலம் இன்றைய டேட்டா தீர்ந்துவிட்டதா என சரிபார்க்கவும்.",
+            hi: "अपने सिम के ऐप या बैलेंस मैसेज से जांचें कि आज का मोबाइल डेटा खत्म तो नहीं हो गया है।"
           }
         }
       ]

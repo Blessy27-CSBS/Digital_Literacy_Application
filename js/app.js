@@ -119,12 +119,11 @@ function showOnboardingModal() {
       <div style="margin-bottom:24px;">
         <label style="font-weight:800; display:block; margin-bottom:8px;">${window.t("chooseInterestsPrompt")}</label>
         <div class="interests-selection-grid">
-          <button class="interest-btn" onclick="toggleInterest(this, 'smartphone')">📱 ${window.t("cat_smartphone")}</button>
+          <button class="interest-btn" onclick="toggleInterest(this, 'phone_internet')">📱 ${window.t("cat_phone_internet")}</button>
           <button class="interest-btn" onclick="toggleInterest(this, 'payments')">💳 ${window.t("cat_payments")}</button>
           <button class="interest-btn" onclick="toggleInterest(this, 'safety')">🛡️ ${window.t("cat_safety")}</button>
-          <button class="interest-btn" onclick="toggleInterest(this, 'farmer')">🌾 ${window.t("cat_farmer")}</button>
+          <button class="interest-btn" onclick="toggleInterest(this, 'daily_life')">💬 ${window.t("cat_daily_life")}</button>
           <button class="interest-btn" onclick="toggleInterest(this, 'business')">🏪 ${window.t("cat_business")}</button>
-          <button class="interest-btn" onclick="toggleInterest(this, 'government')">🏛️ ${window.t("cat_government")}</button>
         </div>
       </div>
 
@@ -149,7 +148,7 @@ window.selectOnboardingLang = function(lang, btn) {
   showOnboardingModal();
 };
 
-window.selectedInterests = ["smartphone", "payments"];
+window.selectedInterests = ["phone_internet", "payments"];
 window.toggleInterest = function(btn, interestId) {
   btn.classList.toggle("selected");
   if (window.selectedInterests.includes(interestId)) {

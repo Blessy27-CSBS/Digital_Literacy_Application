@@ -19,9 +19,9 @@ window.GramaVoice = (function() {
       en: "Welcome to GramaGuide, your rural digital literacy companion. Learn smartphone basics, safe UPI payments, and cyber safety step-by-step. Tap any category below to begin."
     },
     learn: {
-      ta: "திறன்கள் கற்றல் பகுதி. இங்கு 51 எளிய பாடங்கள் உள்ளன. ஸ்மார்ட்போன், இணையம், அரசு சேவைகள், அல்லது விவசாயக் கருவிகளைத் தேர்வு செய்து கற்கலாம்.",
-      hi: "कौशल सीखें। यहाँ 51 व्यावहारिक डिजिटल पाठ हैं। अपनी पसंदीदा श्रेणी चुनें और नए कौशल सीखें।",
-      en: "Explore 51 practical digital skills. Choose any category to master phone basics, payments, government portals, or smart farming tools."
+      ta: "திறன்கள் கற்றல் பகுதி. போன், கட்டணம், பாதுகாப்பு, அன்றாடப் பயன்பாடு மற்றும் கடை வணிகப் பாடங்களைத் தேர்வு செய்து கற்கலாம்.",
+      hi: "कौशल सीखें। फोन, भुगतान, सुरक्षा, रोजमर्रा के काम और दुकान से जुड़े पाठ चुनकर सीखें।",
+      en: "Learn practical digital skills step by step. Choose any category to practice phone basics, safe payments, scam protection, daily life, or shop tools."
     },
     practice: {
       ta: "நேரடி மாதிரி பயிற்சி மையம். போன் அழைப்பு, இருநூற்று ஐம்பது ரூபாய் யுபிஐ கட்டணம், மற்றும் கேமரா எடுப்பதை உண்மையான பண இழப்பின்றி மாதிரி முறையில் பயிற்சி செய்யுங்கள்.",
@@ -524,6 +524,7 @@ window.GramaVoice = (function() {
 
   function handleVoiceCommand(query) {
     const q = query.toLowerCase();
+    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
 
     // Check for Scams
     if (q.includes("scam") || q.includes("fraud") || q.includes("safe") || q.includes("மோசடி") || q.includes("பாதுகாப்ப") || q.includes("फ्रॉड") || q.includes("धोखा")) {
@@ -546,10 +547,10 @@ window.GramaVoice = (function() {
       return;
     }
 
-    // Check for Farmer
-    if (q.includes("farm") || q.includes("weather") || q.includes("rain") || q.includes("மழை") || q.includes("விவசாயம்") || q.includes("किसान") || q.includes("बारिश") || q.includes("मौसम")) {
-      speakText("Opening Farmer weather guide.");
-      window.location.hash = "#lesson/l_farm_1";
+    // Check for Farmer / Crop Photo
+    if (q.includes("farm") || q.includes("crop") || q.includes("பயிர்") || q.includes("விவசாயம்") || q.includes("किसान") || q.includes("फसल")) {
+      speakText(lang === "ta" ? "பயிர் புகைப்படப் பாடத்தைத் திறக்கிறேன்." : (lang === "hi" ? "फसल की फोटो वाला पाठ खोल रहे हैं।" : "Opening crop photo lesson."));
+      window.location.hash = "#lesson/l_farm_3";
       return;
     }
 
