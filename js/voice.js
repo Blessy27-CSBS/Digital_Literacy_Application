@@ -1,22 +1,42 @@
 // GramaGuide — Voice-First Interaction Controller
-// Automatic Voice Assistant for all website contents
-// Web Speech Synthesis (Text-to-Speech) & Web Speech Recognition (Voice Query Assistant)
+// Offline multilingual intent matching, TTS voice availability detection with on-screen text fallback,
+// and microphone unavailable/offline text-input fallback.
 
-window.GramaVoice = (function() {
-  const synth = window.speechSynthesis;
+window.GramaVoice = (function () {
+  const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
   let currentUtterance = null;
   let recognition = null;
   let isListening = false;
   let hasUserInteracted = false;
   let pendingAutoplayText = null;
-  let currentActiveHash = "#home";
+  let voicesChecked = false;
+  let ttsNoticeDismissedForLang = {};
+
+  function getLang() {
+    return window.currentLang || localStorage.getItem("grama_lang") || "en";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function locText(obj, langOverride) {
+    if (!obj) return "";
+    if (typeof obj === "string") return obj;
+    const lang = langOverride || getLang();
+    return obj[lang] || obj.en || "";
+  }
 
   // Spoken narrative guides for each screen in English, தமிழ் (Tamil), and हिन्दी (Hindi)
   const SCREEN_NARRATIVES = {
     home: {
-      ta: "வணக்கம்! கிராம கைடு டிஜிட்டல் வழிகாட்டிக்கு நல்வரவு. ஸ்மார்ட்போன் அடிப்படைகள், யுபிஐ கட்டணங்கள், மற்றும் ஆன்லைன் பாதுகாப்பு ஆகியவற்றை எளிய படங்களுடன் இங்குக் கற்கலாம். கீழே உள்ள ஏதேனும் ஒரு பிரிவைத் தொட்டுத் தொடங்குங்கள்.",
-      hi: "नमस्ते! ग्रामगाइड डिजिटल साथी में आपका स्वागत है। स्मार्टफोन, सुरक्षित यूपीआई भुगतान और साइबर सुरक्षा आसानी से सीखें। शुरू करने के लिए किसी भी विषय पर टैप करें।",
-      en: "Welcome to GramaGuide, your rural digital literacy companion. Learn smartphone basics, safe UPI payments, and cyber safety step-by-step. Tap any category below to begin."
+      ta: "வணக்கம்! கிராம கைடு டிஜிட்டல் வழிகாட்டிக்கு நல்வரவு. ஸ்மார்ட்போன் அடிப்படைகள், யுபிஐ கட்டணங்கள், மற்றும் ஆன்லைன் பாதுகாப்பு ஆகியவற்றை எளிய படங்களுடன் இங்குக் கற்கலாம்.",
+      hi: "नमस्ते! ग्रामगाइड डिजिटल साथी में आपका स्वागत है। स्मार्टफोन, सुरक्षित यूपीआई भुगतान और साइबर सुरक्षा आसानी से सीखें।",
+      en: "Welcome to GramaGuide, your rural digital literacy companion. Learn smartphone basics, safe UPI payments, and cyber safety step-by-step."
     },
     learn: {
       ta: "திறன்கள் கற்றல் பகுதி. போன், கட்டணம், பாதுகாப்பு, அன்றாடப் பயன்பாடு மற்றும் கடை வணிகப் பாடங்களைத் தேர்வு செய்து கற்கலாம்.",
@@ -24,34 +44,34 @@ window.GramaVoice = (function() {
       en: "Learn practical digital skills step by step. Choose any category to practice phone basics, safe payments, scam protection, daily life, or shop tools."
     },
     practice: {
-      ta: "நேரடி மாதிரி பயிற்சி மையம். போன் அழைப்பு, இருநூற்று ஐம்பது ரூபாய் யுபிஐ கட்டணம், மற்றும் கேமரா எடுப்பதை உண்மையான பண இழப்பின்றி மாதிரி முறையில் பயிற்சி செய்யுங்கள்.",
-      hi: "प्रैक्टिस हब। फोन कॉल, सुरक्षित यूपीआई भुगतान और कैमरा फोकस का बिना किसी जोखिम के अभ्यास करें।",
-      en: "Hands-on practice hub. Practice dialing numbers, making a safe 250 rupee UPI payment to Ravi Store, and capturing photos in safe simulated sandboxes."
+      ta: "நேரடி மாதிரி பயிற்சி மையம். உண்மையான பண இழப்பின்றி மாதிரி முறையில் பயிற்சி செய்யுங்கள்.",
+      hi: "प्रैक्टिस हब। बिना किसी जोखिम के सुरक्षित अभ्यास और क्विज करें।",
+      en: "Hands-on practice hub. Practice key digital skills and quizzes safely."
     },
     scam: {
-      ta: "மோசடி கண்டறியும் கருவி. சந்தேகத்திற்குரிய எஸ்எம்எஸ் அல்லது வாட்ஸ்அப் செய்தியை இங்கு ஒட்டி, அதில் உள்ள எச்சரிக்கை அறிகுறிகளை உடனடியாக சரிபார்க்கலாம்.",
-      hi: "संदिग्ध संदेश जांचें। किसी भी लॉटरी या फर्जी बैंक संदेश को यहाँ पेस्ट करें और धोखाधड़ी के संकेतों की तुरंत जांच करें।",
-      en: "Scam detector. Paste any suspicious SMS or WhatsApp message here to analyze fraud signals and warning signs."
+      ta: "மோசடி கண்டறியும் கருவி. சந்தேகத்திற்குரிய எஸ்எம்எஸ் அல்லது வாட்ஸ்அப் செய்தியை இங்கு ஒட்டி சரிபார்க்கலாம்.",
+      hi: "संदिग्ध संदेश जांचें। किसी भी संदिग्ध SMS या वॉट्सऐप संदेश को यहाँ पेस्ट करके जांचें।",
+      en: "Scam detector. Paste any suspicious SMS or WhatsApp message here to analyze warning signs."
     },
     doctor: {
-      ta: "போன் டாக்டர் வழிகாட்டி. பேட்டரி விரைவில் குறைவது, இணையம் வேலை செய்யாதது, அல்லது போன் மெதுவாக இயங்குவது போன்ற சிக்கல்களுக்கு எளிய தீர்வுகளைப் பெறுங்கள்.",
-      hi: "फ़ोन डॉक्टर। बैटरी जल्दी खत्म होना, इंटरनेट न चलना या फ़ोन हैंग होने जैसी समस्याओं के आसान चरण-दर-चरण समाधान पाएं।",
-      en: "Phone doctor troubleshooter. Select your phone problem for step-by-step easy visual solutions."
+      ta: "போன் டாக்டர் வழிகாட்டி. பேட்டரி, இணையம், அல்லது போன் மெதுவாக இயங்கும் சிக்கல்களுக்கு எளிய தீர்வுகளைப் பெறுங்கள்.",
+      hi: "फ़ोन डॉक्टर। बैटरी, इंटरनेट या फ़ोन हैंग होने जैसी समस्याओं के आसान समाधान पाएं।",
+      en: "Phone doctor troubleshooter. Answer simple yes or no questions for step-by-step solutions."
     },
     family: {
-      ta: "குடும்பத்திற்கு கற்பிக்கும் பகுதி. தாத்தா பாட்டி, பெற்றோர், அல்லது குழந்தைகளுக்கு போன் பயன்படுத்தக் கற்றுக்கொடுக்க எளிய சரிபார்ப்புப் பட்டியலைப் பின்பற்றுங்கள்.",
-      hi: "परिवार को सिखाएं। दादा-दादी, माता-पिता या बच्चों को डिजिटल दुनिया से जोड़ने के लिए आसान चेकलिस्ट अपनाएं।",
-      en: "Teach your family. Follow simple checklists to empower your grandparents, parents, or children with digital skills."
+      ta: "குடும்பத்திற்கு கற்பிக்கும் பகுதி. தாத்தா பாட்டி, பெற்றோர், அல்லது குழந்தைகளுக்கு போன் கற்றுக்கொடுக்க எளிய பட்டியல் உள்ளது.",
+      hi: "परिवार को सिखाएं। माता-पिता, दादा-दादी या बच्चों को सिखाने के लिए आसान चेकलिस्ट अपनाएं।",
+      en: "Teach your family. Follow simple checklists to help parents, grandparents, or children learn safely."
     },
     progress: {
-      ta: "உங்கள் முன்னேற்றம் மற்றும் பதக்கங்கள். இதுவரை முடித்த பாடங்கள், வினாடி வினா மதிப்பெண், மற்றும் உங்கள் டிஜிட்டல் நம்பிக்கை நிலையை இங்கு காணலாம்.",
-      hi: "आपकी प्रगति और पदक। अपने पूर्ण किए गए पाठ, क्विज स्कोर और डिजिटल आत्मविश्वास स्तर की जांच करें।",
-      en: "Learning progress and badges. Check your mastered lessons, quiz scores, and digital confidence level."
+      ta: "உங்கள் முன்னேற்றம் மற்றும் பதக்கங்கள். முடித்த பாடங்கள் மற்றும் மதிப்பெண்ணை இங்கு காணலாம்.",
+      hi: "आपकी प्रगति और पदक। अपने पूर्ण किए गए पाठ और क्विज स्कोर यहाँ देखें।",
+      en: "Learning progress and badges. Check your completed lessons, quiz scores, and digital confidence level."
     },
     settings: {
-      ta: "அமைப்புகள் மற்றும் அணுகல்தன்மை. தமிழ் மொழி, பெரிய எழுத்துக்கள், அதிக மாறுபட்ட வண்ணங்கள், மற்றும் தானியங்கி குரல் வழிகாட்டியை இயக்கலாம்.",
-      hi: "सेटिंग्स और सुगमता। भाषा, बड़े अक्षर, उच्च कंट्रास्ट और स्वचालित वॉइस गाइडेंस समायोजित करें।",
-      en: "Settings and accessibility. Adjust language, large text mode, high contrast, and automatic voice narration."
+      ta: "அமைப்புகள் மற்றும் அணுகல்தன்மை. மொழி, பெரிய எழுத்து, மற்றும் குரல் வழிகாட்டியை மாற்றலாம்.",
+      hi: "सेटिंग्स और सुगमता। भाषा, बड़े अक्षर और वॉइस गाइडेंस यहाँ बदलें।",
+      en: "Settings and accessibility. Adjust language, large text mode, high contrast, and voice narration."
     },
     more: {
       ta: "போன் டாக்டர், குடும்பத்திற்கு கற்பி, முன்னேற்றம் மற்றும் அமைப்புகள் ஆகியவற்றை இங்கிருந்து திறக்கலாம்.",
@@ -62,27 +82,151 @@ window.GramaVoice = (function() {
 
   // 1. Initialize Voice System & Assistant UI
   function initVoiceSystem() {
-    // Default to enabled if not set
     if (localStorage.getItem("grama_voice_guidance") === null) {
       localStorage.setItem("grama_voice_guidance", "true");
     }
 
-    // Initialize Speech Recognition if supported
     initSpeechRecognition();
-
-    // Render Floating Voice Companion Widget
+    initTtsVoiceWatcher();
     injectFloatingWidget();
-
-    // Handle browser autoplay policies on first user interaction
     setupAutoplayUnlock();
-
-    // Set up universal click-to-speak for interactive elements
     setupUniversalElementNarration();
 
-    // Initial greeting on load
     setTimeout(() => {
+      voicesChecked = true;
+      refreshTtsNotice();
       autoNarrateRoute(window.location.hash || "#home");
-    }, 400);
+    }, 650);
+  }
+
+  function initTtsVoiceWatcher() {
+    if (!synth) {
+      voicesChecked = true;
+      return;
+    }
+    try {
+      synth.getVoices();
+      if (typeof synth.addEventListener === "function") {
+        synth.addEventListener("voiceschanged", () => {
+          voicesChecked = true;
+          refreshTtsNotice();
+        });
+      } else if ("onvoiceschanged" in synth) {
+        synth.onvoiceschanged = () => {
+          voicesChecked = true;
+          refreshTtsNotice();
+        };
+      }
+    } catch (e) {
+      console.warn("[GramaVoice] TTS watcher init note:", e);
+    }
+  }
+
+  function getTtsStatus(langOverride) {
+    const lang = langOverride || getLang();
+    if (!synth) {
+      return { supported: false, voicesLoaded: true, hasLangVoice: false, lang, voiceCount: 0 };
+    }
+    let voices = [];
+    try {
+      voices = synth.getVoices() || [];
+    } catch (_) {
+      voices = [];
+    }
+    const prefix = String(lang).toLowerCase().slice(0, 2);
+    const hasLangVoice = voices.some((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+    return {
+      supported: true,
+      voicesLoaded: voicesChecked || voices.length > 0,
+      hasLangVoice,
+      lang,
+      voiceCount: voices.length
+    };
+  }
+
+  function refreshTtsNotice() {
+    const status = getTtsStatus();
+    const shouldWarn = status.voicesLoaded && !status.hasLangVoice && (status.lang === "ta" || status.lang === "hi" || !status.supported);
+
+    const existing = document.getElementById("voice-tts-missing-banner");
+    if (!shouldWarn || ttsNoticeDismissedForLang[status.lang]) {
+      if (existing) existing.remove();
+    } else {
+      const viewport = document.getElementById("main-router-viewport");
+      if (viewport) {
+        const html = `
+          <div id="voice-tts-missing-banner" class="voice-tts-banner" role="status" aria-live="polite">
+            <div class="voice-tts-banner-main">
+              <div class="voice-tts-banner-title">🔇 ${escapeHtml(window.t("voiceTtsMissingTitle"))}</div>
+              <p class="voice-tts-banner-body">${escapeHtml(window.t("voiceTtsMissingBody"))}</p>
+              <p class="voice-tts-banner-hint">⚙️ ${escapeHtml(window.t("voiceTtsAndroidHint"))}</p>
+            </div>
+            <button type="button" class="btn-secondary voice-banner-close-btn" aria-label="${escapeAttr(window.t("voiceCloseBtn"))}" onclick="GramaVoice.dismissTtsNotice()">
+              ✕ ${escapeHtml(window.t("voiceCloseBtn"))}
+            </button>
+          </div>
+        `;
+        if (existing) {
+          existing.outerHTML = html;
+        } else {
+          viewport.insertAdjacentHTML("afterbegin", html);
+        }
+      }
+    }
+
+    // Update Settings voice status box if currently rendered on #settings
+    const settingsStatusEl = document.getElementById("settings-tts-status-card");
+    if (settingsStatusEl) {
+      if (status.hasLangVoice) {
+        settingsStatusEl.className = "voice-tts-settings-card voice-tts-ok";
+        settingsStatusEl.innerHTML = `✅ ${escapeHtml(window.t("voiceTtsAvailableMsg"))}`;
+      } else {
+        settingsStatusEl.className = "voice-tts-settings-card voice-tts-warn";
+        settingsStatusEl.innerHTML = `
+          <div style="font-weight:800; margin-bottom:4px;">🔇 ${escapeHtml(window.t("voiceTtsMissingTitle"))}</div>
+          <div style="font-size:0.95rem; margin-bottom:6px;">${escapeHtml(window.t("voiceTtsMissingBody"))}</div>
+          <div style="font-size:0.9rem; font-weight:700;">⚙️ ${escapeHtml(window.t("voiceTtsAndroidHint"))}</div>
+        `;
+      }
+    }
+  }
+
+  function dismissTtsNotice() {
+    ttsNoticeDismissedForLang[getLang()] = true;
+    const el = document.getElementById("voice-tts-missing-banner");
+    if (el) el.remove();
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  function showOnScreenCaption(text) {
+    if (!text) return;
+    let box = document.getElementById("voice-caption-banner");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "voice-caption-banner";
+      box.className = "voice-caption-box";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    box.innerHTML = `
+      <div class="voice-caption-inner">
+        <div class="voice-caption-text">
+          <span class="voice-caption-label">${escapeHtml(window.t("voiceCaptionLabel"))}</span>
+          <strong>${escapeHtml(text)}</strong>
+        </div>
+        <button type="button" class="btn-secondary voice-caption-close" aria-label="${escapeAttr(window.t("voiceCloseBtn"))}" onclick="GramaVoice.hideOnScreenCaption()">✕</button>
+      </div>
+    `;
+    box.style.display = "block";
+  }
+
+  function hideOnScreenCaption() {
+    const box = document.getElementById("voice-caption-banner");
+    if (box) box.style.display = "none";
   }
 
   function initSpeechRecognition() {
@@ -98,27 +242,39 @@ window.GramaVoice = (function() {
       recognition.onstart = () => {
         isListening = true;
         updateMicButtonUI(true);
-        updateWidgetStatus("Listening... பேசுங்கள் / Speak now");
+        updateWidgetStatus(window.t("voiceListening"));
       };
 
       recognition.onend = () => {
         isListening = false;
         updateMicButtonUI(false);
+        setWidgetSpeakingState(false);
       };
 
       recognition.onerror = (event) => {
-        console.warn("[GramaVoice] Speech recognition error:", event.error);
+        console.warn("[GramaVoice] Speech recognition error:", event && event.error);
         isListening = false;
         updateMicButtonUI(false);
+        const errCode = event && event.error;
+        const reasonKey = (errCode === "network" || !navigator.onLine)
+          ? "voiceMicOfflineReason"
+          : "voiceMicDeniedReason";
+        openVoiceSearchPanel(reasonKey);
       };
 
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        console.log("[GramaVoice] User spoke:", transcript);
-        handleVoiceCommand(transcript);
+        const transcript = event.results && event.results[0] && event.results[0][0]
+          ? event.results[0][0].transcript
+          : "";
+        if (transcript) {
+          handleVoiceCommand(transcript);
+        } else {
+          openVoiceSearchPanel("voiceMicDeniedReason");
+        }
       };
     } catch (e) {
       console.warn("[GramaVoice] Speech recognition init error", e);
+      recognition = null;
     }
   }
 
@@ -136,28 +292,28 @@ window.GramaVoice = (function() {
     }
 
     widget.innerHTML = `
-      <div class="voice-assistant-avatar" onclick="GramaVoice.handleAvatarClick()" title="குரல் வழிகாட்டி / Voice Guide">
+      <div class="voice-assistant-avatar" onclick="GramaVoice.handleAvatarClick()" title="${escapeAttr(window.t("voiceWidgetTitle"))}">
         <span class="voice-avatar-icon">🗣️</span>
         <span class="voice-wave-dot"></span>
       </div>
       <div class="voice-status-info" onclick="GramaVoice.replayCurrentPage()">
-        <div class="voice-status-title" id="voice-widget-title">குரல் வழிகாட்டி • Voice Guide</div>
-        <div class="voice-status-text" id="voice-widget-status">கேட்க தட்டவும் / Tap to listen</div>
+        <div class="voice-status-title" id="voice-widget-title">${escapeHtml(window.t("voiceWidgetTitle"))}</div>
+        <div class="voice-status-text" id="voice-widget-status">${escapeHtml(window.t("voiceReadyStatus"))}</div>
       </div>
       <div class="voice-actions-group">
-        <button class="voice-ctrl-btn" id="voice-replay-btn" onclick="GramaVoice.replayCurrentPage()" title="மீண்டும் பேசு / Read Aloud">
+        <button type="button" class="voice-ctrl-btn" id="voice-replay-btn" aria-label="${escapeAttr(window.t("listenVoice"))}" onclick="GramaVoice.replayCurrentPage()" title="${escapeAttr(window.t("listenVoice"))}">
           🔁
         </button>
-        <button class="voice-ctrl-btn" id="voice-stop-btn" onclick="GramaVoice.stopSpeaking()" title="நிறுத்து / Stop Voice">
+        <button type="button" class="voice-ctrl-btn" id="voice-stop-btn" aria-label="${escapeAttr(window.t("voiceStop"))}" onclick="GramaVoice.stopSpeaking()" title="${escapeAttr(window.t("voiceStop"))}">
           ⏹️
         </button>
-        <button class="voice-ctrl-btn" id="voice-mic-btn" onclick="GramaVoice.toggleVoiceListening()" title="குரலில் கேள் / Voice Search">
+        <button type="button" class="voice-ctrl-btn" id="voice-mic-btn" aria-label="${escapeAttr(window.t("voiceMicSearchTitle"))}" onclick="GramaVoice.toggleVoiceListening()" title="${escapeAttr(window.t("voiceMicSearchTitle"))}">
           🎤
         </button>
-        <button class="voice-ctrl-btn" id="voice-mute-btn" onclick="GramaVoice.toggleMute()" title="முடக்கு / Mute Voice">
+        <button type="button" class="voice-ctrl-btn" id="voice-mute-btn" aria-label="${escapeAttr(window.t("voiceGuidanceToggle"))}" onclick="GramaVoice.toggleMute()" title="${escapeAttr(window.t("voiceGuidanceToggle"))}">
           ${isMuted ? "🔕" : "🔔"}
         </button>
-        <button class="voice-ctrl-btn voice-minimize-btn" id="voice-minimize-btn" onclick="GramaVoice.toggleWidgetMinimize()" title="சுருக்கு / Minimize">
+        <button type="button" class="voice-ctrl-btn voice-minimize-btn" id="voice-minimize-btn" aria-label="${escapeAttr(window.t("voiceCloseBtn"))}" onclick="GramaVoice.toggleWidgetMinimize()" title="${escapeAttr(window.t("voiceCloseBtn"))}">
           ➖
         </button>
       </div>
@@ -207,40 +363,47 @@ window.GramaVoice = (function() {
     window.addEventListener("keydown", unlockHandler, { once: true });
   }
 
-  // 3. Universal Speech Synthesis (Text-to-Speech)
+  // 3. Universal Speech Synthesis (Text-to-Speech) with on-screen fallback when TTS voice is absent
   function speakText(text, langOverride, onEndCallback) {
-    if (!synth) {
-      console.warn("[GramaVoice] Speech synthesis is not supported on this device.");
-      return;
-    }
-
-    if (!isVoiceGuidanceEnabled()) {
-      return;
-    }
-
+    if (!isVoiceGuidanceEnabled()) return;
     if (!text || typeof text !== "string") return;
 
-    // If browser hasn't registered a user interaction yet, modern browsers may block audio
+    const lang = langOverride || getLang();
+    const ttsStatus = getTtsStatus(lang);
+
+    // Always surface readable caption text when the device lacks a Tamil/Hindi/browser TTS voice
+    if (!ttsStatus.supported || (ttsStatus.voicesLoaded && !ttsStatus.hasLangVoice)) {
+      updateWidgetStatus(text.slice(0, 42) + (text.length > 42 ? "..." : ""));
+      if (lang === "ta" || lang === "hi" || !ttsStatus.supported) {
+        showOnScreenCaption(text);
+        refreshTtsNotice();
+      }
+      if (!ttsStatus.supported) return;
+    }
+
     if (!hasUserInteracted) {
       pendingAutoplayText = text;
-      updateWidgetStatus("தட்டவும்: " + text.slice(0, 30) + "...");
+      updateWidgetStatus(`${window.t("voiceTapHint")}: ${text.slice(0, 26)}...`);
     }
 
     stopSpeaking();
 
-    const lang = langOverride || window.currentLang || localStorage.getItem("grama_lang") || "en";
     let bcp47Lang = "en-IN";
     if (lang === "ta") bcp47Lang = "ta-IN";
     if (lang === "hi") bcp47Lang = "hi-IN";
 
     currentUtterance = new SpeechSynthesisUtterance(text);
     currentUtterance.lang = bcp47Lang;
-    currentUtterance.rate = 0.88; // Slightly slower pace for maximum rural clarity
+    currentUtterance.rate = 0.88;
     currentUtterance.pitch = 1.0;
 
-    // Select matched voice
-    const voices = synth.getVoices();
-    const matchingVoice = voices.find(v => v.lang.toLowerCase().startsWith(bcp47Lang.toLowerCase().slice(0, 2)));
+    let voices = [];
+    try {
+      voices = synth.getVoices() || [];
+    } catch (_) {
+      voices = [];
+    }
+    const matchingVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(bcp47Lang.toLowerCase().slice(0, 2)));
     if (matchingVoice) {
       currentUtterance.voice = matchingVoice;
     }
@@ -254,15 +417,16 @@ window.GramaVoice = (function() {
       if (onEndCallback) onEndCallback();
     };
 
-    currentUtterance.onerror = (e) => {
-      console.warn("[GramaVoice] Speech error:", e);
+    currentUtterance.onerror = () => {
       setWidgetSpeakingState(false);
+      showOnScreenCaption(text);
     };
 
     try {
       synth.speak(currentUtterance);
     } catch (err) {
       console.warn("[GramaVoice] Synthesis call error:", err);
+      showOnScreenCaption(text);
     }
   }
 
@@ -277,25 +441,21 @@ window.GramaVoice = (function() {
     const widget = document.getElementById("floating-voice-widget");
     const statusEl = document.getElementById("voice-widget-status");
     const titleEl = document.getElementById("voice-widget-title");
-    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
 
     if (widget) {
-      if (isSpeaking) {
-        widget.classList.add("speaking");
-      } else {
-        widget.classList.remove("speaking");
-      }
+      if (isSpeaking) widget.classList.add("speaking");
+      else widget.classList.remove("speaking");
     }
 
     if (titleEl) {
-      titleEl.textContent = (lang === "ta") ? "குரல் வழிகாட்டி" : ((lang === "hi") ? "ग्रामगाइड वॉइस" : "Voice Guide");
+      titleEl.textContent = window.t("voiceWidgetTitle");
     }
 
     if (statusEl) {
       if (isSpeaking && text) {
         statusEl.textContent = text.slice(0, 36) + (text.length > 36 ? "..." : "");
       } else {
-        statusEl.textContent = (lang === "ta") ? "தயாராக உள்ளது • தட்டவும்" : ((lang === "hi") ? "तैयार • सुनने के लिए टैप करें" : "Ready • Tap to listen");
+        statusEl.textContent = window.t("voiceReadyStatus");
       }
     }
   }
@@ -311,22 +471,20 @@ window.GramaVoice = (function() {
 
   // 4. Screen-Level Automatic Narration
   function autoNarrateRoute(hash) {
-    currentActiveHash = hash || "#home";
+    refreshTtsNotice();
     if (!isVoiceGuidanceEnabled()) return;
 
-    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+    const lang = getLang();
 
-    // If it's a specific lesson (#lesson/{id})
-    if (hash.startsWith("#lesson/")) {
+    if (hash && hash.startsWith("#lesson/")) {
       const lessonId = hash.replace("#lesson/", "");
-      const lesson = (window.LESSONS_DATA || []).find(l => l.id === lessonId);
+      const lesson = (window.LESSONS_DATA || []).find((l) => l.id === lessonId);
       if (lesson) {
         narrateLessonStep(lesson, 1, 0);
       }
       return;
     }
 
-    // Determine category / screen
     let routeKey = "home";
     if (hash.startsWith("#learn")) routeKey = "learn";
     else if (hash === "#practice") routeKey = "practice";
@@ -339,42 +497,36 @@ window.GramaVoice = (function() {
 
     const narrativeObj = SCREEN_NARRATIVES[routeKey] || SCREEN_NARRATIVES.home;
     const textToSpeak = narrativeObj[lang] || narrativeObj.en;
-
     speakText(textToSpeak, lang);
   }
 
-  // 5. Lesson Stage & Step Automatic Narration
+  // 5. Lesson Stage & Step Automatic Narration (100% localized)
   function narrateLessonStep(lesson, stage, stepIndex) {
     if (!isVoiceGuidanceEnabled() || !lesson) return;
 
-    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+    const lang = getLang();
     let textToSpeak = "";
 
-    // Stage 1: SEE
     if (stage === 1) {
-      const step = lesson.steps[stepIndex] || lesson.steps[0];
-      const stepTitle = step.title[lang] || step.title.en;
-      const stepDesc = step.desc[lang] || step.desc.en;
-      const stepLabel = (lang === "ta") ? `படி ${step.num}: ` : ((lang === "hi") ? `चरण ${step.num}: ` : `Step ${step.num}: `);
-      textToSpeak = `${stepLabel} ${stepTitle}. ${stepDesc}`;
-    }
-    // Stage 2: HEAR
-    else if (stage === 2) {
-      textToSpeak = lesson.voiceText[lang] || lesson.voiceText.en;
-    }
-    // Stage 3: TRY
-    else if (stage === 3) {
+      const step = (lesson.steps && (lesson.steps[stepIndex] || lesson.steps[0])) || null;
+      if (step) {
+        const stepTitle = locText(step.title, lang);
+        const stepDesc = locText(step.desc, lang);
+        const stepLabel = (lang === "ta") ? `படி ${step.num}:` : ((lang === "hi") ? `चरण ${step.num}:` : `Step ${step.num}:`);
+        textToSpeak = `${stepLabel} ${stepTitle}. ${stepDesc}`;
+      }
+    } else if (stage === 2) {
+      textToSpeak = locText(lesson.voiceText, lang);
+    } else if (stage === 3) {
       const simData = window.SIMULATIONS_DATA && window.SIMULATIONS_DATA[lesson.id];
       if (simData) {
         const initScreen = simData.screens && simData.screens[simData.initialScreen || "start"];
         const promptObj = (initScreen && initScreen.spokenPrompt) || simData.subtitle;
-        textToSpeak = (promptObj && (promptObj[lang] || promptObj.en)) || "";
+        textToSpeak = locText(promptObj, lang);
       } else {
-        textToSpeak = window.t ? window.t("simComingSoonDesc") : "Interactive simulator coming soon.";
+        textToSpeak = window.t("simComingSoonDesc");
       }
-    }
-    // Stage 4: COMPLETE
-    else if (stage === 4) {
+    } else if (stage === 4) {
       if (lang === "ta") {
         textToSpeak = "வாழ்த்துக்கள்! இந்த டிஜிட்டல் திறனை நீங்கள் வெற்றிகரமாகக் கற்றுக்கொண்டீர்கள்!";
       } else if (lang === "hi") {
@@ -390,12 +542,10 @@ window.GramaVoice = (function() {
   // 6. Universal Tap-to-Speak for Cards and Elements
   function setupUniversalElementNarration() {
     document.addEventListener("click", (event) => {
-      // Don't interrupt if user is pressing voice control buttons or inputs
-      if (event.target.closest("#floating-voice-widget, input, textarea, .lang-btn, .switch-toggle")) {
+      if (event.target.closest("#floating-voice-widget, #voice-fallback-modal, #voice-tts-missing-banner, #voice-caption-banner, input, textarea, .lang-btn, .switch-toggle")) {
         return;
       }
 
-      // Check for elements with data-speak attribute
       const speakEl = event.target.closest("[data-speak]");
       if (speakEl) {
         const customText = speakEl.getAttribute("data-speak");
@@ -405,7 +555,6 @@ window.GramaVoice = (function() {
         }
       }
 
-      // Read Daily Tip banner when clicked
       const tipBanner = event.target.closest(".tip-banner");
       if (tipBanner) {
         const textEl = tipBanner.querySelector(".tip-text");
@@ -415,7 +564,6 @@ window.GramaVoice = (function() {
         }
       }
 
-      // Read Category Card when clicked or tapped
       const catCard = event.target.closest(".cat-card");
       if (catCard && !event.target.closest("a, button")) {
         const h3 = catCard.querySelector("h3");
@@ -442,14 +590,11 @@ window.GramaVoice = (function() {
 
     const widget = document.getElementById("floating-voice-widget");
     const muteBtn = document.getElementById("voice-mute-btn");
-    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+    const lang = getLang();
 
     if (widget) {
-      if (newState) {
-        widget.classList.remove("muted");
-      } else {
-        widget.classList.add("muted");
-      }
+      if (newState) widget.classList.remove("muted");
+      else widget.classList.add("muted");
     }
 
     if (muteBtn) {
@@ -458,15 +603,21 @@ window.GramaVoice = (function() {
 
     if (newState) {
       const msg = (lang === "ta") ? "குரல் வழிகாட்டி இயக்கப்பட்டது." : ((lang === "hi") ? "वॉइस गाइडेंस चालू किया गया।" : "Voice guidance enabled.");
-      speakText(msg);
+      speakText(msg, lang);
     } else {
       stopSpeaking();
+      hideOnScreenCaption();
     }
   }
 
   // 9. Handle Language Changes with Spoken Feedback
   function onLanguageChanged(newLang) {
     hasUserInteracted = true;
+    refreshTtsNotice();
+    const titleEl = document.getElementById("voice-widget-title");
+    if (titleEl) titleEl.textContent = window.t("voiceWidgetTitle");
+    setWidgetSpeakingState(false);
+
     const langMsg = {
       ta: "மொழி தமிழுக்கு மாற்றப்பட்டது. கிராம கைடு குரல் வழிகாட்டி தயாராக உள்ளது.",
       hi: "भाषा हिंदी में बदल दी गई है। ग्रामगाइड वॉइस गाइड तैयार है।",
@@ -475,37 +626,38 @@ window.GramaVoice = (function() {
 
     const text = langMsg[newLang] || langMsg.en;
     speakText(text, newLang, () => {
-      // Immediately narrate the active page in the new language
       setTimeout(() => {
         autoNarrateRoute(window.location.hash || "#home");
-      }, 300);
+      }, 250);
     });
   }
 
-  // 10. Voice Assistant Query Trigger
+  // 10. Voice Assistant Mic + Unavailable / Offline Fallback Panel
   function toggleVoiceListening() {
     hasUserInteracted = true;
+
     if (!recognition) {
-      const lang = window.currentLang || "en";
-      const errMsg = (lang === "ta") ? "இந்த உலாவியில் மைக்ரோஃபோன் குரல் தேடல் ஆதரிக்கப்படவில்லை." : "Speech recognition is not supported in this browser.";
-      alert(errMsg);
+      openVoiceSearchPanel("voiceMicUnsupportedReason");
+      return;
+    }
+
+    if (navigator && navigator.onLine === false) {
+      openVoiceSearchPanel("voiceMicOfflineReason");
       return;
     }
 
     if (isListening) {
       recognition.stop();
-    } else {
-      const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
-      let recLang = "en-IN";
-      if (lang === "ta") recLang = "ta-IN";
-      if (lang === "hi") recLang = "hi-IN";
+      return;
+    }
 
-      recognition.lang = recLang;
-      try {
-        recognition.start();
-      } catch (err) {
-        console.warn("[GramaVoice] Recognition start error:", err);
-      }
+    const lang = getLang();
+    recognition.lang = lang === "ta" ? "ta-IN" : (lang === "hi" ? "hi-IN" : "en-IN");
+    try {
+      recognition.start();
+    } catch (err) {
+      console.warn("[GramaVoice] Recognition start error:", err);
+      openVoiceSearchPanel("voiceMicDeniedReason");
     }
   }
 
@@ -522,56 +674,151 @@ window.GramaVoice = (function() {
     }
   }
 
-  function handleVoiceCommand(query) {
-    const q = query.toLowerCase();
-    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+  function getStarterSuggestions() {
+    const tools = (window.VOICE_KEYWORDS_DATA && window.VOICE_KEYWORDS_DATA.VOICE_TOOL_ROUTES) || [];
+    const lessons = window.LESSONS_DATA || [];
+    const picks = [];
+    const scamTool = tools.find((t) => t.id === "tool_scam");
+    if (scamTool) picks.push({ icon: scamTool.icon, route: scamTool.route, title: scamTool.title });
+    const lPay = lessons.find((l) => l.id === "l_pay_3");
+    if (lPay) picks.push({ icon: lPay.icon, route: `#lesson/${lPay.id}`, title: lPay.title });
+    const lCall = lessons.find((l) => l.id === "l_phone_1");
+    if (lCall) picks.push({ icon: lCall.icon, route: `#lesson/${lCall.id}`, title: lCall.title });
+    return picks;
+  }
 
-    // Check for Scams
-    if (q.includes("scam") || q.includes("fraud") || q.includes("safe") || q.includes("மோசடி") || q.includes("பாதுகாப்ப") || q.includes("फ्रॉड") || q.includes("धोखा")) {
-      speakText("Opening Scam Detector.");
-      window.location.hash = "#scam-detector";
-      return;
+  function openVoiceSearchPanel(reasonKey, queryText = "", matchResult = null) {
+    closeVoiceSearchPanel();
+    const lang = getLang();
+
+    let heading = window.t("voiceMicSearchTitle");
+    let subtext = reasonKey ? window.t(reasonKey) : "";
+    let suggestionList = [];
+
+    if (matchResult && matchResult.status === "clarify") {
+      heading = window.t("voiceClarifyTitle");
+      suggestionList = matchResult.suggestions || [];
+    } else if (matchResult && matchResult.status === "none") {
+      heading = window.t("voiceNotUnderstoodTitle");
+      subtext = window.t("voiceNotUnderstoodSpoken");
+      suggestionList = getStarterSuggestions();
+    } else {
+      suggestionList = getStarterSuggestions();
     }
 
-    // Check for UPI / Payments
-    if (q.includes("upi") || q.includes("pay") || q.includes("money") || q.includes("பணம்") || q.includes("கட்டணம்") || q.includes("पैसे") || q.includes("भुगतान")) {
-      speakText("Opening UPI payments lesson.");
-      window.location.hash = "#lesson/l_pay_3";
-      return;
-    }
+    const modal = document.createElement("div");
+    modal.id = "voice-fallback-modal";
+    modal.className = "modal-backdrop";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "voice-modal-heading");
 
-    // Check for Phone Call
-    if (q.includes("call") || q.includes("phone") || q.includes("அழைப்பு") || q.includes("போன்") || q.includes("कॉल") || q.includes("फोन")) {
-      speakText("Opening phone call simulator.");
-      window.location.hash = "#lesson/l_phone_1";
-      return;
-    }
+    modal.innerHTML = `
+      <div class="modal-card voice-fallback-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+          <h2 id="voice-modal-heading" style="font-size:1.3rem; font-weight:900; margin:0; color:var(--color-text-main);">
+            🎙️ ${escapeHtml(heading)}
+          </h2>
+          <button type="button" class="btn-secondary voice-modal-close" aria-label="${escapeAttr(window.t("voiceCloseBtn"))}" onclick="GramaVoice.closeVoiceSearchPanel()">
+            ✕
+          </button>
+        </div>
 
-    // Check for Farmer / Crop Photo
-    if (q.includes("farm") || q.includes("crop") || q.includes("பயிர்") || q.includes("விவசாயம்") || q.includes("किसान") || q.includes("फसल")) {
-      speakText(lang === "ta" ? "பயிர் புகைப்படப் பாடத்தைத் திறக்கிறேன்." : (lang === "hi" ? "फसल की फोटो वाला पाठ खोल रहे हैं।" : "Opening crop photo lesson."));
-      window.location.hash = "#lesson/l_farm_3";
-      return;
-    }
+        ${queryText ? `<div class="voice-heard-chip">🗣️ "${escapeHtml(queryText)}"</div>` : ""}
 
-    // Check for Phone Doctor
-    if (q.includes("doctor") || q.includes("slow") || q.includes("battery") || q.includes("பழுது") || q.includes("டாக்டர்") || q.includes("समस्या") || q.includes("बैटरी")) {
-      speakText("Opening Phone Doctor.");
-      window.location.hash = "#phone-doctor";
-      return;
-    }
+        ${subtext ? `<p class="voice-fallback-reason">${escapeHtml(subtext)}</p>` : ""}
 
-    // Fallback: search query on home page
-    window.location.hash = "#home";
-    setTimeout(() => {
-      const searchInput = document.getElementById("search-input");
-      if (searchInput) {
-        searchInput.value = query;
-        if (window.GramaRouter && window.GramaRouter.handleSearch) {
-          window.GramaRouter.handleSearch(query);
+        <div class="voice-fallback-input-row">
+          <input type="text" id="voice-text-query" class="voice-text-query-input" aria-label="${escapeAttr(window.t("voiceMicSearchTitle"))}" placeholder="${escapeAttr(window.t("voiceTypePlaceholder"))}" value="${escapeAttr(queryText)}">
+          <button type="button" id="voice-text-submit-btn" class="btn-primary voice-fallback-go-btn" onclick="GramaVoice.submitFallbackQuery()">
+            ${escapeHtml(window.t("voiceSearchActionBtn"))}
+          </button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-weight:800; font-size:0.95rem; margin-bottom:8px; color:var(--color-text-muted);">
+            ${escapeHtml(matchResult ? window.t("voiceClarifyTitle") : window.t("voicePopularSuggestionsTitle"))}
+          </div>
+          <div class="voice-suggestions-list">
+            ${suggestionList.map((s) => {
+              const titleStr = locText(s.title, lang);
+              return `
+                <button type="button" class="btn-secondary voice-suggestion-btn" aria-label="${escapeAttr(titleStr)}" onclick="GramaVoice.pickVoiceSuggestion('${escapeAttr(s.route)}', '${escapeAttr(titleStr)}')">
+                  <span style="font-size:1.5rem; flex-shrink:0;">${escapeHtml(s.icon || "📚")}</span>
+                  <span style="font-weight:800; text-align:left;">${escapeHtml(titleStr)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const inputEl = document.getElementById("voice-text-query");
+    if (inputEl) {
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitFallbackQuery();
         }
-      }
-    }, 250);
+      });
+      setTimeout(() => {
+        try { inputEl.focus(); } catch (_) {}
+      }, 60);
+    }
+  }
+
+  function closeVoiceSearchPanel() {
+    const existing = document.getElementById("voice-fallback-modal");
+    if (existing) existing.remove();
+  }
+
+  function submitFallbackQuery() {
+    const inputEl = document.getElementById("voice-text-query");
+    const q = inputEl ? inputEl.value.trim() : "";
+    if (!q) return;
+    handleVoiceCommand(q);
+  }
+
+  function pickVoiceSuggestion(route, labelText) {
+    closeVoiceSearchPanel();
+    const lang = getLang();
+    if (labelText) {
+      speakText(`${window.t("voiceOpeningPrefix")} ${labelText}`, lang);
+    }
+    window.location.hash = route;
+  }
+
+  // 11. Offline Intent Matcher Command Handler
+  function handleVoiceCommand(query) {
+    const lang = getLang();
+    const matcher = window.GramaVoiceIntents && window.GramaVoiceIntents.matchVoiceIntent;
+    if (!matcher) {
+      openVoiceSearchPanel("voiceMicOfflineReason", query, { status: "none", suggestions: [] });
+      return { status: "none" };
+    }
+
+    const res = matcher(query, { lessons: window.LESSONS_DATA || [] });
+
+    if (res.status === "match" && res.best) {
+      closeVoiceSearchPanel();
+      const titleStr = locText(res.best.title, lang);
+      speakText(`${window.t("voiceOpeningPrefix")} ${titleStr}`, lang);
+      window.location.hash = res.best.route;
+      return res;
+    }
+
+    if (res.status === "clarify") {
+      speakText(window.t("voiceClarifySpoken"), lang);
+      openVoiceSearchPanel(null, query, res);
+      return res;
+    }
+
+    speakText(window.t("voiceNotUnderstoodSpoken"), lang);
+    openVoiceSearchPanel(null, query, res);
+    return res;
   }
 
   return {
@@ -584,6 +831,15 @@ window.GramaVoice = (function() {
     toggleMute,
     onLanguageChanged,
     toggleVoiceListening,
+    handleVoiceCommand,
+    openVoiceSearchPanel,
+    closeVoiceSearchPanel,
+    submitFallbackQuery,
+    pickVoiceSuggestion,
+    getTtsStatus,
+    refreshTtsNotice,
+    dismissTtsNotice,
+    hideOnScreenCaption,
     isVoiceGuidanceEnabled,
     handleAvatarClick,
     toggleWidgetMinimize

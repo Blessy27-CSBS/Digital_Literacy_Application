@@ -1137,6 +1137,9 @@ window.GramaRouter = (function() {
           </label>
         </div>
 
+        <!-- Phone Voice Availability Status -->
+        <div id="settings-tts-status-card" class="voice-tts-settings-card" role="status" aria-live="polite"></div>
+
         <!-- About / Icon Attribution -->
         <div style="margin-top:24px; padding:14px 16px; border-radius:var(--radius-md); background:var(--color-bg); border:1px solid var(--color-border);">
           <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">ℹ️ ${window.t("iconDisclaimerTitle")}</div>
@@ -1154,6 +1157,9 @@ window.GramaRouter = (function() {
         </div>
       </div>
     `;
+    if (window.GramaVoice && window.GramaVoice.refreshTtsNotice) {
+      window.GramaVoice.refreshTtsNotice();
+    }
   }
 
   // =========================================================================

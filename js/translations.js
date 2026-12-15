@@ -256,6 +256,30 @@ window.TRANSLATIONS = {
     installAppBtn: "📲 Install GramaGuide (PWA)",
     installInstructions: "Works offline like a native mobile app without taking storage!",
 
+    // Voice Assistant & Offline Intent Search
+    voiceWidgetTitle: "Voice Guide",
+    voiceReadyStatus: "Ready • Tap to listen",
+    voiceListening: "Listening... Speak now",
+    voiceOpeningPrefix: "Opening:",
+    voiceClarifyTitle: "Did you mean one of these?",
+    voiceClarifySpoken: "I found a few close topics. Please tap one big button on screen.",
+    voiceNotUnderstoodTitle: "Sorry, no lesson matched that",
+    voiceNotUnderstoodSpoken: "Sorry, I did not understand that. Tap one option below or type a simple word.",
+    voiceMicSearchTitle: "Ask by Voice or Typing",
+    voiceMicOfflineReason: "Voice mic needs internet or browser support on some phones — type a word below anytime, 100% offline!",
+    voiceMicUnsupportedReason: "Microphone voice search is unavailable on this browser — type a word below offline!",
+    voiceMicDeniedReason: "Microphone permission was blocked or no voice was heard — type a word below or allow mic access.",
+    voiceTypePlaceholder: "Type a word: UPI, QR, 1930, call, khata...",
+    voiceSearchActionBtn: "Find Lesson / Tool 🔍",
+    voiceTryMicAgainBtn: "Try Microphone Again 🎤",
+    voicePopularSuggestionsTitle: "Helpful Lessons & Tools:",
+    voiceTtsMissingTitle: "Voice Not Installed for This Language",
+    voiceTtsMissingBody: "Your phone does not have a voice installed for this language right now. All lessons still work completely using the large on-screen text!",
+    voiceTtsAndroidHint: "To add voice later: Phone Settings -> System / Accessibility -> Text-to-speech output -> Install voice data.",
+    voiceTtsAvailableMsg: "Voice playback is ready on this device for the active language.",
+    voiceCaptionLabel: "On-screen reading text:",
+    voiceCloseBtn: "Close",
+
     // Onboarding
     welcomeTitle: "Welcome to GramaGuide 👋",
     welcomeSubtitle: "Your companion to learn digital skills safely at your own pace.",
@@ -519,6 +543,30 @@ window.TRANSLATIONS = {
     installAppBtn: "📲 கிராம கைடு செயலியை நிறுவவும் (PWA)",
     installInstructions: "இணையம் இல்லாமலும் மொபைல் செயலி போல வேகமாக வேலை செய்யும்!",
 
+    // Voice Assistant & Offline Intent Search
+    voiceWidgetTitle: "குரல் வழிகாட்டி",
+    voiceReadyStatus: "தயார் • கேட்கத் தொடவும்",
+    voiceListening: "கேட்கிறேன்... இப்போது பேசுங்கள்",
+    voiceOpeningPrefix: "திறக்கிறேன்:",
+    voiceClarifyTitle: "இதில் எதைத் தேடுகிறீர்கள்?",
+    voiceClarifySpoken: "சில நெருக்கமான பாடங்கள் கிடைத்தன. திரையில் உள்ள பெரிய பொத்தானைத் தொடவும்.", // REVIEW-TA
+    voiceNotUnderstoodTitle: "மன்னிக்கவும், பொருத்தமான பாடம் கிடைக்கவில்லை",
+    voiceNotUnderstoodSpoken: "மன்னிக்கவும், புரியவில்லை. கீழே உள்ள பாடத்தைத் தொடவும் அல்லது ஒரு வார்த்தை தட்டச்சு செய்யவும்.", // REVIEW-TA
+    voiceMicSearchTitle: "குரல் அல்லது தட்டச்சு மூலம் கேளுங்கள்",
+    voiceMicOfflineReason: "சில போன்களில் மைக் வேலை செய்ய இணையம் அல்லது அனுமதி தேவை — கீழே எந்த வார்த்தையும் 100% ஆஃப்லைனில் தட்டச்சு செய்யலாம்!", // REVIEW-TA
+    voiceMicUnsupportedReason: "இந்த உலாவியில் மைக் குரல் தேடல் இல்லை — கீழே ஆஃப்லைனில் தட்டச்சு செய்யுங்கள்!", // REVIEW-TA
+    voiceMicDeniedReason: "மைக் அனுமதி மறுக்கப்பட்டது அல்லது சத்தம் கேட்கவில்லை — கீழே தட்டச்சு செய்து தேடலாம்.", // REVIEW-TA
+    voiceTypePlaceholder: "வார்த்தை தட்டச்சு செய்: UPI, QR, 1930, கால், காதா...",
+    voiceSearchActionBtn: "பாடம் / கருவி தேடு 🔍",
+    voiceTryMicAgainBtn: "மீண்டும் மைக்கில் பேசு 🎤",
+    voicePopularSuggestionsTitle: "பயனுள்ள பாடங்கள் & கருவிகள்:",
+    voiceTtsMissingTitle: "தமிழ் குரல் இந்த போனில் இல்லை", // REVIEW-TA
+    voiceTtsMissingBody: "உங்கள் போனில் இப்போது தமிழ் குரல் (TTS) இல்லை. கவலைப்படாதீர்கள் — பெரிய தமிழ் எழுத்துக்களுடன் அனைத்துப் பாடங்களையும் முழுமையாகப் படிக்கலாம்!", // REVIEW-TA
+    voiceTtsAndroidHint: "குரல் சேர்க்க: போன் Settings -> System / Accessibility -> Text-to-speech output -> தமிழ் குரல் பதிவிறக்கம் செய்யவும்.", // REVIEW-TA
+    voiceTtsAvailableMsg: "தமிழ் குரல் வாசிப்பு இந்த போனில் தயாராக உள்ளது.",
+    voiceCaptionLabel: "திரையில் படிக்கும் செய்தி:",
+    voiceCloseBtn: "மூடு",
+
     // Onboarding
     welcomeTitle: "கிராம கைடு செயலிற்கு நல்வரவு 👋",
     welcomeSubtitle: "டிஜிட்டல் திறன்களை உங்கள் சொந்த வேகத்தில் எளிதாகக் கற்றுக்கொள்ளுங்கள்.",
@@ -781,6 +829,30 @@ window.TRANSLATIONS = {
     savePreferences: "आपकी पसंद अपने आप सुरक्षित हो जाती है।",
     installAppBtn: "📲 ग्रामगाइड ऐप इंस्टॉल करें (PWA)",
     installInstructions: "बिना इंटरनेट के भी मोबाइल ऐप की तरह तेजी से काम करता है!",
+
+    // Voice Assistant & Offline Intent Search
+    voiceWidgetTitle: "ग्रामगाइड वॉइस",
+    voiceReadyStatus: "तैयार • सुनने के लिए दबाएं",
+    voiceListening: "सुन रहा हूँ... अब बोलें",
+    voiceOpeningPrefix: "खोल रहे हैं:",
+    voiceClarifyTitle: "क्या आप इनमें से कुछ खोज रहे हैं?",
+    voiceClarifySpoken: "कुछ मिलते-जुलते पाठ मिले हैं। स्क्रीन पर बड़ा बटन दबाएं।", // REVIEW-HI
+    voiceNotUnderstoodTitle: "माफ करें, इससे जुड़ा पाठ नहीं मिला",
+    voiceNotUnderstoodSpoken: "माफ करें, समझ नहीं आया। नीचे दिया पाठ चुनें या कोई आसान शब्द लिखकर खोजें।", // REVIEW-HI
+    voiceMicSearchTitle: "बोलकर या लिखकर खोजें",
+    voiceMicOfflineReason: "कुछ फोन पर माइक के लिए इंटरनेट या अनुमति चाहिए होती है — नीचे 100% ऑफलाइन लिखकर खोजें!", // REVIEW-HI
+    voiceMicUnsupportedReason: "इस ब्राउज़र में माइक उपलब्ध नहीं है — नीचे ऑफलाइन लिखकर खोजें!", // REVIEW-HI
+    voiceMicDeniedReason: "माइक की अनुमति नहीं मिली या आवाज नहीं सुनाई दी — नीचे लिखकर खोजें।", // REVIEW-HI
+    voiceTypePlaceholder: "शब्द लिखें: UPI, QR, 1930, कॉल, खाता...",
+    voiceSearchActionBtn: "पाठ / टूल खोजें 🔍",
+    voiceTryMicAgainBtn: "फिर से माइक आज़माएं 🎤",
+    voicePopularSuggestionsTitle: "उपयोगी पाठ और टूल:",
+    voiceTtsMissingTitle: "इस फोन में हिंदी आवाज उपलब्ध नहीं है", // REVIEW-HI
+    voiceTtsMissingBody: "आपके फोन में अभी हिंदी बोलने वाली आवाज (TTS) इंस्टॉल नहीं है। चिंता न करें — बड़े अक्षरों में सभी पाठ आसानी से पढ़कर सीख सकते हैं!", // REVIEW-HI
+    voiceTtsAndroidHint: "आवाज जोड़ने के लिए: फोन Settings -> System / Accessibility -> Text-to-speech output -> हिंदी आवाज डाउनलोड करें।", // REVIEW-HI
+    voiceTtsAvailableMsg: "इस फोन में हिंदी आवाज तैयार है।",
+    voiceCaptionLabel: "स्क्रीन पर पढ़ने का संदेश:",
+    voiceCloseBtn: "बंद करें",
 
     // Onboarding
     welcomeTitle: "ग्रामगाइड में आपका स्वागत है 👋",

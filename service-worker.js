@@ -1,7 +1,7 @@
 // GramaGuide — Progressive Web App Service Worker
 // Offline-first caching strategy for all lessons, datasets, styles, scripts, and SVG icons
 
-const CACHE_NAME = "gramaguide-v2.1";
+const CACHE_NAME = "gramaguide-v2.2";
 
 const STATIC_ASSETS = [
   "./",
@@ -15,9 +15,11 @@ const STATIC_ASSETS = [
   "./data/scamRules.js",
   "./data/quizzes.js",
   "./data/tips.js",
+  "./data/voiceKeywords.js",
   "./js/translations.js",
   "./js/progress.js",
   "./js/offline.js",
+  "./js/voiceIntents.js",
   "./js/voice.js",
   "./js/scamDetector.js",
   "./js/phoneDoctor.js",
