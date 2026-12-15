@@ -33,6 +33,8 @@ window.GramaSim = (function () {
     "khata-lookalike": "assets/icons/sim/khata-lookalike.svg",
     "calculator-app": "assets/icons/sim/calculator-app.svg",
     "social-profile": "assets/icons/sim/social-profile.svg",
+    "qr-code": "assets/icons/sim/qr-code.svg",
+    "bank-passbook": "assets/icons/sim/bank-passbook.svg",
     "shop-store": "assets/icons/sim/shop-store.svg",
     "lottery-gift": "assets/icons/sim/lottery-gift.svg",
     "power-bolt": "assets/icons/sim/power-bolt.svg",

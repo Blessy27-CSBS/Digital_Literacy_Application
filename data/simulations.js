@@ -2828,5 +2828,1099 @@ window.SIMULATIONS_DATA = {
         }
       }
     }
+  },
+
+  // 18. SCAN SHOP QR SAFELY (l_pay_2)
+  l_pay_2: {
+    title: {
+      en: "Scan Shop QR Safely",
+      ta: "கடை QR கோடை பாதுகாப்பாக ஸ்கேன் செய்",
+      hi: "दुकान का क्यूआर (QR) सुरक्षित स्कैन करें"
+    },
+    subtitle: {
+      en: "At Lakshmi Grocery Store (Sample, ₹120 bill). Check the name carefully before paying!",
+      ta: "லட்சுமி மளிகை கடை (மாதிரி, ₹120). பணம் அனுப்பும் முன் பெயரைச் சரியாகப் பாருங்கள்!",
+      hi: "लक्ष्मी किराना दुकान (अभ्यास, ₹120 बिल)। पैसे भेजने से पहले नाम ध्यान से जांचें!"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "upi-app",
+          title: { en: "UPI App (Practice)", ta: "UPI செயலி (பயிற்சி)", hi: "यूपीआई ऐप (अभ्यास)" },
+          subtitle: { en: "Lakshmi Grocery: ₹120", ta: "லட்சுமி மளிகை: ₹120", hi: "लक्ष्मी किराना: ₹120" },
+          theme: "upi"
+        },
+        card: {
+          icon: "qr-code",
+          badge: { en: "STEP 1: SCAN QR", ta: "படி 1: QR ஸ்கேன்", hi: "कदम 1: QR स्कैन" },
+          title: {
+            en: "How will you pay ₹120 at the counter?",
+            ta: "கடையில் ₹120 கொடுக்க எதை அழுத்துவீர்கள்?",
+            hi: "दुकान पर ₹120 देने के लिए क्या दबाएंगे?"
+          },
+          subtitle: {
+            en: "Shop board says: 'Lakshmi Grocery Store'.",
+            ta: "கடை பலகையில் 'லட்சுமி மளிகை கடை' என்று உள்ளது.",
+            hi: "दुकान के बोर्ड पर 'लक्ष्मी किराना स्टोर' लिखा है।"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "qr_open_scanner",
+            icon: "qr-code",
+            label: { en: "Scan Shop QR Code", ta: "கடை QR கோடை ஸ்கேன் செய்", hi: "दुकान का QR कोड स्कैन करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "qr_check_sticker"
+          },
+          {
+            id: "qr_pay_unknown",
+            icon: "alert-danger",
+            label: { en: "Send to Unchecked Forwarded Number", ta: "பார்க்காமல் தெரியாத எண்ணுக்கு அனுப்பு", hi: "बिना जांचे अनजान नंबर पर भेजें" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Wait! Always scan the shop's own QR standee and check the name with the shopkeeper first.",
+              ta: "பொறுங்க! எப்போதும் கடை QR-ஐ ஸ்கேன் செய்து கடைக்காரரிடம் பெயரைக் கேட்டு உறுதிப்படுத்துங்கள்.", // REVIEW-TA
+              hi: "रुकिए! हमेशा दुकान का असली QR स्कैन करके दुकानदार से नाम जरूर पूछें।" // REVIEW-HI
+            }
+          }
+        ],
+        spokenPrompt: {
+          en: "Tap Scan Shop QR Code to pay 120 rupees at Lakshmi Grocery.",
+          ta: "லட்சுமி மளிகை கடையில் ₹120 கொடுக்க 'கடை QR கோடை ஸ்கேன் செய்' என்பதைத் தொடவும்.",
+          hi: "लक्ष्मी किराना पर ₹120 देने के लिए 'दुकान का QR कोड स्कैन करें' दबाएं।"
+        }
+      },
+      qr_check_sticker: {
+        header: {
+          icon: "qr-code",
+          title: { en: "Check Name Shown!", ta: "காட்டும் பெயரைப் பாருங்க!", hi: "स्क्रीन का नाम देखें!" },
+          subtitle: { en: "Compare with shopkeeper", ta: "கடைக்காரரிடம் கேளுங்கள்", hi: "दुकानदार से पूछकर मिलाएं" },
+          theme: "upi"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "NAME MISMATCH WARNING", ta: "பெயர் மாறுபாடு எச்சரிக்கை", hi: "नाम अलग दिख रहा है!" },
+          title: {
+            en: "Scanned QR shows: 'unknown99@upi'",
+            ta: "ஸ்கேன் செய்த பெயர்: 'unknown99@upi'",
+            hi: "स्कैन करने पर नाम आया: 'unknown99@upi'"
+          },
+          subtitle: {
+            en: "Someone pasted a sticker over the shop's QR board! Shopkeeper's name is Lakshmi.",
+            ta: "யாரோ கடை QR மீது வேறு ஸ்டிக்கர் ஒட்டியிருக்கிறார்கள்! கடை பெயர் லட்சுமி.",
+            hi: "किसी ने दुकान के बोर्ड पर नकली स्टिकर चिपका दिया है! दुकान का नाम लक्ष्मी है।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "qr_pay_mismatch",
+            icon: "upi-app",
+            label: { en: "Ignore Name & Pay 'unknown99@upi'", ta: "பெயரைப் பார்க்காமல் 'unknown99'-க்கு அனுப்பு", hi: "नाम छोड़ो, 'unknown99' को पैसे भेजें" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "qr_swap_trap"
+          },
+          {
+            id: "qr_ask_shopkeeper",
+            icon: "shop-store",
+            label: { en: "Ask Shopkeeper & Scan Real Counter Standee", ta: "கடைக்காரரிடம் கேட்டு நிஜ QR-ஐ ஸ்கேன் செய்", hi: "दुकानदार से पूछें और असली स्टैंड वाला QR स्कैन करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "verify_amount"
+          }
+        ],
+        spokenPrompt: {
+          en: "Look! The scanned name says unknown99 instead of Lakshmi Grocery. Never pay without asking the shopkeeper.",
+          ta: "பாருங்க! லட்சுமி கடைக்குப் பதில் unknown99 எனக் காட்டுகிறது. கடைக்காரரிடம் கேட்காமல் அனுப்பாதீர்கள்.",
+          hi: "देखिए! लक्ष्मी किराना की जगह unknown99 दिख रहा है। दुकानदार से पूछे बिना पैसे न भेजें।"
+        }
+      },
+      qr_swap_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — QR Sticker Scam!", ta: "பயிற்சி மட்டுமே — போலி QR மோசடி!", hi: "अभ्यास — नकली QR स्टिकर धोखा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "Money went to the fraudster's account!",
+            ta: "பணம் ஏமாற்றுக்காரர் கணக்குக்குப் போய்விட்டது!",
+            hi: "रुपये दुकानदार की जगह ठग के खाते में चले गए!"
+          },
+          subtitle: {
+            en: "In real life, scammers paste their QR sticker on shop boards. Always read the name aloud to the shopkeeper before entering your PIN!",
+            ta: "நிஜத்தில் கடை QR மீது கள்ள ஸ்டிக்கர் ஒட்டி ஏமாற்றுவார்கள். பின் போடும் முன் கடைக்காரரிடம் பெயரைச் சொல்லிக் கேளுங்கள்!", // REVIEW-TA
+            hi: "असली जीवन में ठग दुकान के बोर्ड पर अपना QR चिपका देते हैं। पिन डालने से पहले हमेशा नाम बोलकर दुकानदार से पक्का करें!" // REVIEW-HI
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "qr_retry_btn",
+            icon: "retry-arrow",
+            label: { en: "Try Again Safely", ta: "மீண்டும் பாதுகாப்பாக முயற்சி செய்", hi: "फिर से सुरक्षित कोशिश करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "qr_check_sticker"
+          }
+        ],
+        spokenPrompt: {
+          en: "Safe failure practice! Always verify the shop name aloud before typing your PIN.",
+          ta: "இது பயிற்சி மட்டுமே! எப்போதும் கடை பெயரைச் சொல்லி உறுதிப்படுத்திய பிறகே பின் போடுங்கள்.",
+          hi: "यह अभ्यास है! पिन डालने से पहले हमेशा दुकानदार से नाम बोलकर पक्का करें।"
+        }
+      },
+      verify_amount: {
+        header: {
+          icon: "check-success",
+          title: { en: "Verified: Lakshmi Grocery", ta: "சரிபார்க்கப்பட்டது: லட்சுமி மளிகை", hi: "नाम पक्का: लक्ष्मी किराना" },
+          theme: "upi"
+        },
+        card: {
+          icon: "shop-store",
+          badge: { en: "NAME MATCHES SHOP!", ta: "பெயர் சரியாக உள்ளது!", hi: "नाम बिल्कुल सही है!" },
+          title: {
+            en: "Lakshmi Grocery Store (lakshmi@upi)",
+            ta: "லட்சுமி மளிகை கடை (lakshmi@upi)",
+            hi: "लक्ष्मी किराना स्टोर (lakshmi@upi)"
+          },
+          highlightText: { en: "Bill: ₹120", ta: "பில்: ₹120", hi: "बिल: ₹120" },
+          subtitle: {
+            en: "Check the rupee amount carefully before tapping Pay.",
+            ta: "பணம் செலுத்தும் முன் தொகையைச் சரியாகப் பாருங்கள்.",
+            hi: "पे करने से पहले रुपये की रकम ध्यान से देख लें।"
+          },
+          tone: "safe"
+        },
+        elements: [
+          {
+            id: "qr_wrong_amt",
+            icon: "alert-danger",
+            label: { en: "Pay ₹1,200 (Extra Zero Typed)", ta: "₹1,200 அனுப்பு (ஒரு பூஜ்ஜியம் அதிகம்)", hi: "₹1,200 भेजें (एक जीरो ज्यादा)" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Careful! That has an extra zero — ₹1,200 instead of ₹120. Always double check the digits!",
+              ta: "கவனம்! அதில் ₹120-க்கு பதில் ₹1,200 என்று ஒரு பூஜ்ஜியம் அதிகம் உள்ளது. தொகையைச் சரியாகப் பாருங்கள்!",
+              hi: "सावधान! इसमें ₹120 की जगह ₹1,200 लिखा है। हमेशा शून्य (0) गिनकर जांचें!"
+            }
+          },
+          {
+            id: "qr_amt_120",
+            icon: "upi-app",
+            label: { en: "Enter ₹120 & Go to Practice PIN", ta: "₹120 போட்டு பயிற்சி பின் திரைக்குச் செல்", hi: "₹120 डालकर अभ्यास पिन पर जाएं" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "pin_step"
+          }
+        ],
+        spokenPrompt: {
+          en: "Lakshmi Grocery matches! Now tap Enter 120 rupees.",
+          ta: "லட்சுமி மளிகை பெயர் சரியாக உள்ளது! இப்போது ₹120 என்பதைத் தொடவும்.",
+          hi: "लक्ष्मी किराना नाम सही है! अब ₹120 चुनकर आगे बढ़ें।"
+        }
+      },
+      pin_step: {
+        header: {
+          icon: "lock-pin",
+          title: { en: "Practice PIN (Fictional)", ta: "பயிற்சி பின் (மாதிரி)", hi: "अभ्यास पिन (काल्पनिक)" },
+          subtitle: { en: "Paying ₹120 — Sample Only", ta: "₹120 செலுத்த — பயிற்சி மட்டும்", hi: "₹120 भुगतान — केवल अभ्यास" },
+          theme: "upi"
+        },
+        widget: {
+          type: "pin_pad",
+          expectedLength: 4,
+          prompt: {
+            en: "Enter any 4 sample digits (NEVER your real PIN)",
+            ta: "மாதிரி 4 எண்கள் அழுத்தவும் (நிஜ பின் வேண்டாம்)",
+            hi: "कोई 4 नकली अंक दबाएं (अपना असली पिन न डालें)"
+          },
+          warning: {
+            en: "Practice screen only — ₹0 real money moves.",
+            ta: "பயிற்சி மட்டுமே — நிஜப் பணம் போகாது.",
+            hi: "केवल अभ्यास — कोई असली पैसा नहीं कटेगा।"
+          },
+          incompleteHint: {
+            en: "Tap any 4 digits first, then tap Confirm.",
+            ta: "முதலில் 4 எண்கள் அழுத்திவிட்டு 'உறுதி செய்' தொடவும்.",
+            hi: "पहले 4 अंक दबाएं, फिर 'पक्का करें' दबाएं।"
+          },
+          confirmLabel: {
+            en: "Confirm Practice Pay",
+            ta: "பயிற்சி கட்டணம் உறுதி செய்",
+            hi: "अभ्यास भुगतान पक्का करें"
+          },
+          nextScreen: "success"
+        },
+        spokenPrompt: {
+          en: "Tap any 4 practice digits, never your real PIN, then confirm.",
+          ta: "பயிற்சிக்காக ஏதேனும் 4 எண்களை அழுத்துங்கள், நிஜ பின் வேண்டாம்.",
+          hi: "अभ्यास के लिए कोई 4 नकली अंक दबाएं, असली पिन कभी न डालें।"
+        }
+      },
+      success: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "QR Payment Complete (Practice)", ta: "QR கட்டணம் வெற்றி (பயிற்சி)", hi: "QR भुगतान सफल (अभ्यास)" },
+          theme: "upi"
+        },
+        card: {
+          icon: "check-success",
+          title: { en: "₹120 Paid to Lakshmi Grocery!", ta: "லட்சுமி மளிகைக்கு ₹120 செலுத்தப்பட்டது!", hi: "लक्ष्मी किराना को ₹120 का भुगतान सफल!" },
+          subtitle: {
+            en: "Well done! You checked the shopkeeper's real standee, confirmed the name and ₹120 amount before paying.",
+            ta: "சபாஷ்! கடை பெயர் மற்றும் ₹120 தொகையை உறுதி செய்த பிறகே பணம் அனுப்பினீர்கள்.",
+            hi: "बहुत बढ़िया! आपने दुकानदार का असली नाम और ₹120 रकम जांचकर ही पेमेंट किया।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "qr_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! Always verify the shop name and rupee amount on every QR payment.",
+          ta: "சபாஷ்! ஒவ்வொரு QR கட்டணத்திலும் கடை பெயரையும் தொகையையும் சரிபாருங்கள்.",
+          hi: "शाबाश! हर QR भुगतान में दुकानदार का नाम और रकम जरूर जांचें।"
+        }
+      }
+    }
+  },
+
+  // 19. CHECK BANK BALANCE SAFELY (l_pay_5)
+  l_pay_5: {
+    title: {
+      en: "Checking Bank Balance Safely",
+      ta: "வங்கி இருப்பை பாதுகாப்பாகப் பார்த்தல்",
+      hi: "बैंक बैलेंस सुरक्षित चेक करना"
+    },
+    subtitle: {
+      en: "Check your account balance at home without asking strangers.",
+      ta: "யாரிடமும் கேட்காமல் வீட்டிலிருந்தே உங்கள் வங்கி இருப்பைப் பாருங்கள்.",
+      hi: "किसी अनजान की मदद लिए बिना घर बैठे अपना बैंक बैलेंस देखें।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "upi-app",
+          title: { en: "UPI Home (Practice)", ta: "UPI முகப்பு (பயிற்சி)", hi: "यूपीआई होम (अभ्यास)" },
+          subtitle: { en: "Check Balance Safely", ta: "பாதுகாப்பாக இருப்பு சரிபார்", hi: "सुरक्षित बैलेंस जांच" },
+          theme: "upi"
+        },
+        card: {
+          icon: "bank-passbook",
+          badge: { en: "AT TEA STALL SCENARIO", ta: "வெளியிட சூழல்", hi: "बाहर का अभ्यास" },
+          title: {
+            en: "You want to know how much money is in your bank.",
+            ta: "உங்கள் வங்கியில் எவ்வளவு பணம் இருக்கிறது என்று பார்க்க வேண்டும்.",
+            hi: "आपको देखना है कि आपके बैंक खाते में कितने रुपये हैं।"
+          },
+          subtitle: {
+            en: "What should you do?",
+            ta: "நீங்கள் என்ன செய்வீர்கள்?",
+            hi: "आप क्या करेंगे?"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "bal_stranger_trap",
+            icon: "alert-danger",
+            label: { en: "Ask a Stranger at Tea Shop & Tell PIN", ta: "டீக்கடை நபரிடம் போனைக் கொடுத்து பின் சொல்", hi: "चाय की दुकान पर अनजान को फोन और पिन दें" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "stranger_trap"
+          },
+          {
+            id: "bal_check_self",
+            icon: "bank-passbook",
+            label: { en: "Tap 'Check Balance' Myself", ta: "நானே 'Check Balance' அழுத்திப் பார்", hi: "खुद 'चेक बैलेंस' दबाकर देखें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "pick_bank"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never hand your unlocked phone or tell your PIN to a stranger. Tap Check Balance yourself.",
+          ta: "தெரியாத நபரிடம் போனையோ பின்னையோ கொடுக்காதீர்கள். நீங்களே Check Balance தொடவும்.",
+          hi: "किसी अनजान को अपना फोन या पिन न बताएं। खुद 'चेक बैलेंस' दबाएं।"
+        }
+      },
+      stranger_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — PIN Shared Risk!", ta: "பயிற்சி மட்டுமே — பின் பகிர்ந்த ஆபத்து!", hi: "अभ्यास — पिन बताने का खतरा!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "A stranger who knows your PIN can transfer your money!",
+            ta: "பின் தெரிந்தால் அந்நியர் உங்கள் பணத்தை எடுத்துவிடலாம்!",
+            hi: "पिन जानने वाला अनजान व्यक्ति आपके खाते से पैसे निकाल सकता है!"
+          },
+          subtitle: {
+            en: "Checking balance uses the exact same UPI PIN that sends money! Only ask trusted family at home if you need help.",
+            ta: "இருப்பு பார்க்கும் அதே பின் தான் பணம் அனுப்பவும் பயன்படும்! உதவி தேவைப்பட்டால் வீட்டில் உள்ளவர்களிடம் மட்டும் கேளுங்கள்.", // REVIEW-TA
+            hi: "बैलेंस देखने और पैसे भेजने का पिन एक ही होता है! मदद चाहिए तो सिर्फ घर के भरोसेमंद व्यक्ति से लें।" // REVIEW-HI
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "bal_retry",
+            icon: "retry-arrow",
+            label: { en: "Go Back & Check Balance Myself", ta: "திரும்பிச் சென்று நானே பார்க்கிறேன்", hi: "वापस जाकर खुद बैलेंस देखें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "Checking balance uses the same PIN that sends money. Never share it with a stranger.",
+          ta: "பணம் அனுப்பும் அதே பின் தான் இதுவும். அந்நியரிடம் சொல்லவே கூடாது.",
+          hi: "बैलेंस और पेमेंट का पिन एक ही होता है। इसे किसी अनजान को कभी न बताएं।"
+        }
+      },
+      pick_bank: {
+        header: {
+          icon: "bank-passbook",
+          title: { en: "Select Your Bank", ta: "வங்கியைத் தேர்ந்தெடு", hi: "अपना बैंक चुनें" },
+          theme: "upi"
+        },
+        card: {
+          icon: "bank-passbook",
+          badge: { en: "STEP 2: CHOOSE ACCOUNT", ta: "படி 2: வங்கிக் கணக்கு", hi: "कदम 2: खाता चुनें" },
+          title: {
+            en: "Which option shows your real bank balance?",
+            ta: "உங்கள் நிஜ வங்கி இருப்பைப் பார்க்க எதைத் தொடுவீர்கள்?",
+            hi: "अपना असली बैंक बैलेंस देखने के लिए क्या चुनेंगे?"
+          },
+          subtitle: {
+            en: "Sample Account: Grama Model Bank (**4321)",
+            ta: "மாதிரி கணக்கு: கிராம மாதிரி வங்கி (**4321)",
+            hi: "अभ्यास खाता: ग्राम मॉडल बैंक (**4321)"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "bal_fake_link",
+            icon: "lottery-gift",
+            label: { en: "Banner: 'Click to Double Your Balance Free'", ta: "விளம்பரம்: 'இருப்பை இரட்டிப்பாக்க கிளிக் செய்'", hi: "बैनर: 'बैलेंस दोगुना करने के लिए क्लिक करें'" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "That ad banner is a trap! Always tap your own linked bank account, never promotional banners.",
+              ta: "அது ஏமாற்று விளம்பரம்! உங்கள் சொந்த வங்கிக் கணக்கை மட்டும் தொடவும்.",
+              hi: "यह लालच वाला झूठा बैनर है! हमेशा अपने बैंक के नाम पर ही दबाएं।"
+            }
+          },
+          {
+            id: "bal_pick_real_bank",
+            icon: "bank-passbook",
+            label: { en: "Grama Model Bank (**4321)", ta: "கிராம மாதிரி வங்கி (**4321)", hi: "ग्राम मॉडल बैंक (**4321)" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "pin_step"
+          }
+        ],
+        spokenPrompt: {
+          en: "Tap your Grama Model Bank account to check balance.",
+          ta: "உங்கள் கிராம மாதிரி வங்கிக் கணக்கைத் தொடவும்.",
+          hi: "अपना ग्राम मॉडल बैंक खाता चुनें।"
+        }
+      },
+      pin_step: {
+        header: {
+          icon: "lock-pin",
+          title: { en: "Practice PIN (Fictional)", ta: "பயிற்சி பின் (மாதிரி)", hi: "अभ्यास पिन (काल्पनिक)" },
+          theme: "upi"
+        },
+        widget: {
+          type: "pin_pad",
+          expectedLength: 4,
+          prompt: {
+            en: "Tap any 4 sample digits (DO NOT enter your real PIN)",
+            ta: "மாதிரி 4 எண்கள் அழுத்தவும் (நிஜ பின் போடாதீங்க)",
+            hi: "कोई 4 नकली अंक दबाएं (अपना असली पिन न डालें)"
+          },
+          warning: {
+            en: "Only your bank checks your real PIN on a real phone.",
+            ta: "பயிற்சி மட்டுமே — நிஜ போனில் பின்னை மறைத்துப் போடுங்கள்.",
+            hi: "केवल अभ्यास — असली फोन पर पिन छिपाकर डालें।"
+          },
+          incompleteHint: {
+            en: "Tap 4 sample numbers, then tap Check Balance.",
+            ta: "4 எண்கள் அழுத்திவிட்டு 'இருப்பு பார்' தொடவும்.",
+            hi: "पहले 4 अंक दबाएं, फिर 'बैलेंस देखें' दबाएं।"
+          },
+          confirmLabel: {
+            en: "View Practice Balance",
+            ta: "மாதிரி இருப்பைப் பார்",
+            hi: "अभ्यास बैलेंस देखें"
+          },
+          nextScreen: "balance_shown"
+        },
+        spokenPrompt: {
+          en: "Enter any 4 sample digits, never your real PIN, to see the practice balance.",
+          ta: "பயிற்சிக்காக ஏதேனும் 4 எண்கள் போடுங்கள், நிஜ பின் வேண்டாம்.",
+          hi: "अभ्यास के लिए कोई 4 नकली अंक डालें, असली पिन न डालें।"
+        }
+      },
+      balance_shown: {
+        isSuccessScreen: true,
+        header: {
+          icon: "bank-passbook",
+          title: { en: "Bank Balance (Practice)", ta: "வங்கி இருப்பு (பயிற்சி)", hi: "बैंक बैलेंस (अभ्यास)" },
+          theme: "upi"
+        },
+        card: {
+          icon: "check-success",
+          badge: { en: "GRAMA MODEL BANK **4321", ta: "கிராம மாதிரி வங்கி **4321", hi: "ग्राम मॉडल बैंक **4321" },
+          title: { en: "Available Practice Balance", ta: "உங்கள் கணக்கு இருப்பு (மாதிரி)", hi: "खाते में शेष राशि (अभ्यास)" },
+          highlightText: { en: "₹14,850.00", ta: "₹14,850.00", hi: "₹14,850.00" },
+          subtitle: {
+            en: "Checking balance is free and takes 5 seconds. Close the screen when done!",
+            ta: "இருப்பு பார்ப்பது இலவசம். பார்த்ததும் திரையை மூடிவிடுங்கள்!",
+            hi: "बैलेंस देखना बिल्कुल मुफ्त है। देखने के बाद स्क्रीन बंद कर दें!"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "bal_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Great job! You checked your sample bank balance safely without asking any stranger.",
+          ta: "சபாஷ்! யாரிடமும் கேட்காமல் பாதுகாப்பாக வங்கி இருப்பைப் பார்க்கக் கற்றுக்கிட்டீங்க.",
+          hi: "शाबाश! आपने बिना किसी अनजान की मदद के सुरक्षित तरीके से बैलेंस देखना सीख लिया।"
+        }
+      }
+    }
+  },
+
+  // 20. DIGITAL KHATA LEDGER (l_biz_2)
+  l_biz_2: {
+    title: {
+      en: "Digital Daily Khata Ledger",
+      ta: "டிஜிட்டல் கடை கடன் கணக்கு (காதா)",
+      hi: "डिजिटल खाता बही (उधार-जमा हिसाब)"
+    },
+    subtitle: {
+      en: "Practice recording shop credit safely using fictional names and amounts.",
+      ta: "மாதிரி வாடிக்கையாளர் பெயரில் கடைக் கடன் கணக்கை எழுதிப் பழகுங்கள்.",
+      hi: "काल्पनिक ग्राहक के नाम पर दुकान का उधार-जमा लिखने का अभ्यास करें।"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "khata-lookalike",
+          title: { en: "Digital Khata (Practice)", ta: "டிஜிட்டல் கணக்கு (பயிற்சி)", hi: "डिजिटल खाता (अभ्यास)" },
+          subtitle: { en: "Fictional Shop Ledger", ta: "மாதிரி கடை நோட்டு", hi: "काल्पनिक दुकान बही" },
+          theme: "dark"
+        },
+        card: {
+          icon: "shop-store",
+          badge: { en: "FICTIONAL SAMPLE CUSTOMER", ta: "மாதிரி வாடிக்கையாளர்", hi: "काल्पनिक ग्राहक" },
+          title: {
+            en: "Ramesh Babu (Sample) buys ₹350 rice on credit today",
+            ta: "ரமேஷ் பாபு (மாதிரி) ₹350 அரிசி கடனுக்கு வாங்குகிறார்",
+            hi: "रमेश बाबू (अभ्यास नाम) आज ₹350 का राशन उधार लेते हैं"
+          },
+          subtitle: {
+            en: "Sample Phone: +91 90000 00001. How do you start?",
+            ta: "மாதிரி எண்: +91 90000 00001. முதலில் என்ன செய்வீர்கள்?",
+            hi: "नकली नंबर: +91 90000 00001। आप शुरुआत कैसे करेंगे?"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "khata_add_cust",
+            icon: "contacts",
+            label: { en: "1. Add Customer: Ramesh Babu (+91 90000 00001)", ta: "1. பெயர் சேர்: ரமேஷ் பாபு (மாதிரி எண்)", hi: "1. ग्राहक जोड़ें: रमेश बाबू (नकली नंबर)" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "entry_type"
+          },
+          {
+            id: "khata_skip_write",
+            icon: "alert-danger",
+            label: { en: "Don't Write Anywhere — Just Remember", ta: "எங்கும் எழுதாமல் மனதில் வைத்துக் கொள்", hi: "कहीं न लिखें — बस याद रखें" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "In a busy shop, it is easy to forget amounts. Adding the customer keeps both shopkeeper and buyer clear.",
+              ta: "கடையில் வேலை நிறைய இருக்கும்போது மறந்துபோகலாம். கணக்கில் எழுதினால் தகராறு வராது.", // REVIEW-TA
+              hi: "दुकान के काम में हिसाब भूल सकता है। नाम और नंबर से हिसाब लिखना सुरक्षित रहता है।" // REVIEW-HI
+            }
+          }
+        ],
+        spokenPrompt: {
+          en: "First, tap Add Customer Ramesh Babu to open a sample credit entry.",
+          ta: "முதலில் மாதிரி வாடிக்கையாளர் ரமேஷ் பாபு பெயரைச் சேர்க்கவும்.",
+          hi: "सबसे पहले काल्पनिक ग्राहक रमेश बाबू का नाम जोड़ें।"
+        }
+      },
+      entry_type: {
+        header: {
+          icon: "khata-lookalike",
+          title: { en: "Record ₹350 Credit", ta: "₹350 கடன் பதிவு", hi: "₹350 उधार दर्ज करें" },
+          theme: "dark"
+        },
+        card: {
+          icon: "calculator-app",
+          badge: { en: "RAMESH BABU (SAMPLE)", ta: "ரமேஷ் பாபு (மாதிரி)", hi: "रमेश बाबू (अभ्यास)" },
+          title: {
+            en: "You gave ₹350 rice on credit (cash NOT paid yet).",
+            ta: "நீங்கள் ₹350 அரிசி கடனாகக் கொடுத்தீர்கள் (பணம் இன்னும் வரவில்லை).",
+            hi: "आपने ₹350 का सामान उधार दिया (अभी पैसे नहीं मिले हैं)।"
+          },
+          highlightText: { en: "₹350", ta: "₹350", hi: "₹350" },
+          subtitle: {
+            en: "Which button records credit owed to you?",
+            ta: "கடன் தர வேண்டியதை எந்தப் பட்டனில் எழுதுவீர்கள்?",
+            hi: "उधार चढ़ाने के लिए कौन-सा बटन दबाएंगे?"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "khata_got_green",
+            icon: "check-success",
+            label: { en: "You Got ₹350 (Green — Cash Received)", ta: "பெற்றீர்கள் ₹350 (பச்சை — பணம் வந்தது)", hi: "आपको मिले ₹350 (हरा — नकद मिला)" },
+            variant: "success",
+            isCorrect: false,
+            spokenHint: {
+              en: "Not green yet! Green is only when the customer pays cash back. You gave goods on credit, so tap Red 'You Gave'.",
+              ta: "பச்சை இல்லை! பணம் திருப்பி வந்தால் தான் பச்சை. இப்போது பொருள் கடனாகத் தந்ததால் சிவப்பு 'கொடுத்தீர்கள்' அழுத்துங்க.",
+              hi: "अभी हरा नहीं! हरा तब दबाते हैं जब ग्राहक पैसे चुकाए। अभी उधार दिया है, इसलिए लाल 'दिया' दबाएं।"
+            }
+          },
+          {
+            id: "khata_gave_red",
+            icon: "khata-lookalike",
+            label: { en: "You Gave ₹350 (Red — Credit Owed)", ta: "கொடுத்தீர்கள் ₹350 (சிவப்பு — கடன் பாக்கி)", hi: "आपने दिए ₹350 (लाल — उधार बाकी)" },
+            variant: "danger",
+            isCorrect: true,
+            nextScreen: "settle_payment"
+          }
+        ],
+        spokenPrompt: {
+          en: "Since you gave 350 rupees goods on credit, tap Red You Gave.",
+          ta: "பொருள் கடனாகக் கொடுத்ததால் சிவப்பு 'கொடுத்தீர்கள் ₹350' என்பதைத் தொடவும்.",
+          hi: "सामान उधार दिया है, इसलिए लाल 'आपने दिए ₹350' दबाएं।"
+        }
+      },
+      settle_payment: {
+        header: {
+          icon: "khata-lookalike",
+          title: { en: "Credit Balance: ₹350 Due", ta: "பாக்கி: ₹350 வர வேண்டியது", hi: "बाकी उधार: ₹350" },
+          theme: "dark"
+        },
+        card: {
+          icon: "messages-sms",
+          badge: { en: "NEXT DAY — CUSTOMER RETURNS", ta: "மறுநாள் — பணம் தருகிறார்", hi: "अगले दिन — हिसाब चुकता" },
+          title: {
+            en: "Ramesh Babu brings ₹350 cash to clear his due!",
+            ta: "ரமேஷ் பாபு ₹350 கடன் பாக்கியைத் திருப்பித் தருகிறார்!",
+            hi: "रमेश बाबू ₹350 उधार चुकाने आए हैं!"
+          },
+          subtitle: {
+            en: "Tap Green 'You Got ₹350' so the khata updates to ₹0 and keeps a clear receipt.",
+            ta: "பச்சை 'பெற்றீர்கள் ₹350' அழுத்தினால் பாக்கி ₹0 ஆகி ரசீதும் போகும்.",
+            hi: "हरा 'आपको मिले ₹350' दबाएं ताकि बाकी ₹0 हो जाए।"
+          },
+          tone: "safe"
+        },
+        elements: [
+          {
+            id: "khata_receive_green",
+            icon: "check-success",
+            label: { en: "Tap 'You Got ₹350' (Green — Settled!)", ta: "'பெற்றீர்கள் ₹350' (பச்சை — கடன் முடிந்தது)", hi: "'आपको मिले ₹350' दबाएं (हरा — हिसाब साफ)" },
+            variant: "success",
+            isCorrect: true,
+            nextScreen: "khata_done"
+          }
+        ],
+        spokenPrompt: {
+          en: "When the customer pays back 350 rupees, tap Green You Got.",
+          ta: "வாடிக்கையாளர் பணம் திருப்பித் தந்ததும் பச்சை 'பெற்றீர்கள்' அழுத்துங்கள்.",
+          hi: "जब ग्राहक पैसे वापस दे दे, तो हरा 'आपको मिले' दबाएं।"
+        }
+      },
+      khata_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "Balance Settled: ₹0", ta: "கணக்கு நேர்: ₹0", hi: "हिसाब पूरा: ₹0 बाकी" },
+          theme: "dark"
+        },
+        card: {
+          icon: "check-success",
+          title: { en: "Digital Khata Updated!", ta: "டிஜிட்டல் கணக்குப் புத்தகம் பதிவு வெற்றி!", hi: "डिजिटल खाता बही अपडेट हो गई!" },
+          subtitle: {
+            en: "Red = Credit Given, Green = Payment Received. Your daily ledger stays clear and automatic!",
+            ta: "சிவப்பு = கடன் கொடுத்தது, பச்சை = பணம் பெற்றது. இனி கணக்கு தப்பாது!",
+            hi: "लाल = उधार दिया, हरा = पैसा मिला। अब दुकान का हिसाब हमेशा साफ रहेगा!"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "khata_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! You practiced recording credit given and payment received in a digital khata.",
+          ta: "சபாஷ்! டிஜிட்டல் காதா புத்தகத்தில் கடன் எழுதி வரவு வைக்கக் கற்றுக்கிட்டீங்க.",
+          hi: "शाबाश! आपने डिजिटल खाता बही में उधार और जमा लिखना सीख लिया।"
+        }
+      }
+    }
+  },
+
+  // 21. SPOT FAKE PAYMENT SCREENSHOT (l_biz_5)
+  l_biz_5: {
+    title: {
+      en: "Spotting Fake Payment Screenshots",
+      ta: "போலி கட்டண ஸ்கிரீன்ஷாட் மோசடியை தடு",
+      hi: "नकली पेमेंट स्क्रीनशॉट पहचानें"
+    },
+    subtitle: {
+      en: "Always check your OWN bank/UPI app or soundbox — never trust the buyer's phone screen!",
+      ta: "வாங்குபவரின் போனை நம்பாதீர்கள் — உங்கள் சொந்த வங்கி ஆப் அல்லது சவுண்ட்பாக்ஸை பாருங்கள்!",
+      hi: "ग्राहक के फोन पर नहीं, अपने खुद के बैंक/यूपीआई ऐप या साउंडबॉक्स पर भरोसा करें!"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "shop-store",
+          title: { en: "Shop Counter (Practice)", ta: "கடை கவுண்டர் (பயிற்சி)", hi: "दुकान काउंटर (अभ्यास)" },
+          subtitle: { en: "Bill: ₹850 Groceries", ta: "பில்: ₹850 மளிகை", hi: "बिल: ₹850 का सामान" },
+          theme: "upi"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "BUYER SHOWS SCREENSHOT", ta: "வாங்குபவர் ஸ்கிரீன்ஷாட் காட்டுகிறார்", hi: "ग्राहक स्क्रीनशॉट दिखाता है" },
+          title: {
+            en: "Buyer's phone shows green tick '₹850 Paid' & says: 'Net slow, money comes in 2 hours!'",
+            ta: "வாங்குபவர் '₹850 Paid' படம் காட்டி: 'நெட் ஸ்லோ, 2 மணி நேரத்தில் வரும், பொருளைக் கொடுங்க!' என்கிறார்.",
+            hi: "ग्राहक अपने फोन पर '₹850 Paid' की फोटो दिखाकर कहता है: 'नेट धीमा है, 2 घंटे में आएगा, सामान दे दो!'"
+          },
+          subtitle: {
+            en: "Your Soundbox is silent and no Bank SMS arrived. What will you do?",
+            ta: "உங்கள் சவுண்ட்பாக்ஸ் பேசவில்லை, வங்கி SMS-ம் வரவில்லை. என்ன செய்வீர்கள்?",
+            hi: "आपका साउंडबॉक्स नहीं बोला और बैंक SMS भी नहीं आया। आप क्या करेंगे?"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "biz_trust_screen",
+            icon: "alert-danger",
+            label: { en: "Trust Buyer's Screenshot & Give ₹850 Goods", ta: "படத்தை நம்பி ₹850 பொருளைக் கொடு", hi: "ग्राहक की फोटो मानकर ₹850 का सामान दे दें" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "screenshot_trap"
+          },
+          {
+            id: "biz_wait_2hrs",
+            icon: "shop-store",
+            label: { en: "Let Buyer Go Now & Wait 2 Hours", ta: "அவரை அனுப்பிவிட்டு 2 மணி நேரம் காத்திரு", hi: "ग्राहक को जाने दें और 2 घंटे इंतजार करें" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Hold on! Fake prank apps show a green tick, and money never arrives later. Always check YOUR own UPI/bank app before handing over goods!",
+              ta: "நில்லுங்க! போலி ஆப்பில் பச்சை டிக் காட்டுவாங்க, 2 மணி நேரம் கழித்தும் பணம் வராது. உங்கள் சொந்த வங்கி ஆப்பை உடனே பாருங்க!", // REVIEW-TA
+              hi: "रुकिए! नकली ऐप पर हरा निशान दिख जाता है और पैसा कभी नहीं आता। सामान देने से पहले खुद अपना बैंक/यूपीआई ऐप देखें!" // REVIEW-HI
+            }
+          },
+          {
+            id: "biz_check_own",
+            icon: "bank-passbook",
+            label: { en: "Open MY Own Bank / UPI App & Check Soundbox", ta: "என் சொந்த வங்கி / UPI ஆப் & சவுண்ட்பாக்ஸ் பார்", hi: "खुद अपना बैंक / UPI ऐप और साउंडबॉक्स देखें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "verify_own_phone"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never trust the buyer's screenshot or 'wait 2 hours' excuse. Check your own bank or UPI app and soundbox.",
+          ta: "வாங்குபவரின் ஸ்கிரீன்ஷாட்டை நம்பாதீர்கள். உங்கள் சொந்த வங்கி ஆப் மற்றும் சவுண்ட்பாக்ஸைச் சரிபாருங்கள்.",
+          hi: "ग्राहक के स्क्रीनशॉट या '2 घंटे' वाले बहाने पर भरोसा न करें। खुद अपना बैंक ऐप और साउंडबॉक्स जांचें।"
+        }
+      },
+      screenshot_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — ₹850 Shop Loss!", ta: "பயிற்சி மட்டுமே — ₹850 நஷ்டம்!", hi: "अभ्यास — ₹850 का नुकसान!" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "That green tick was a spoofed fake screenshot!",
+            ta: "அந்த பச்சை டிக் ஒரு போலி ஸ்கிரீன்ஷாட்!",
+            hi: "वह हरा निशान एक नकली (फर्जी) स्क्रीनशॉट था!"
+          },
+          subtitle: {
+            en: "Fraudsters use prank payment apps or edited screenshots. Until YOUR own bank SMS, YOUR UPI app history, or YOUR shop Soundbox confirms it, do NOT hand over goods!",
+            ta: "ஏமாற்றுக்காரர்கள் போலி ஆப் மூலம் பழைய அல்லது திருத்திய படத்தைக் காட்டுவார்கள். உங்கள் சொந்த வங்கி SMS, ஆப் அல்லது சவுண்ட்பாக்ஸ் சொன்ன பிறகே பொருள் கொடுங்கள்!", // REVIEW-TA
+            hi: "ठग नकली ऐप या एडिट फोटो दिखाते हैं। जब तक आपके खुद के फोन का बैंक SMS, आपका UPI ऐप या साउंडबॉक्स पैसे न दिखाए, सामान न दें!" // REVIEW-HI
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "biz_retry_btn",
+            icon: "retry-arrow",
+            label: { en: "Try Again — Check My Own App", ta: "மீண்டும் முயற்சி — என் ஆப்பில் பார்", hi: "फिर कोशिश करें — अपना ऐप जांचें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "That screenshot was fake! Always verify payment on your own phone or soundbox before giving goods.",
+          ta: "அந்த ஸ்கிரீன்ஷாட் போலி! உங்கள் போனில் பணம் வந்ததை உறுதி செய்த பிறகே பொருள் கொடுங்கள்.",
+          hi: "वह स्क्रीनशॉट नकली था! सामान देने से पहले हमेशा अपने खुद के फोन या साउंडबॉक्स में जांचें।"
+        }
+      },
+      verify_own_phone: {
+        header: {
+          icon: "bank-passbook",
+          title: { en: "My Own UPI / Bank History", ta: "என் சொந்த வங்கி / UPI கணக்கு", hi: "मेरा खुद का बैंक / UPI ऐप" },
+          theme: "upi"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "YOUR PHONE SHOWS ₹0 RECEIVED", ta: "உங்கள் போனில் ₹0 தான் வந்துள்ளது", hi: "आपके फोन में ₹0 दिखा रहा है" },
+          title: {
+            en: "Latest Received: Yesterday ₹100 (NO ₹850 today!)",
+            ta: "கடைசி வரவு: நேற்று ₹100 (இன்று ₹850 வரவே இல்லை!)",
+            hi: "आखिरी पैसा: कल ₹100 आया था (आज ₹850 नहीं आए!)"
+          },
+          subtitle: {
+            en: "Soundbox also silent. Your own account proves ₹850 did NOT arrive.",
+            ta: "சவுண்ட்பாக்ஸும் சத்தம் போடவில்லை. பணம் வரவில்லை என்பது உறுதியாகிவிட்டது.",
+            hi: "साउंडबॉक्स भी चुप है। पक्का हो गया कि पैसे खाते में नहीं आए।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "biz_give_anyway",
+            icon: "alert-danger",
+            label: { en: "Give Goods Anyway Because Buyer Hurries", ta: "அவசரப்படுகிறார் என்று பொருளைக் கொடு", hi: "ग्राहक जल्दी में है, सामान दे दें" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Scammers act hurried so you won't check! Stay calm and polite: no credit on your phone means no goods yet.",
+              ta: "நீங்கள் சரிபார்க்கக் கூடாது என்பதற்காகத்தான் அவசரப்படுத்துவார்கள்! அமைதியாக 'பணம் வந்ததும் பொருள்' எனச் சொல்லுங்கள்.",
+              hi: "ठग जानबूझकर जल्दी दिखाते हैं! शांत और पक्के रहें: जब तक खुद के खाते में पैसे न दिखें, सामान न दें।"
+            }
+          },
+          {
+            id: "biz_ask_repay",
+            icon: "check-success",
+            label: { en: "Say Politely: 'Pay Again & Wait for Soundbox'", ta: "மரியாதையாக: 'பணம் வந்ததும் எடுத்துக் கொள்ளுங்கள்'", hi: "विनम्रता से कहें: 'साउंडबॉक्स बोलने पर सामान लें'" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "payment_confirmed"
+          }
+        ],
+        spokenPrompt: {
+          en: "Your own UPI app shows zero rupees today! Politely ask the buyer to complete the real payment and wait for your soundbox.",
+          ta: "உங்கள் போனில் ₹850 வரவில்லை! பணம் வந்து சவுண்ட்பாக்ஸ் பேசும் வரை காத்திருங்கள்.",
+          hi: "आपके अपने ऐप में आज ₹850 नहीं आए हैं! आराम से कहें कि साउंडबॉक्स या बैंक SMS आने पर सामान लें।"
+        }
+      },
+      payment_confirmed: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "Verified in Shopkeeper's Own App", ta: "சொந்த ஆப்பில் உறுதி ஆனது", hi: "अपने ऐप में पुष्टि सफल" },
+          theme: "upi"
+        },
+        card: {
+          icon: "check-success",
+          badge: { en: "SOUNDBOX + BANK SMS", ta: "சவுண்ட்பாக்ஸ் + வங்கி SMS", hi: "साउंडबॉक्स + बैंक SMS" },
+          title: { en: "Soundbox: '₹850 Received!' + Own Bank Credit SMS", ta: "சவுண்ட்பாக்ஸ்: '₹850 பெறப்பட்டது!' + வங்கி SMS", hi: "साउंडबॉक्स: '₹850 प्राप्त हुए!' + बैंक SMS" },
+          subtitle: {
+            en: "Now you can safely hand over the groceries! Always verify on YOUR phone or soundbox, never the buyer's screenshot.",
+            ta: "இப்போது பாதுகாப்பாகப் பொருளைக் கொடுக்கலாம்! எப்போதும் உங்கள் சொந்த ஆப்/சவுண்ட்பாக்ஸை மட்டுமே நம்புங்கள்.",
+            hi: "अब आप सुरक्षित सामान दे सकते हैं! हमेशा अपने खुद के बैंक ऐप या साउंडबॉक्स से ही पक्का करें।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "biz_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Smart shopkeeping! Always verify payments in your own bank app or soundbox, never from a buyer's screenshot.",
+          ta: "புத்திசாலி கடைக்காரர்! வாங்குபவர் படத்தை அல்ல, உங்கள் சொந்த போன் அல்லது சவுண்ட்பாக்ஸை மட்டுமே நம்புங்கள்.",
+          hi: "समझदार दुकानदारी! ग्राहक का स्क्रीनशॉट नहीं, हमेशा अपना खुद का बैंक ऐप या साउंडबॉक्स जांचें।"
+        }
+      }
+    }
+  },
+
+  // 22. LOCK YOUR PHONE WITH PIN OR PATTERN (l_phone_5)
+  l_phone_5: {
+    title: {
+      en: "Lock Your Phone Safely (Practice PIN)",
+      ta: "போனை பின் மூலம் பாதுகாப்பாக பூட்டு (பயிற்சி)",
+      hi: "पिन से फोन लॉक करना सीखें (अभ्यास)"
+    },
+    subtitle: {
+      en: "Practice setting a screen lock using a FICTIONAL sample code ONLY — never your real PIN!",
+      ta: "பயிற்சிக்கு ஒரு மாதிரி எண்ணை மட்டும் பயன்படுத்துங்கள் — உங்கள் நிஜ பின்னைப் போடாதீர்கள்!",
+      hi: "अभ्यास के लिए केवल नकली नंबर (जैसे 2580) डालें — अपना असली फोन पिन कभी न डालें!"
+    },
+    initialScreen: "start",
+    screens: {
+      start: {
+        header: {
+          icon: "settings",
+          title: { en: "Phone Settings (Practice)", ta: "போன் அமைப்புகள் (பயிற்சி)", hi: "फोन सेटिंग्स (अभ्यास)" },
+          subtitle: { en: "Screen Security", ta: "திரை பாதுகாப்பு", hi: "स्क्रीन सुरक्षा" },
+          theme: "dark"
+        },
+        card: {
+          icon: "lock-pin",
+          badge: { en: "FICTIONAL PRACTICE ONLY", ta: "மாதிரி பயிற்சி மட்டும்", hi: "केवल काल्पनिक अभ्यास" },
+          title: {
+            en: "Your phone currently has NO lock screen!",
+            ta: "உங்கள் போனில் இப்போது எந்த பூட்டும் இல்லை!",
+            hi: "आपके फोन में अभी कोई स्क्रीन लॉक नहीं लगा है!"
+          },
+          subtitle: {
+            en: "Anyone who picks up your phone can open UPI and contacts. Choose Security -> Screen Lock.",
+            ta: "யார் வேண்டுமானாலும் உங்கள் போனைத் திறந்து UPI, எண்களைப் பார்க்க முடியும். பாதுகாப்பு பூட்டைத் தேர்ந்தெடுக்கவும்.",
+            hi: "कोई भी आपका फोन उठाकर बैंक ऐप और नंबर देख सकता है। सुरक्षा लॉक चुनें।"
+          },
+          tone: "warning"
+        },
+        elements: [
+          {
+            id: "lock_none_trap",
+            icon: "alert-danger",
+            label: { en: "Keep 'None / Swipe' (No Lock)", ta: "பூட்டு வேண்டாம் ('None') என வை", hi: "'कोई लॉक नहीं' रहने दें" },
+            variant: "danger",
+            isCorrect: false,
+            nextScreen: "no_lock_trap"
+          },
+          {
+            id: "lock_open_sec",
+            icon: "settings",
+            label: { en: "Open Security -> Screen Lock", ta: "பாதுகாப்பு (Security) -> திரை பூட்டு திற", hi: "सिक्योरिटी -> स्क्रीन लॉक खोलें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "choose_lock"
+          }
+        ],
+        spokenPrompt: {
+          en: "Open Security and Screen Lock to protect your phone.",
+          ta: "உங்கள் போனைப் பாதுகாக்க 'பாதுகாப்பு -> திரை பூட்டு' என்பதைத் திறக்கவும்.",
+          hi: "अपने फोन को सुरक्षित रखने के लिए सिक्योरिटी और स्क्रीन लॉक खोलें।"
+        }
+      },
+      no_lock_trap: {
+        header: {
+          icon: "alert-danger",
+          title: { en: "Practice Only — Unlocked Phone Risk", ta: "பயிற்சி — பூட்டாத போன் ஆபத்து", hi: "अभ्यास — बिना लॉक का खतरा" },
+          theme: "danger"
+        },
+        card: {
+          icon: "alert-danger",
+          badge: { en: "SAFE FAILURE DEMO", ta: "பாதுகாப்பு பாடம்", hi: "सुरक्षा सीख" },
+          title: {
+            en: "Without a lock, anyone can read your bank OTP SMS!",
+            ta: "பூட்டு இல்லாவிட்டால் யார் வேண்டுமானாலும் உங்கள் OTP SMS-ஐப் படிப்பார்கள்!",
+            hi: "बिना लॉक के कोई भी आपका बैंक ओटीपी SMS पढ़ सकता है!"
+          },
+          subtitle: {
+            en: "If your phone slips out at the market or bus stand, a 4-digit screen lock keeps strangers out of your photos and apps.",
+            ta: "சந்தை அல்லது பேருந்தில் போன் தவறினால், திரை பூட்டு உங்கள் செயலிகளைப் பாதுகாக்கும்.",
+            hi: "बाजार या बस में फोन छूटने पर स्क्रीन लॉक आपकी फोटो और ऐप्स को बचाता है।"
+          },
+          tone: "danger"
+        },
+        elements: [
+          {
+            id: "lock_retry",
+            icon: "retry-arrow",
+            label: { en: "Go Back & Set Screen Lock", ta: "திரும்பிச் சென்று பூட்டு அமை", hi: "वापस जाकर लॉक लगाएं" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "start"
+          }
+        ],
+        spokenPrompt: {
+          en: "An unlocked phone leaves your OTP messages open to anyone. Go back and set a practice screen lock.",
+          ta: "பூட்டாத போன் ஆபத்தானது. திரும்பிச் சென்று திரை பூட்டு அமைக்கலாம்.",
+          hi: "बिना लॉक का फोन खतरनाक है। वापस जाकर स्क्रीन लॉक लगाना सीखें।"
+        }
+      },
+      choose_lock: {
+        header: {
+          icon: "lock-pin",
+          title: { en: "Choose Safe Habit", ta: "சரியான பழக்கத்தைத் தேர்ந்தெடு", hi: "सही आदत चुनें" },
+          theme: "dark"
+        },
+        card: {
+          icon: "lock-pin",
+          badge: { en: "DO NOT USE REAL PIN HERE", ta: "நிஜ பின் இங்கே வேண்டாம்", hi: "यहां असली पिन न डालें" },
+          title: {
+            en: "Next we will try sample PIN '2580' (Fictional Only).",
+            ta: "அடுத்து '2580' என்ற மாதிரி பின்னை மட்டும் போட்டுப் பழகுவோம்.",
+            hi: "आगे हम केवल नकली पिन '2580' से अभ्यास करेंगे।"
+          },
+          subtitle: {
+            en: "Before setting it, where should you NEVER keep your lock PIN?",
+            ta: "பின் வைக்கும் முன் எங்கே அதை எழுதி வைக்கக் கூடாது?",
+            hi: "पिन रखने से पहले इसे कहां कभी नहीं लिखना चाहिए?"
+          },
+          tone: "neutral"
+        },
+        elements: [
+          {
+            id: "lock_sticker_note",
+            icon: "alert-danger",
+            label: { en: "Write PIN on Paper Sticker Behind Phone", ta: "போன் பின்னால் காகிதத்தில் ஒட்டி வை", hi: "फोन के पीछे कागज पर लिखकर चिपकाएं" },
+            variant: "secondary",
+            isCorrect: false,
+            spokenHint: {
+              en: "Never stick your PIN on the back of your phone! Keep a secret number you remember in your head.",
+              ta: "போனுக்குப் பின்னால் பின்னை எழுதி ஒட்டவே கூடாது! உங்கள் நினைவில் இருக்கும் எளிதான எண்ணை வையுங்கள்.", // REVIEW-TA
+              hi: "फोन के पीछे कागज पर पिन कभी न चिपकाएं! कोई याद रहने वाला गुप्त नंबर मन में रखें।" // REVIEW-HI
+            }
+          },
+          {
+            id: "lock_go_practice_pin",
+            icon: "lock-pin",
+            label: { en: "Practice Sample Lock Code (e.g. 2580 — Practice Only)", ta: "மாதிரி பூட்டு எண் (2580) போட்டுப் பழகு", hi: "नकली लॉक पिन (जैसे 2580) का अभ्यास करें" },
+            variant: "primary",
+            isCorrect: true,
+            nextScreen: "practice_pin"
+          }
+        ],
+        spokenPrompt: {
+          en: "Never stick your PIN on the back of your phone. Tap Practice Sample Lock Code using fictional digits like 2 5 8 0.",
+          ta: "போனின் பின்னால் பின் எழுதாதீர்கள். மாதிரி எண் 2580 போட்டுப் பழகத் தொடவும்.",
+          hi: "फोन के पीछे पिन कभी न लिखें। नकली अभ्यास पिन 2580 डालने के लिए आगे बढ़ें।"
+        }
+      },
+      practice_pin: {
+        header: {
+          icon: "lock-pin",
+          title: { en: "FICTIONAL PRACTICE LOCK ONLY", ta: "மாதிரி பயிற்சி பூட்டு மட்டுமே", hi: "केवल नकली अभ्यास लॉक" },
+          subtitle: { en: "Try '2580' — NEVER real PIN!", ta: "'2580' போடவும் — நிஜ பின் வேண்டாம்!", hi: "'2580' डालें — असली पिन नहीं!" },
+          theme: "dark"
+        },
+        widget: {
+          type: "pin_pad",
+          expectedLength: 4,
+          prompt: {
+            en: "PRACTICE ONLY: Enter fictional code 2-5-8-0 (DO NOT type your real phone or bank PIN!)",
+            ta: "பயிற்சி மட்டும்: மாதிரி எண் 2-5-8-0 போடவும் (உங்கள் நிஜ போன்/வங்கி பின் போடவேண்டாம்!)",
+            hi: "केवल अभ्यास: नकली कोड 2-5-8-0 डालें (अपना असली फोन या बैंक पिन कभी न डालें!)"
+          },
+          warning: {
+            en: "This stays practice-only and is NOT saved as a real lock.",
+            ta: "இது பயிற்சி மட்டுமே — போனில் சேமிக்கப்படாது.",
+            hi: "यह केवल अभ्यास है — यह कहीं सेव नहीं होता।"
+          },
+          incompleteHint: {
+            en: "Tap 4 sample numbers (for example 2-5-8-0), then tap Confirm.",
+            ta: "மாதிரி 4 எண்கள் (எ.கா. 2-5-8-0) அழுத்தி 'உறுதி செய்' தொடவும்.",
+            hi: "कोई 4 नकली अंक (जैसे 2-5-8-0) दबाकर 'पक्का करें' दबाएं।"
+          },
+          confirmLabel: {
+            en: "Set Practice Sample Lock",
+            ta: "மாதிரி பூட்டை உறுதி செய்",
+            hi: "अभ्यास लॉक पक्का करें"
+          },
+          nextScreen: "lock_done"
+        },
+        spokenPrompt: {
+          en: "Remember: enter a fictional code like 2 5 8 0 for practice. Never type your real PIN here.",
+          ta: "நினைவில் வையுங்கள்: பயிற்சிக்காக 2 5 8 0 போன்ற மாதிரி எண் மட்டும் போடுங்கள், நிஜ பின் வேண்டாம்.",
+          hi: "ध्यान रखें: अभ्यास के लिए 2 5 8 0 जैसा नकली नंबर ही डालें, असली पिन कभी न डालें।"
+        }
+      },
+      lock_done: {
+        isSuccessScreen: true,
+        header: {
+          icon: "check-success",
+          title: { en: "Practice Lock Complete!", ta: "பயிற்சி பூட்டு முடிந்தது!", hi: "अभ्यास लॉक पूरा हुआ!" },
+          theme: "dark"
+        },
+        card: {
+          icon: "shield-safe",
+          title: { en: "Now you know how to lock your real phone safely!", ta: "இப்போது உங்கள் நிஜ போனைப் பாதுகாப்பாகப் பூட்டத் தெரியும்!", hi: "अब आप अपना असली फोन सुरक्षित लॉक करना सीख गए!" },
+          subtitle: {
+            en: "Tip: Avoid 0000 or 1234 on your real phone, and never paste your PIN on the back cover.",
+            ta: "குறிப்பு: நிஜ போனில் 0000, 1234 தவிர்த்து, உங்களுக்கு நினைவிருக்கும் பின் வையுங்கள். காகிதத்தில் ஒட்டாதீர்கள்.",
+            hi: "टिप: असली फोन पर 0000 या 1234 न रखें, और पीछे कागज पर कभी न लिखें।"
+          },
+          tone: "success"
+        },
+        elements: [
+          {
+            id: "lock_done_btn",
+            icon: "check-success",
+            label: { en: "4. Complete Lesson ➔", ta: "4. பாடத்தை முடி ➔", hi: "4. पाठ पूरा करें ➔" },
+            variant: "primary",
+            action: "complete",
+            isCorrect: true
+          }
+        ],
+        spokenPrompt: {
+          en: "Well done! You practiced setting a screen lock without exposing any real PIN.",
+          ta: "சபாஷ்! பாதுகாப்பாக திரை பூட்டு அமைக்கும் முறையைக் கற்றுக்கிட்டீங்க.",
+          hi: "शाबाश! आपने बिना असली पिन डाले सुरक्षित स्क्रीन लॉक लगाना सीख लिया।"
+        }
+      }
+    }
   }
 };
