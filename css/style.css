@@ -832,16 +832,6 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 
-/* Fallback for legacy cat-icon-large */
-.cat-icon-large {
-  font-size: 2.2rem;
-  line-height: 1;
-  background: var(--color-bg);
-  padding: 8px;
-  border-radius: var(--radius-md);
-  flex-shrink: 0;
-}
-
 .cat-title-wrap {
   flex: 1;
   min-width: 0;
@@ -854,13 +844,6 @@ body {
   color: var(--color-text-main);
   margin: 0;
   word-break: break-word;
-}
-
-.cat-subtitle {
-  font-size: 0.85rem;
-  color: var(--color-primary);
-  font-weight: 700;
-  margin-top: 2px;
 }
 
 .cat-desc {
@@ -885,7 +868,7 @@ body {
   margin-top: auto;
 }
 
-.cat-action-text, .cat-progress-text {
+.cat-action-text {
   font-size: 0.9rem;
   font-weight: 800;
   color: var(--color-primary);
@@ -1042,11 +1025,26 @@ body {
   align-items: center;
   gap: var(--spacing-md);
   margin-bottom: var(--spacing-md);
+  max-width: 100%;
+}
+
+.lesson-title-area > div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .lesson-main-icon {
   font-size: 3.5rem;
   line-height: 1;
+  flex-shrink: 0;
+}
+
+.lesson-title-area h2,
+.lesson-title-area p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .lesson-title-area h2 {
@@ -1610,10 +1608,6 @@ body {
   padding: 16px 0;
 }
 
-.sim-cam-subject-emoji {
-  font-size: 5rem;
-}
-
 .sim-cam-focus-tag {
   background: rgba(0, 0, 0, 0.65);
   padding: 5px 12px;
@@ -2072,6 +2066,16 @@ body {
   padding: var(--spacing-xl);
   box-shadow: var(--shadow-sm);
   margin-bottom: var(--spacing-xl);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.quiz-card h2 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .quiz-options-list {
@@ -2091,6 +2095,9 @@ body {
   text-align: left;
   cursor: pointer;
   min-height: var(--min-touch);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: all 0.15s;
 }
 .quiz-option-btn:hover {
@@ -2472,26 +2479,6 @@ input:checked + .slider-round:before {
 
 .floating-voice-bar.muted .voice-status-title {
   color: #616161;
-}
-
-/* Card Speak Icon Trigger */
-.card-speak-btn {
-  background: none;
-  border: none;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 50%;
-  color: var(--color-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s;
-  margin-left: 6px;
-}
-
-.card-speak-btn:hover {
-  transform: scale(1.2);
 }
 
 @media screen and (max-width: 768px) {
@@ -3027,4 +3014,172 @@ input:checked + .slider-round:before {
 .sw-update-btn {
   min-height: 48px;
   padding: 8px 16px;
+}
+
+/* Stage 6: 3-Question Confidence Self-Check */
+.selfcheck-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-top: 20px;
+  margin-bottom: 24px;
+}
+
+.selfcheck-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.selfcheck-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.selfcheck-listen-btn {
+  min-height: 48px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+}
+
+.selfcheck-subtitle {
+  margin: 0 0 14px 0;
+  font-size: 0.98rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.selfcheck-timing-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.selfcheck-timing-btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.selfcheck-timing-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary-dark);
+  color: #FFFFFF;
+}
+
+.selfcheck-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.selfcheck-q-block {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.selfcheck-q-label {
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+
+.selfcheck-scale-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.selfcheck-rate-btn {
+  min-height: 54px;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.selfcheck-rate-btn.selected {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.25);
+}
+
+.selfcheck-rate-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.selfcheck-rate-num {
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.selfcheck-save-btn {
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+}
+
+.selfcheck-summary-box {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px dashed var(--color-border);
+}
+
+.selfcheck-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.selfcheck-summary-pill {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+
+.selfcheck-summary-pill strong {
+  font-size: 1.15rem;
+  color: var(--color-primary-dark);
+}
+
+.selfcheck-no-history {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  line-height: 1.35;
 }

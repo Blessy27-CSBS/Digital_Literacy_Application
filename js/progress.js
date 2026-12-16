@@ -232,6 +232,30 @@ async function hydrateFromDB(db) {
     if (Array.isArray(allProfs) && allProfs.length > 0) {
       localStorage.setItem("grama_profiles_list", JSON.stringify(allProfs));
     }
+
+    // Sync confidenceChecks store <-> localStorage mirror
+    const ccTx = db.transaction(["confidenceChecks"], "readwrite");
+    const ccStore = ccTx.objectStore("confidenceChecks");
+    const dbChecks = await idbReq(ccStore.index("byProfile").getAll(profileId));
+    const lsChecks = getConfidenceChecks(profileId);
+    const byCheckId = new Map();
+    dbChecks.forEach((r) => { if (r && r.id) byCheckId.set(r.id, r); });
+    lsChecks.forEach((r) => {
+      if (r && r.id && !byCheckId.has(r.id)) {
+        const rec = {
+          id: r.id,
+          profileId,
+          timing: r.timing === "after" ? "after" : "before",
+          answers: Array.isArray(r.answers) ? r.answers : [],
+          avgScore: typeof r.avgScore === "number" ? r.avgScore : 0,
+          createdAt: r.createdAt || new Date().toISOString()
+        };
+        byCheckId.set(rec.id, rec);
+        ccStore.put(rec);
+      }
+    });
+    const mergedChecks = Array.from(byCheckId.values()).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    localStorage.setItem(getProfileScopedLSKey("grama_confidence_checks", profileId), JSON.stringify(mergedChecks));
   } catch (e) {
     console.warn("[GramaProgress] Hydration warning:", e);
   }
@@ -521,19 +545,24 @@ async function resetAllProgress() {
   localStorage.removeItem(getProfileScopedLSKey("grama_confidence_score", profileId));
   localStorage.removeItem(getProfileScopedLSKey("grama_badges", profileId));
   localStorage.removeItem(getProfileScopedLSKey("grama_user_level", profileId));
+  localStorage.removeItem(getProfileScopedLSKey("grama_confidence_checks", profileId));
 
   const db = await initDB();
   if (db) {
     try {
-      const tx = db.transaction(["learnerProgress", "learnerQuizzes"], "readwrite");
+      const tx = db.transaction(["learnerProgress", "learnerQuizzes", "confidenceChecks"], "readwrite");
       const progStore = tx.objectStore("learnerProgress");
       const quizStore = tx.objectStore("learnerQuizzes");
+      const ccStore = tx.objectStore("confidenceChecks");
 
       const pKeys = await idbReq(progStore.index("byProfile").getAllKeys(profileId));
       pKeys.forEach((k) => progStore.delete(k));
 
       const qKeys = await idbReq(quizStore.index("byProfile").getAllKeys(profileId));
       qKeys.forEach((k) => quizStore.delete(k));
+
+      const cKeys = await idbReq(ccStore.index("byProfile").getAllKeys(profileId));
+      cKeys.forEach((k) => ccStore.delete(k));
     } catch (e) {
       console.warn("Failed clearing IndexedDB profile records", e);
     }
@@ -670,7 +699,7 @@ async function deleteProfile(profileId) {
   profiles = profiles.filter((p) => p.id !== profileId);
   saveProfilesList(profiles);
 
-  ["grama_completed_lessons", "grama_quiz_scores", "grama_confidence_score", "grama_badges", "grama_user_level", "grama_mission_dates", "grama_family_checks"].forEach((k) => {
+  ["grama_completed_lessons", "grama_quiz_scores", "grama_confidence_score", "grama_badges", "grama_user_level", "grama_mission_dates", "grama_family_checks", "grama_confidence_checks"].forEach((k) => {
     localStorage.removeItem(getProfileScopedLSKey(k, profileId));
   });
 
@@ -766,7 +795,7 @@ async function exportProgressPayload() {
     let quizScores = {};
     let missionDates = [];
     let familyChecklists = {};
-    let confidenceChecks = [];
+    let confidenceChecks = getConfidenceChecks(prof.id);
 
     try { completedLessons = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_completed_lessons", prof.id)) || "[]"); } catch (_) {}
     try { quizScores = JSON.parse(localStorage.getItem(getProfileScopedLSKey("grama_quiz_scores", prof.id)) || "{}"); } catch (_) {}
@@ -791,7 +820,9 @@ async function exportProgressPayload() {
         ms.forEach((r) => { if (r.dateKey) mSet.add(r.dateKey); });
         missionDates = Array.from(mSet).sort();
 
-        confidenceChecks = Array.isArray(cc) ? cc : [];
+        const cMap = new Map(confidenceChecks.map((c) => [c.id, c]));
+        (Array.isArray(cc) ? cc : []).forEach((r) => { if (r && r.id) cMap.set(r.id, r); });
+        confidenceChecks = Array.from(cMap.values());
       } catch (e) {
         console.warn("Export IDB read warning:", e);
       }
@@ -869,6 +900,28 @@ async function importProgressPayload(validatedPayload) {
     });
     localStorage.setItem(getProfileScopedLSKey("grama_family_checks", incoming.id), JSON.stringify(curChecklists));
 
+    // Merge confidenceChecks
+    const curChecks = getConfidenceChecks(incoming.id);
+    const checksMap = new Map(curChecks.map((c) => [c.id, c]));
+    (incoming.confidenceChecks || []).forEach((chk, idx) => {
+      const rawId = chk.id || `${incoming.id}:imp_${idx}_${chk.timing || "before"}`;
+      const cid = rawId.startsWith(`${incoming.id}:`) ? rawId : `${incoming.id}:${rawId}`;
+      const ans = Array.isArray(chk.answers) ? chk.answers.slice(0, 3).map((n) => Math.max(1, Math.min(5, parseInt(n, 10) || 1))) : [1, 1, 1];
+      const avg = ans.length ? Number((ans.reduce((a, b) => a + b, 0) / ans.length).toFixed(2)) : 0;
+      if (!checksMap.has(cid)) {
+        checksMap.set(cid, {
+          id: cid,
+          profileId: incoming.id,
+          timing: chk.timing === "after" ? "after" : "before",
+          answers: ans,
+          avgScore: avg,
+          createdAt: chk.createdAt || new Date().toISOString()
+        });
+      }
+    });
+    const mergedChecks = Array.from(checksMap.values()).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    localStorage.setItem(getProfileScopedLSKey("grama_confidence_checks", incoming.id), JSON.stringify(mergedChecks));
+
     // Persist into IndexedDB stores
     if (db) {
       try {
@@ -933,6 +986,48 @@ async function importProgressPayload(validatedPayload) {
   return Array.from(byId.values()).length;
 }
 
+function getConfidenceChecks(profileId) {
+  const pid = profileId || getActiveProfileId();
+  try {
+    const raw = localStorage.getItem(getProfileScopedLSKey("grama_confidence_checks", pid));
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+async function saveConfidenceCheck(timing, answers) {
+  const pid = getActiveProfileId();
+  const safeTiming = timing === "after" ? "after" : "before";
+  const cleanAns = [0, 1, 2].map((i) => Math.max(1, Math.min(5, parseInt(answers && answers[i], 10) || 1)));
+  const avgScore = Number(((cleanAns[0] + cleanAns[1] + cleanAns[2]) / 3).toFixed(2));
+  const nowIso = new Date().toISOString();
+  const record = {
+    id: `${pid}:${safeTiming}_${Date.now().toString(36)}`,
+    profileId: pid,
+    timing: safeTiming,
+    answers: cleanAns,
+    avgScore,
+    createdAt: nowIso
+  };
+
+  const list = getConfidenceChecks(pid);
+  list.push(record);
+  localStorage.setItem(getProfileScopedLSKey("grama_confidence_checks", pid), JSON.stringify(list));
+
+  const db = await initDB();
+  if (db) {
+    try {
+      const tx = db.transaction(["confidenceChecks"], "readwrite");
+      tx.objectStore("confidenceChecks").put(record);
+    } catch (e) {
+      console.warn("Could not write confidenceCheck to IDB:", e);
+    }
+  }
+  return record;
+}
+
 window.GramaProgress = {
   initDB,
   getActiveProfileId,
@@ -956,6 +1051,8 @@ window.GramaProgress = {
   switchProfile,
   deleteProfile,
   getProfileSummaryList,
+  getConfidenceChecks,
+  saveConfidenceCheck,
   exportProgressPayload,
   importProgressPayload
 };

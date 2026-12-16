@@ -501,11 +501,49 @@ body.large-text .class-summary-stats {
 body.large-text .facilitator-full-btn,
 body.large-text .facilitator-touch-btn,
 body.large-text .facilitator-file-label,
-body.large-text .mission-done-btn {
+body.large-text .mission-done-btn,
+body.large-text .selfcheck-timing-btn,
+body.large-text .selfcheck-save-btn,
+body.large-text .selfcheck-listen-btn {
   padding: 12px 14px;
   font-size: 1.08rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+body.large-text .selfcheck-card {
+  padding: 12px;
+}
+
+body.large-text .selfcheck-summary-grid {
+  grid-template-columns: 1fr;
+}
+
+body.high-contrast .selfcheck-card,
+body.high-contrast .selfcheck-q-block,
+body.high-contrast .selfcheck-summary-box,
+body.high-contrast .selfcheck-summary-pill {
+  background: #0D0D0D;
+  border: 2px solid #FFFF00;
+  color: #FFFFFF;
+}
+
+body.high-contrast .selfcheck-timing-btn,
+body.high-contrast .selfcheck-rate-btn {
+  background: #121212;
+  color: #FFFFFF;
+  border: 2px solid #FFFF00;
+}
+
+body.high-contrast .selfcheck-timing-btn.active,
+body.high-contrast .selfcheck-rate-btn.selected {
+  background: #FFFF00;
+  color: #000000;
+  border-color: #FFFFFF;
+}
+
+body.high-contrast .selfcheck-summary-pill strong {
+  color: #FFFF00;
 }
 
 /* 3. Reduced Motion */

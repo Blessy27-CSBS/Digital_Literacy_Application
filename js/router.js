@@ -6,6 +6,9 @@ window.GramaRouter = (function() {
   let activeDoctorIssueId = null;
   let activeDoctorStepIndex = 0;
   let selectedLearnerAvatar = "🌾";
+  let selfCheckTiming = "before";
+  let selfCheckAnswers = [null, null, null];
+  let selfCheckJustSaved = false;
 
   function escapeHtml(str) {
     return String(str || "")
@@ -1315,6 +1318,27 @@ window.GramaRouter = (function() {
     const levelKey = localStorage.getItem(getScopedKey("grama_user_level")) || "levelBeginner";
     const badges = window.GramaProgress ? window.GramaProgress.BADGES : [];
     const unlockedBadges = window.GramaProgress ? window.GramaProgress.getUnlockedBadges() : [];
+    const checks = (window.GramaProgress && window.GramaProgress.getConfidenceChecks)
+      ? window.GramaProgress.getConfidenceChecks()
+      : [];
+    const beforeChecks = checks.filter((c) => c.timing === "before");
+    const afterChecks = checks.filter((c) => c.timing === "after");
+    const latestBefore = beforeChecks.length > 0 ? beforeChecks[beforeChecks.length - 1] : null;
+    const latestAfter = afterChecks.length > 0 ? afterChecks[afterChecks.length - 1] : null;
+    const scaleOptions = [
+      { val: 1, icon: "😟" },
+      { val: 2, icon: "😕" },
+      { val: 3, icon: "😐" },
+      { val: 4, icon: "🙂" },
+      { val: 5, icon: "🤩" }
+    ];
+    const selfCheckQuestions = [
+      window.t("selfCheckQ1"),
+      window.t("selfCheckQ2"),
+      window.t("selfCheckQ3")
+    ];
+    const showSavedBanner = selfCheckJustSaved;
+    selfCheckJustSaved = false;
 
     viewport.innerHTML = `
       <div class="confidence-card">
@@ -1330,6 +1354,73 @@ window.GramaRouter = (function() {
         <div class="confidence-stats" style="font-size:1.1rem; margin-top:8px;">
           <span>${window.t("confidenceScoreLabel")} <strong>${confScore} / 100</strong></span>
           <span>${window.t("lessonsMasteredLabel")} <strong>${completedList.length} / ${allLessons.length}</strong></span>
+        </div>
+      </div>
+
+      <!-- Stage 6: 3-Question Confidence Self-Check -->
+      <div class="selfcheck-card" id="confidence-selfcheck-card">
+        <div class="selfcheck-header">
+          <h3 class="selfcheck-title">🎯 ${window.t("selfCheckTitle")}</h3>
+          <button type="button" id="sc-listen-btn" class="btn-secondary selfcheck-listen-btn" onclick="GramaRouter.speakSelfCheckPrompt()" aria-label="${window.t("selfCheckListenBtn")}">
+            ${window.t("selfCheckListenBtn")}
+          </button>
+        </div>
+        <p class="selfcheck-subtitle">${window.t("selfCheckSubtitle")}</p>
+
+        <div class="selfcheck-timing-row" role="group" aria-label="${window.t("selfCheckTitle")}">
+          <button type="button" id="sc-timing-before" class="selfcheck-timing-btn ${selfCheckTiming === "before" ? "active" : ""}" aria-pressed="${selfCheckTiming === "before"}" onclick="GramaRouter.setSelfCheckTiming('before')">
+            ${window.t("selfCheckBeforeBtn")}
+          </button>
+          <button type="button" id="sc-timing-after" class="selfcheck-timing-btn ${selfCheckTiming === "after" ? "active" : ""}" aria-pressed="${selfCheckTiming === "after"}" onclick="GramaRouter.setSelfCheckTiming('after')">
+            ${window.t("selfCheckAfterBtn")}
+          </button>
+        </div>
+
+        <div class="selfcheck-questions">
+          ${selfCheckQuestions.map((qText, qIdx) => `
+            <div class="selfcheck-q-block">
+              <div class="selfcheck-q-label">${escapeHtml(qText)}</div>
+              <div class="selfcheck-scale-row" role="group" aria-label="${escapeHtml(qText)}">
+                ${scaleOptions.map((opt) => {
+                  const isSel = selfCheckAnswers[qIdx] === opt.val;
+                  return `
+                    <button type="button"
+                      id="sc-q${qIdx}-r${opt.val}"
+                      class="selfcheck-rate-btn ${isSel ? "selected" : ""}"
+                      aria-pressed="${isSel}"
+                      aria-label="${escapeHtml(qText)} — ${opt.val}/5"
+                      onclick="GramaRouter.selectSelfCheckRating(${qIdx}, ${opt.val})">
+                      <span class="selfcheck-rate-icon" aria-hidden="true">${opt.icon}</span>
+                      <span class="selfcheck-rate-num">${opt.val}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <button type="button" id="sc-save-btn" class="btn-primary selfcheck-save-btn" onclick="GramaRouter.submitSelfCheck()">
+          ${window.t("selfCheckSaveBtn")}
+        </button>
+
+        <div id="sc-feedback-banner" class="facilitator-status-banner ${showSavedBanner ? "is-success" : ""}" style="${showSavedBanner ? "display:block;" : "display:none;"}" aria-live="polite">
+          ${showSavedBanner ? escapeHtml(window.t("selfCheckSavedMsg")) : ""}
+        </div>
+
+        <div class="selfcheck-summary-box" id="sc-comparison-box">
+          ${(latestBefore || latestAfter) ? `
+            <div class="selfcheck-summary-grid">
+              <div class="selfcheck-summary-pill">
+                <span>${window.t("selfCheckBeforeSummary")}</span>
+                <strong>${latestBefore ? `${latestBefore.avgScore} / 5` : "—"}</strong>
+              </div>
+              <div class="selfcheck-summary-pill">
+                <span>${window.t("selfCheckAfterSummary")}</span>
+                <strong>${latestAfter ? `${latestAfter.avgScore} / 5` : "—"}</strong>
+              </div>
+            </div>
+          ` : `<div class="selfcheck-no-history">${window.t("selfCheckNoHistory")}</div>`}
         </div>
       </div>
 
@@ -1502,6 +1593,79 @@ window.GramaRouter = (function() {
     `;
   }
 
+  function setSelfCheckTiming(timing) {
+    selfCheckTiming = timing === "after" ? "after" : "before";
+    const beforeBtn = document.getElementById("sc-timing-before");
+    const afterBtn = document.getElementById("sc-timing-after");
+    if (beforeBtn) {
+      beforeBtn.classList.toggle("active", selfCheckTiming === "before");
+      beforeBtn.setAttribute("aria-pressed", String(selfCheckTiming === "before"));
+    }
+    if (afterBtn) {
+      afterBtn.classList.toggle("active", selfCheckTiming === "after");
+      afterBtn.setAttribute("aria-pressed", String(selfCheckTiming === "after"));
+    }
+  }
+
+  function selectSelfCheckRating(qIndex, val) {
+    if (qIndex < 0 || qIndex > 2) return;
+    selfCheckAnswers[qIndex] = Number(val);
+    for (let r = 1; r <= 5; r++) {
+      const btn = document.getElementById(`sc-q${qIndex}-r${r}`);
+      if (btn) {
+        const sel = r === Number(val);
+        btn.classList.toggle("selected", sel);
+        btn.setAttribute("aria-pressed", String(sel));
+      }
+    }
+    const banner = document.getElementById("sc-feedback-banner");
+    if (banner && banner.classList.contains("is-error")) {
+      banner.style.display = "none";
+      banner.classList.remove("is-error");
+    }
+  }
+
+  function speakSelfCheckPrompt() {
+    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+    const text = [
+      window.t("selfCheckSubtitle"),
+      window.t("selfCheckQ1"),
+      window.t("selfCheckQ2"),
+      window.t("selfCheckQ3")
+    ].join(". ");
+    if (window.GramaVoice && window.GramaVoice.speakText) {
+      window.GramaVoice.speakText(text, lang, true);
+    }
+  }
+
+  async function submitSelfCheck() {
+    const lang = window.currentLang || localStorage.getItem("grama_lang") || "en";
+    const valid = selfCheckAnswers.every((v) => typeof v === "number" && v >= 1 && v <= 5);
+    if (!valid) {
+      const banner = document.getElementById("sc-feedback-banner");
+      if (banner) {
+        banner.style.display = "block";
+        banner.className = "facilitator-status-banner is-error";
+        banner.textContent = window.t("selfCheckSelectAllWarn");
+      }
+      if (window.GramaVoice && window.GramaVoice.speakText) {
+        window.GramaVoice.speakText(window.t("selfCheckSelectAllWarn"), lang, true);
+      }
+      return;
+    }
+
+    if (window.GramaProgress && window.GramaProgress.saveConfidenceCheck) {
+      await window.GramaProgress.saveConfidenceCheck(selfCheckTiming, selfCheckAnswers.slice());
+    }
+    selfCheckAnswers = [null, null, null];
+    selfCheckJustSaved = true;
+    if (window.GramaVoice && window.GramaVoice.speakText) {
+      window.GramaVoice.speakText(window.t("selfCheckSavedMsg"), lang, true);
+    }
+    const viewport = document.getElementById("main-router-viewport");
+    if (viewport) renderProgressScreen(viewport);
+  }
+
   function toggleAccessibility(className, enabled) {
     if (enabled) {
       document.body.classList.add(className);
@@ -1560,6 +1724,10 @@ window.GramaRouter = (function() {
     copyExportCode,
     handleImportFile,
     importPastedCode,
+    setSelfCheckTiming,
+    selectSelfCheckRating,
+    speakSelfCheckPrompt,
+    submitSelfCheck,
     toggleAccessibility,
     toggleVoiceGuidance,
     scrollCategoryNav,

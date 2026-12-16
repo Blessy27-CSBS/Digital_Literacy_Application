@@ -125,16 +125,20 @@
 
       // Confidence checks (forward-compatible for Stage 6, strictly sanitized)
       const rawChecks = Array.isArray(rawProf.confidenceChecks) ? rawProf.confidenceChecks : [];
-      const confidenceChecks = rawChecks.slice(0, 50).filter(isPlainObject).map((c) => ({
-        id: sanitizePlainText(c.id || "", 40),
-        timing: c.timing === "after" ? "after" : "before",
-        answers: Array.isArray(c.answers)
+      const confidenceChecks = rawChecks.slice(0, 50).filter(isPlainObject).map((c) => {
+        const ans = Array.isArray(c.answers)
           ? c.answers.slice(0, 5).map((n) => Math.max(1, Math.min(5, parseInt(n, 10) || 1)))
-          : [],
-        createdAt: typeof c.createdAt === "string" && !isNaN(Date.parse(c.createdAt))
-          ? c.createdAt
-          : new Date().toISOString()
-      }));
+          : [];
+        return {
+          id: sanitizePlainText(c.id || "", 60),
+          timing: c.timing === "after" ? "after" : "before",
+          answers: ans,
+          avgScore: ans.length ? Number((ans.reduce((a, b) => a + b, 0) / ans.length).toFixed(2)) : 0,
+          createdAt: typeof c.createdAt === "string" && !isNaN(Date.parse(c.createdAt))
+            ? c.createdAt
+            : new Date().toISOString()
+        };
+      });
 
       sanitizedProfiles.push({
         id,
