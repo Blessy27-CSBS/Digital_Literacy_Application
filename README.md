@@ -186,17 +186,3 @@ GramaGuide never presents unverified government schemes, prices, or helpline num
 * **Privacy**: No analytics, accounts, or servers. Learner first name, avatar, badges, and self-checks remain local on device until manually exported.
 
 ---
-
-## 3-Minute Demo Script (Presentation Walkthrough)
-
-1. **0:00 – 0:45 | Share-to-Check Scam Shield (`#scam-detector`):**
-   * Open `#scam-detector` (or launch `?text=URGENT%20EB%20electricity%20bill%20unpaid%20power%20cut%20tonight%20share%20OTP`), tap **Check Safety**, highlight the red **Dangerous** verdict, plainspoken explanation, *"looks like a scam — verify"* disclaimer, and *"What to do next"* card.
-   * Paste a genuine bank OTP notice preset to show it stays **Safe**.
-2. **0:45 – 1:35 | Safe-Failure UPI Simulator (`#lesson/l_pay_4`):**
-   * Turn Chrome DevTools **Offline** (`360×640`). Open *Payments → Fake Collect Request Trap (`l_pay_4`)*.
-   * Walk through SEE → HEAR → TRY: tap the bait *"Receive ₹2,000"* banner and enter the fictional PIN (`1234`) to trigger the calm **Safe Failure (`PRACTICE ONLY — ₹0 LOST`)** explanation showing how collect traps steal money instead of crediting it, then retry safely by pressing **Decline / Reject**.
-3. **1:35 – 2:15 | Offline Voice Intent (`🎤` / `#more`):**
-   * Tap the mic / search bar and speak (or type offline in the fallback input): `"upi panam anuppu"` (Tanglish) or `"बिजली कटौती"` (Hindi) to jump straight to the matching simulator, or `"bank"` to show large clarification buttons rather than guessing blindly.
-4. **2:15 – 3:00 | Facilitator Mode & 3-Question Confidence Self-Check (`#family` + `#progress`):**
-   * Open `#progress`, complete the **3-Question Confidence Self-Check** (`😟`–`🤩`, *Before* vs *After*), tap Save.
-   * Open `#family`, switch between two learner profiles, view the **Volunteer Class Summary**, and tap **Download JSON File** to show offline backup including learner lessons, quizzes, missions, and self-checks.
